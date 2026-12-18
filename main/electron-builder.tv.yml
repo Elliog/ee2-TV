@@ -1,0 +1,46 @@
+# Packaging config for the ee2-TV build (Windows only).
+#   electron-builder --win --x64 --config electron-builder.tv.yml
+#
+# A separate file so upstream's electron-builder.yml stays untouched and upstream
+# merges stay cheap.
+#
+# - appId / productName: own identity, so the installer never closes or replaces
+#   an upstream install by name.
+# - extraMetadata.name is NOT overridden: the settings folder stays
+#   %APPDATA%\exiled-exchange-2, so an existing EE2 setup (hotkeys, league,
+#   widgets) carries over. Do not run upstream EE2 and ee2-TV at the same time.
+# - publish: an object, not a list. `extends` concatenates arrays, so a list would
+#   keep upstream's "github" entry and the updater could install upstream's
+#   release over this build.
+# - extraResources: OpenCV ships beside the asar (resources\opencv), see
+#   src/vision/opencv-path.ts.
+
+extends: ./electron-builder.yml
+
+appId: com.elliog.ee2-tv
+productName: EE2 TV
+
+extraMetadata:
+  repository:
+    type: git
+    url: https://github.com/Elliog/ee2-TV.git
+
+publish:
+  provider: github
+  owner: Elliog
+  repo: ee2-TV
+  # Published, not draft: the installed app's updater only sees published releases.
+  releaseType: release
+
+extraResources:
+  - from: vendor/opencv
+    to: opencv
+    filter: ["opencv.js", "LICENSE", "README.md"]
+
+nsis:
+  shortcutName: EE2 TV
+  uninstallDisplayName: EE2 TV
+  artifactName: EE2-TV-Setup-${version}.${ext}
+
+portable:
+  artifactName: EE2-TV-${version}-portable.${ext}

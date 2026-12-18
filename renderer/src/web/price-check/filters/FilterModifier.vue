@@ -558,10 +558,10 @@ export default defineComponent({
 
   background: repeating-linear-gradient(
     45deg,
-    #3182ce,
-    #3182ce 8px,
-    #1a4773 8px,
-    #1a4773 16px
+    #9a7330,
+    #9a7330 8px,
+    #5a421d 8px,
+    #5a421d 16px
   );
 }
 .tag-sanctum {

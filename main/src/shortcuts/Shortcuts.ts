@@ -8,6 +8,7 @@ import {
 import { typeInChat, stashSearch } from "./text-box";
 import { WidgetAreaTracker } from "../windowing/WidgetAreaTracker";
 import { HostClipboard } from "./HostClipboard";
+import { ocrErrorMessage } from "./ocr-error";
 import { OcrWorker } from "../vision/link-main";
 import type { ShortcutAction } from "../../../ipc/types";
 import type { Logger } from "../RemoteLogger";
@@ -27,6 +28,7 @@ export class Shortcuts {
   private logKeys = false;
   private areaTracker: WidgetAreaTracker;
   private clipboard: HostClipboard;
+  private cvLoadFailureLogged = false;
 
   static async create(
     logger: Logger,
@@ -76,6 +78,44 @@ export class Shortcuts {
       }
     });
 
+    // Continuous-polling counterpart to the hotkey-driven "ocr-text" action below -
+    // same underlying scan, just requested by the renderer on a timer instead of a
+    // global hotkey press.
+    //
+    // A polled request that arrives while the game isn't in the foreground is
+    // answered WITHOUT scanning: no screenshot of a window that isn't in front,
+    // and no OCR subprocess, which is where the real cost is.
+    //
+    // It answers rather than staying silent so the requester's in-flight
+    // accounting stays exact (there is no request id to match on), and it says
+    // `skipped` rather than returning an empty result because those are
+    // different facts. Conflating them is a bug that was actually observed:
+    // opening the overlay's own settings blurs the game, so every poll came
+    // back "empty", and the widget - correctly treating an empty read as
+    // "panel closed" - wiped the results the user had opened the settings to
+    // look at. `skipped` means "no new information"; state is left alone.
+    //
+    // Deliberately gating only this path and not runOcrAndReply itself: the
+    // hotkey-driven scan is the price check that already works, and it stays
+    // byte-for-byte unchanged.
+    this.server.onEventAnyClient("CLIENT->MAIN::request-ocr", (e) => {
+      if (!this.poeWindow.isActive) {
+        this.server.sendEventTo("last-active", {
+          name: "MAIN->CLIENT::ocr-text",
+          payload: {
+            target: e.target,
+            pressTime: Date.now(),
+            ocrTime: 0,
+            paragraphs: [],
+            rows: [],
+            skipped: true,
+          },
+        });
+        return;
+      }
+      this.runOcrAndReply(e.target, e.region, Date.now(), e.detectRunes);
+    });
+
     uIOhook.on("keydown", (e) => {
       if (!this.logKeys) return;
       const pressed = eventToString(e);
@@ -112,12 +152,12 @@ export class Shortcuts {
     stashScroll: boolean,
     logKeys: boolean,
     restoreClipboard: boolean,
+    // Unused since Heist gem OCR was removed; kept for upstream's signature.
     language: string,
   ) {
     this.stashScroll = stashScroll;
     this.logKeys = logKeys;
     this.clipboard.updateOptions(restoreClipboard);
-    this.ocrWorker.updateOptions(language);
 
     const allShortcuts = new Set([
       "Ctrl + C",
@@ -161,6 +201,28 @@ export class Shortcuts {
         !duplicates.has(action.shortcut) ||
         action.action.type === "toggle-overlay",
     );
+
+    const expeditionActions = this.actions.filter(
+      (a) => a.action.type === "ocr-text" && a.action.target === "expedition-price",
+    );
+    this.logger.write(
+      `debug [Shortcuts] updateActions: ${this.actions.length} action(s) registered; expedition-price: ${
+        expeditionActions.length === 0
+          ? "none"
+          : expeditionActions
+              .map((a) => `"${a.shortcut}" region=${JSON.stringify((a.action as { region?: unknown }).region)}`)
+              .join(", ")
+      }`,
+    );
+    // `register()` is otherwise only called from the "active-change" listener above -
+    // if the game was already active *before* this config update (e.g. you add a
+    // widget/hotkey without ever alt-tabbing away and back), nothing would otherwise
+    // ever re-register with the OS to pick up the new action list. unregister() first
+    // so a since-removed/changed hotkey doesn't stay stuck registered to its old action.
+    if (this.poeWindow.isActive) {
+      this.unregister();
+      this.register();
+    }
   }
 
   private register() {
@@ -232,31 +294,23 @@ export class Shortcuts {
             );
           } else if (
             entry.action.type === "ocr-text" &&
-            entry.action.target === "heist-gems"
+            entry.action.target === "expedition-price"
           ) {
-            if (process.platform !== "win32") return;
-
-            const { action } = entry;
-            const pressTime = Date.now();
-            const imageData = this.poeWindow.screenshot();
-            this.ocrWorker
-              .findHeistGems({
-                width: this.poeWindow.bounds.width,
-                height: this.poeWindow.bounds.height,
-                data: imageData,
-              })
-              .then((result) => {
-                this.server.sendEventTo("last-active", {
-                  name: "MAIN->CLIENT::ocr-text",
-                  payload: {
-                    target: action.target,
-                    pressTime,
-                    ocrTime: result.elapsed,
-                    paragraphs: result.recognized.map((p) => p.text),
-                  },
-                });
-              })
-              .catch(() => {});
+            this.logger.write(
+              `debug [Shortcuts] expedition-price hotkey "${entry.shortcut}" pressed; region=${JSON.stringify(entry.action.region)}`,
+            );
+            if (!entry.action.region) {
+              this.logger.write(
+                `error [Shortcuts] expedition-price hotkey pressed but no region is set - configure a capture region in the widget's settings first.`,
+              );
+              return;
+            }
+            this.runOcrAndReply(
+              entry.action.target,
+              entry.action.region,
+              Date.now(),
+              entry.action.detectRunes,
+            );
           }
         },
       );
@@ -275,6 +329,161 @@ export class Shortcuts {
 
   private unregister() {
     globalShortcut.unregisterAll();
+  }
+
+  // Shared by the hotkey-driven "ocr-text" action and the renderer-initiated
+  // "request-ocr" event (continuous-polling widgets) - both just want a screenshot of
+  // a calibrated region OCR'd and the raw text lines sent back. Never throws: a bad
+  // frame or an out-of-range region should degrade to "no result", not crash main -
+  // but failures are logged (visible in Settings -> Debug) rather than swallowed
+  // silently, since a silent no-op is indistinguishable from "nothing was wrong".
+  private runOcrAndReply(
+    target: string,
+    region: { x: number; y: number; width: number; height: number },
+    pressTime: number,
+    detectRunes = false,
+  ) {
+    if (process.platform !== "win32") {
+      this.logger.write(
+        `error [Shortcuts] expedition OCR requires Windows (platform: ${process.platform}).`,
+      );
+      this.replyOcrError(
+        target,
+        pressTime,
+        new Error(`OCR requires Windows (platform: ${process.platform})`),
+      );
+      return;
+    }
+
+    try {
+      const imageData = this.poeWindow.screenshot();
+      const screenshot = {
+        width: this.poeWindow.bounds.width,
+        height: this.poeWindow.bounds.height,
+        data: imageData,
+      };
+
+      // The rune layer, when it is asked for. Started BEFORE the OCR call and
+      // never awaited by it: the two run on different execution contexts (this
+      // one on the vision worker thread, OCR in a PowerShell subprocess), reply
+      // on their own IPC events, and neither can delay or fail the other. That
+      // independence is the requirement this feature is built around - the
+      // reward pricing already works and must behave identically whether rune
+      // tracking is on, off, or throwing.
+      //
+      // Both read the SAME screenshot rather than taking one each, so the two
+      // layers can never describe different frames of a panel mid-animation.
+      if (detectRunes) {
+        this.runRuneDetection(target, screenshot, region, pressTime);
+      }
+
+      this.ocrWorker
+        .ocrExpeditionPanel(screenshot, region)
+        .then((result) => {
+          if (this.logKeys) {
+            this.logger.write(
+              `debug [Shortcuts] expedition OCR (${target}): ${result.lines.length} line(s) in ${result.elapsed.toFixed(0)}ms`,
+            );
+          }
+          this.server.sendEventTo("last-active", {
+            name: "MAIN->CLIENT::ocr-text",
+            payload: {
+              target,
+              pressTime,
+              ocrTime: result.elapsed,
+              paragraphs: result.lines.map((line) => line.text),
+              // Per-line vertical position (only meaningful for expedition-price,
+              // populated regardless since it costs nothing extra) - lets the
+              // renderer position each price next to its actual row in the game
+              // panel instead of in a separate stacked list.
+              rows: result.lines,
+              engineLanguage: result.engineLanguage,
+            },
+          });
+        })
+        .catch((e) => {
+          this.logger.write(`error [Shortcuts] expedition OCR failed: ${e}`);
+          this.replyOcrError(target, pressTime, e);
+        });
+    } catch (e) {
+      this.logger.write(
+        `error [Shortcuts] expedition OCR screenshot failed: ${e}`,
+      );
+      this.replyOcrError(target, pressTime, e);
+    }
+  }
+
+  // A failed scan still gets its one answer (FINDINGS W8): without it the widget
+  // stayed silent when e.g. the Windows OCR language pack was missing.
+  private replyOcrError(target: string, pressTime: number, e: unknown) {
+    this.server.sendEventTo("last-active", {
+      name: "MAIN->CLIENT::ocr-text",
+      payload: {
+        target,
+        pressTime,
+        ocrTime: 0,
+        paragraphs: [],
+        rows: [],
+        error: ocrErrorMessage(e),
+      },
+    });
+  }
+
+  // Rune detection for one capture. Separate method, separate worker call,
+  // separate reply event - nothing here touches the OCR path above.
+  //
+  // Failures are logged and dropped rather than propagated, deliberately: this
+  // layer is an optional overlay on top of pricing that already works, so a
+  // detector that breaks on some unexpected panel must cost the user their rune
+  // hints and nothing else.
+  private runRuneDetection(
+    target: string,
+    screenshot: { width: number; height: number; data: Uint8Array },
+    region: { x: number; y: number; width: number; height: number },
+    pressTime: number,
+  ) {
+    this.ocrWorker
+      .detectExpeditionRunes(screenshot, region)
+      .then((result) => {
+        // A failed OpenCV load is memoised in the worker, so every capture
+        // would return it again; log it once per session. Always, not only with
+        // logKeys: otherwise a broken install looks exactly like a miscalibrated
+        // region (zero rows, no message). First line only: Node's "Require
+        // stack:" carries absolute install paths.
+        if (
+          !this.cvLoadFailureLogged &&
+          result.diagnostic?.startsWith("OpenCV could not be loaded")
+        ) {
+          this.cvLoadFailureLogged = true;
+          this.logger.write(
+            `error [Shortcuts] rune detection unavailable: ${result.diagnostic.split("\n")[0]}`,
+          );
+        }
+        if (this.logKeys) {
+          const cells = result.rows.reduce((n, r) => n + r.cells.length, 0);
+          const caged = result.rows.reduce(
+            (n, r) => n + r.cells.filter((c) => c.carriesForward).length,
+            0,
+          );
+          this.logger.write(
+            `debug [Shortcuts] expedition runes (${target}): ${result.rows.length} row(s), ${cells} cell(s), ${caged} caged in ${result.elapsed.toFixed(0)}ms` +
+              (result.diagnostic ? ` - ${result.diagnostic}` : ""),
+          );
+        }
+        this.server.sendEventTo("last-active", {
+          name: "MAIN->CLIENT::expedition-runes",
+          payload: {
+            target,
+            pressTime,
+            detectTime: result.elapsed,
+            rows: result.rows,
+            diagnostic: result.diagnostic,
+          },
+        });
+      })
+      .catch((e) => {
+        this.logger.write(`error [Shortcuts] expedition rune detection failed: ${e}`);
+      });
   }
 }
 

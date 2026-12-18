@@ -26,7 +26,13 @@ export interface ShortcutAction {
       }
     | {
         type: "ocr-text";
-        target: "heist-gems";
+        target: "heist-gems" | "expedition-price";
+        // Capture rectangle as fractions (0..1) of the game window, only meaningful
+        // for target "expedition-price" (a user-calibrated, fixed panel location).
+        region?: { x: number; y: number; width: number; height: number };
+        // Also run rune detection on the same capture. Only meaningful for
+        // "expedition-price"; see the same field on IpcRequestOcr.
+        detectRunes?: boolean;
       }
     | {
         type: "trigger-event";
@@ -82,6 +88,7 @@ export type IpcEvent =
   | IpcOverlayRenderState
   | IpcHideExclusiveWidget
   | IpcTrackArea
+  | IpcRequestOcr
   // events used by any type of Client:
   | IpcSaveConfig
   | IpcUpdaterState
@@ -92,6 +99,7 @@ export type IpcEvent =
   | IpcWidgetAction
   | IpcItemText
   | IpcOcrText
+  | IpcExpeditionRunes
   | IpcConfigChanged
   | IpcUserAction
   | IpcWriteToFile
@@ -139,6 +147,22 @@ type IpcTrackArea = Event<
     from: { x: number; y: number };
     area: { x: number; y: number; width: number; height: number };
     dpr: number;
+  }
+>;
+
+// Renderer-initiated, on-demand OCR request (used by continuous-polling widgets, as
+// opposed to the hotkey-driven path in `ShortcutAction`'s "ocr-text" action). The main
+// process answers with the same "MAIN->CLIENT::ocr-text" event either way.
+type IpcRequestOcr = Event<
+  "CLIENT->MAIN::request-ocr",
+  {
+    target: string;
+    region: { x: number; y: number; width: number; height: number };
+    // Opt in to the rune layer for this request. Off by default and gated HERE,
+    // at the request, rather than by hiding results later: when it is unset, no
+    // detection work happens at all. That is the feature's stated requirement,
+    // not merely an optimisation.
+    detectRunes?: boolean;
   }
 >;
 
@@ -198,6 +222,82 @@ type IpcOcrText = Event<
     pressTime: number;
     ocrTime: number;
     paragraphs: string[];
+    // Per-line vertical position within the captured region, as fractions (0-1)
+    // of the region's height. Only meaningful for target "expedition-price" -
+    // lets that widget position each price next to its actual row in the game
+    // panel instead of in a separate stacked list. Optional so "heist-gems"
+    // consumers (which only ever read `paragraphs`) don't need to change.
+    rows?: { text: string; y: number; height: number }[];
+    /**
+     * True when main answered WITHOUT scanning (currently: a polled request
+     * that arrived while the game wasn't in the foreground).
+     *
+     * It exists because "I looked and the panel isn't there" and "I didn't
+     * look" are different facts that an empty `rows` cannot tell apart, and a
+     * consumer that confuses them throws away good results: the expedition
+     * widget treats a genuinely empty read as "panel closed" and clears, which
+     * is right - but doing that when the user merely opened the overlay's own
+     * settings (which blurs the game) wiped the results they were looking at.
+     * A skipped reply means "no new information", so state is left untouched.
+     *
+     * Still a REPLY, not silence, so a requester's in-flight accounting stays
+     * exact: every request gets exactly one answer.
+     */
+    skipped?: boolean;
+    /**
+     * Why the scan failed (OCR bridge error, screenshot failure, non-Windows).
+     * A failed press used to produce no reply at all, so the widget stayed
+     * silent and a missing Windows OCR language pack (FINDINGS W8) was
+     * invisible. Sent with empty `paragraphs`/`rows`; also keeps "every request
+     * gets exactly one answer".
+     */
+    error?: string;
+    /** Language of the Windows OCR engine that read the image (success only). */
+    engineLanguage?: string;
+  }
+>;
+
+// The Expedition RUNE layer's reply - deliberately a separate event from
+// "ocr-text" above rather than extra fields on it. The two layers are produced
+// by different engines on different threads and arrive at different times, and
+// either may be disabled while the other runs; one combined event would force
+// them to be sent together and couple exactly what this feature's design keeps
+// apart. See EXPEDITION_RUNE_TRACKING.md.
+//
+// Carries geometry and border classification only - no rune NAMES. Naming a
+// rune needs the reward text, which the renderer already has, so it happens
+// there (renderer/src/web/expedition-check/rune-identity.ts).
+type IpcExpeditionRunes = Event<
+  "MAIN->CLIENT::expedition-runes",
+  {
+    target: string;
+    pressTime: number;
+    /** milliseconds spent in detection, for the debug log */
+    detectTime: number;
+    /** All geometry is fractions (0-1) of the CAPTURED REGION, not pixels - same
+     * convention as `rows` on "ocr-text", so the renderer can match a text line
+     * to a rune row by vertical position without knowing the capture size. */
+    rows: Array<{
+      y: number;
+      height: number;
+      cells: Array<{
+        index: number;
+        x: number;
+        width: number;
+        y: number;
+        height: number;
+        /** the rune's OWN frame colour - independent of the cage below */
+        tier: "none" | "gold" | "purple" | "blue";
+        /** this slot's rune propagates to every later encounter in the chain */
+        carriesForward: boolean;
+      }>;
+      /** Gold column profile over the row's strip (rune-slots.ts cuts it into the
+       * recipe's slots). x and width are fractions of the region; goldProfile has
+       * 96 bins across width. Absent when the row has no cells. */
+      strip?: { x: number; width: number; goldProfile: number[] };
+    }>;
+    /** present only when no rows were found, explaining why */
+    diagnostic?: string;
   }
 >;
 
