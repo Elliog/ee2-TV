@@ -125,6 +125,9 @@ jobs:
         run: |
           version=$(node -p "require('./package.json').version")
           ls dist
+          # The installed app's version carries "-tv", so electron-updater reads
+          # the "tv" channel file (tv.yml); electron-builder only writes latest.yml.
+          cp dist/latest.yml dist/tv.yml
           gh release create "v$version" --target main --title "$version" \
             --notes "Automated build of ee2-TV on upstream Exiled Exchange 2 ${version%%-*}." \
-            dist/*.exe dist/*.exe.blockmap dist/*.yml
+            dist/*.exe dist/*.exe.blockmap dist/latest.yml dist/tv.yml
