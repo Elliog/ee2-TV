@@ -94,9 +94,17 @@ jobs:
           npm ci
           npm run build
 
+      # Retried: electron's postinstall downloads its binary, and a transient
+      # "fetch failed" there sank a run on 2026-12-18.
       - name: Install main
         working-directory: ./main
-        run: npm ci
+        shell: bash
+        run: |
+          for i in 1 2 3; do
+            npm ci && exit 0
+            echo "npm ci failed (attempt $i), retrying in 30s"; sleep 30
+          done
+          exit 1
 
       - name: Set version
         working-directory: ./main
