@@ -106,10 +106,25 @@ jobs:
           npm pkg set version="$base-tv.${{ github.run_number }}"
           node -p "require('./package.json').version"
 
-      - name: Build and publish
+      # Built with --publish never, then released with gh in one step:
+      # electron-builder's own GitHub publisher uploads the installer and the
+      # update metadata in parallel, and both try to create the release; the
+      # loser gets a 422 and the release ends up without its *.yml, which the
+      # installed app's updater needs (seen on the first run, 2026-12-18).
+      - name: Build
         working-directory: ./main
+        run: |
+          npm run build
+          npx --no -- electron-builder --win nsis --x64 --config electron-builder.tv.yml --publish never
+
+      - name: Publish release
+        working-directory: ./main
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          npm run build
-          npx --no -- electron-builder --win nsis --x64 --config electron-builder.tv.yml --publish always
+          version=$(node -p "require('./package.json').version")
+          ls dist
+          gh release create "v$version" --target main --title "$version" \
+            --notes "Automated build of ee2-TV on upstream Exiled Exchange 2 ${version%%-*}." \
+            dist/*.exe dist/*.exe.blockmap dist/*.yml
