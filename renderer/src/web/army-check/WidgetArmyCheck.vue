@@ -22,7 +22,19 @@
             <span class="w-10 shrink-0 text-right font-semibold" :class="tile.votes > 1 ? '' : 'text-yellow-400'">{{
               tile.count
             }}</span>
-            <span v-if="tile.troop" class="truncate">{{ byId.get(tile.troop)?.name }}</span>
+            <template v-if="tile.troop">
+              <span class="truncate">{{ byId.get(tile.troop)?.name }}</span>
+              <button
+                v-if="rankUp(byId.get(tile.troop))"
+                type="button"
+                class="shrink-0 px-0.5 text-xs"
+                :class="RANK_CLASS[byId.get(tile.troop)!.rank] ?? 'text-gray-500'"
+                :title="t(':rank_up')"
+                @click="rerankReserve(i)"
+              >
+                {{ rankMark(byId.get(tile.troop)!) }}
+              </button>
+            </template>
             <select
               v-else
               class="w-full truncate rounded bg-gray-900 text-xs text-yellow-400"
@@ -51,7 +63,7 @@
             >{{ t(":required") }} <b class="text-gray-100">{{ battle.requiredPower }}</b></span
           >
           <span v-if="checkedPower !== null" :class="checkedPower === battle.enemyPower ? 'text-green-400' : 'text-red-400'">
-            {{ checkedPower === battle.enemyPower ? t(":power_ok") : t(":power_mismatch", { n: checkedPower }) }}
+            {{ checkedPower === battle.enemyPower ? t(":power_ok") : t(":power_mismatch", { n: Math.round(checkedPower) }) }}
           </span>
         </div>
 
@@ -77,17 +89,28 @@
               <span v-if="mission" class="truncate text-xs text-gray-300" :title="cellAt(row, col - 1)!.troop?.name">{{
                 cellAt(row, col - 1)!.troop?.name ?? "?"
               }}</span>
-              <select
-                v-else
-                class="w-full truncate rounded bg-gray-900 text-xs"
-                :class="cellAt(row, col - 1)!.troop ? 'text-gray-200' : 'text-yellow-400'"
-                :value="cellAt(row, col - 1)!.troop?.id ?? ''"
-                @mousedown.stop
-                @change="label(cellAt(row, col - 1)!.index, ($event.target as HTMLSelectElement).value)"
-              >
-                <option value="">?</option>
-                <option v-for="tr in troopChoices" :key="tr.id" :value="tr.id">{{ tr.label }}</option>
-              </select>
+              <div v-else class="flex items-center gap-0.5">
+                <select
+                  class="w-full min-w-0 truncate rounded bg-gray-900 text-xs"
+                  :class="cellAt(row, col - 1)!.troop ? 'text-gray-200' : 'text-yellow-400'"
+                  :value="cellAt(row, col - 1)!.troop?.id ?? ''"
+                  @mousedown.stop
+                  @change="label(cellAt(row, col - 1)!.index, ($event.target as HTMLSelectElement).value)"
+                >
+                  <option value="">?</option>
+                  <option v-for="tr in troopChoices" :key="tr.id" :value="tr.id">{{ tr.label }}</option>
+                </select>
+                <button
+                  v-if="rankUp(cellAt(row, col - 1)!.troop)"
+                  type="button"
+                  class="shrink-0 px-0.5 text-xs"
+                  :class="RANK_CLASS[cellAt(row, col - 1)!.troop!.rank] ?? 'text-gray-500'"
+                  :title="t(':rank_up')"
+                  @click="setTroop(cellAt(row, col - 1)!.index, rankUp(cellAt(row, col - 1)!.troop)!.id)"
+                >
+                  {{ rankMark(cellAt(row, col - 1)!.troop!) }}
+                </button>
+              </div>
             </template>
           </div>
         </div>
@@ -97,7 +120,7 @@
             <span>{{ t(":target") }} <b class="text-gray-100">{{ suggestion.targetPower }}</b></span>
             <span class="text-gray-500">({{ t(":margin", { m: config.margin }) }})</span>
             <span v-if="suggestion.power < suggestion.targetPower" class="text-red-400">{{
-              t(":short", { n: suggestion.power })
+              t(":short", { n: Math.round(suggestion.power) })
             }}</span>
             <span v-if="suggestion.unknownShare > 0" class="text-yellow-400">{{
               t(":unknown_share", { p: Math.round(suggestion.unknownShare * 100) })
@@ -108,7 +131,10 @@
             <div v-for="p in part.picks" :key="p.troop.id" class="flex items-baseline gap-1.5">
               <span class="w-10 shrink-0 text-right font-semibold">{{ p.count }}</span>
               <span class="shrink-0" :title="p.troop.description">{{ p.troop.name }}</span>
-              <span class="shrink-0 text-xs text-gray-500">{{ p.troop.power }}</span>
+              <span v-if="p.troop.rank !== 'Regular'" class="shrink-0 text-xs" :class="RANK_CLASS[p.troop.rank]">{{
+                rankMark(p.troop)
+              }}</span>
+              <span class="shrink-0 text-xs text-gray-500">{{ armyPower(p.troop) }}</span>
               <span class="truncate text-xs" :title="reasonText(p.reasons)">
                 <span
                   v-for="r in p.reasons.slice(0, 3)"
@@ -146,7 +172,15 @@ import Widget from "../overlay/Widget.vue";
 import type { ArmyCheckWidget, WidgetManager } from "../overlay/interfaces";
 import { useI18nNs } from "@/web/i18n";
 import { MainProcess } from "@/web/background/IPC";
-import { loadConquerorsData, recruitable, type ConquerorsData, type Mission, type Troop } from "./data";
+import {
+  armyPower,
+  loadConquerorsData,
+  nextRank,
+  recruitable,
+  type ConquerorsData,
+  type Mission,
+  type Troop,
+} from "./data";
 import {
   distinctLabels,
   gridCells,
@@ -160,6 +194,7 @@ import { addSample, artSamples, matchMission, missionStacks, nearestTroop } from
 import { gridPower, suggestArmy, type EnemyStack, type Reason } from "./recommend";
 
 const ROWS = ["back", "front"] as const;
+const RANK_CLASS: Record<string, string> = { Veteran: "text-sky-400", Elite: "text-orange-300" };
 const NEGATIVE = new Set(["resisted", "countered", "blocked"]);
 
 const props = defineProps<{ config: ArmyCheckWidget }>();
@@ -280,12 +315,23 @@ function learn(troopId: string, feature: number[] | null) {
   if (feature) props.config.portraits = addSample(props.config.portraits, { troop: troopId, feature });
 }
 
-function label(index: number, troopId: string) {
+/** Ranks share the portrait: the arrow shows the rank, a click moves it up (Elite -> Regular). */
+const rankUp = (troop: Troop | null | undefined) => (troop && data.value ? nextRank(data.value.troops, troop) : null);
+const rankMark = (troop: Troop) => (troop.rank === "Regular" ? "▲" : `▲${troop.rank[0]}`);
+
+function setTroop(index: number, troopId: string) {
   const next = new Map(overrides.value);
   if (troopId) next.set(index, troopId);
   else next.delete(index);
   overrides.value = next;
-  if (troopId) learn(troopId, cells.value[index]?.feature ?? null);
+}
+
+function label(index: number, troopId: string) {
+  setTroop(index, troopId);
+  // Learn the portrait as the Regular troop: ranks share it.
+  const troop = byId.value.get(troopId);
+  const regular = troop && data.value?.troops.find((t) => t.portrait === troop.portrait && t.rank === "Regular");
+  if (regular) learn(regular.id, cells.value[index]?.feature ?? null);
 }
 
 function recount(index: number, count: number) {
@@ -300,12 +346,39 @@ function addToReserve(tiles: Array<{ troop: string | null; count: number }>) {
   if (read.length) props.config.reserve = { ...props.config.reserve, ...Object.fromEntries(read) };
 }
 
-function labelReserve(index: number, troopId: string) {
-  if (!troopId) return;
+function setReserveTroop(index: number, troopId: string) {
   const tile = reserveTiles.value[index];
-  learn(troopId, tile.feature);
+  if (tile.troop) {
+    const { [tile.troop]: _, ...rest } = props.config.reserve;
+    props.config.reserve = rest;
+  }
   reserveTiles.value = reserveTiles.value.map((x, i) => (i === index ? { ...x, troop: troopId } : x));
   addToReserve([{ troop: troopId, count: tile.count }]);
+}
+
+function labelReserve(index: number, troopId: string) {
+  if (!troopId) return;
+  const troop = byId.value.get(troopId);
+  const regular = troop && data.value?.troops.find((t) => t.portrait === troop.portrait && t.rank === "Regular");
+  if (regular) learn(regular.id, reserveTiles.value[index].feature);
+  setReserveTroop(index, troopId);
+}
+
+/** The portrait names the Regular troop: keep the rank the user gave it in the reserve. */
+function keepRank(troopId: string | null): string | null {
+  const troop = troopId ? byId.value.get(troopId) : null;
+  if (!troop) return troopId;
+  const ranked = Object.keys(props.config.reserve).find((id) => {
+    const t = byId.value.get(id);
+    return t && t.id !== troop.id && t.name === troop.name && t.portrait === troop.portrait;
+  });
+  return ranked ?? troopId;
+}
+
+function rerankReserve(index: number) {
+  const troop = byId.value.get(reserveTiles.value[index].troop ?? "");
+  const next = rankUp(troop);
+  if (next) setReserveTroop(index, next.id);
 }
 
 function close() {
@@ -363,7 +436,7 @@ const gridListener = MainProcess.onEvent("MAIN->CLIENT::army-grid", async (e) =>
   status.value = e.error ? t(":ocr_error", { e: e.error }) : labels.length ? "" : t(":no_counts");
 
   if (mode.value === "reserve") {
-    reserveTiles.value = labels.map((l) => ({ ...l, count: l.count!, troop: recognise(l.feature) }));
+    reserveTiles.value = labels.map((l) => ({ ...l, count: l.count!, troop: keepRank(recognise(l.feature)) }));
     addToReserve(reserveTiles.value);
     return;
   }

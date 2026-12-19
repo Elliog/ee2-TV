@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "fs";
 import { resolve } from "path";
 import type { ConquerorsData } from "@/web/army-check/data";
-import { recruitable } from "@/web/army-check/data";
+import { armyPower, nextRank, recruitable } from "@/web/army-check/data";
 import {
   distinctLabels,
   gridCells,
@@ -208,6 +208,24 @@ describe("campaign missions from counts", () => {
 
   it("an endgame grid matches no fixed mission", () => {
     expect(matchMission(cellsOf([39, 36, 35, 28], [14, 60, 65, 47]), data.missions)).toBeNull();
+  });
+});
+
+describe("ranks", () => {
+  const regular = byId.get("Factionless/VaalSavageGiant")!;
+  it("Veteran +50% and Elite +100% Army Power", () => {
+    const veteran = nextRank(data.troops, regular)!;
+    const elite = nextRank(data.troops, veteran)!;
+    expect([veteran.rank, elite.rank]).toEqual(["Veteran", "Elite"]);
+    expect([armyPower(regular), armyPower(veteran), armyPower(elite)]).toEqual([11, 16.5, 22]);
+    expect(nextRank(data.troops, elite)).toBe(regular);
+  });
+  it("troops without ranks have no next rank", () => {
+    expect(nextRank(data.troops, byId.get("Karui/LivingKaruiOneHandMace")!)).toBeNull();
+  });
+  it("a Veteran enemy stack counts 1.5x in the grid power", () => {
+    const veteran = nextRank(data.troops, regular)!;
+    expect(gridPower([{ troop: veteran, count: 10, row: "front", column: 0 }])).toBe(165);
   });
 });
 

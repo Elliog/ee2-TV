@@ -64,6 +64,32 @@ export function loadConquerorsData(): Promise<ConquerorsData> {
   return pending;
 }
 
+/**
+ * Army Power multiplier per rank. The game tables give the three ranks the
+ * same Power; patch 1.0.0c: "Veterans have 50% more Army Power and Elites
+ * 100% more".
+ */
+const RANK_POWER: Record<string, number> = { Regular: 1, Veteran: 1.5, Elite: 2 };
+
+/** A troop's Army Power, rank included. */
+export function armyPower(troop: Troop): number {
+  return troop.power * (RANK_POWER[troop.rank] ?? 1);
+}
+
+const RANKS = ["Regular", "Veteran", "Elite"];
+
+/** The same troop one rank up, Elite back to Regular; null when it has no ranks. */
+export function nextRank(troops: Troop[], troop: Troop): Troop | null {
+  const ranks = troops.filter((t) => t.name === troop.name && t.faction === troop.faction && t.portrait === troop.portrait);
+  if (ranks.length < 2) return null;
+  for (let i = 1; i <= RANKS.length; i++) {
+    const rank = RANKS[(RANKS.indexOf(troop.rank) + i) % RANKS.length];
+    const next = ranks.find((t) => t.rank === rank);
+    if (next) return next;
+  }
+  return null;
+}
+
 /** Troops the player can recruit (a Gold cost at the Bastion or the Atlas). */
 export function recruitable(troops: Troop[]): Troop[] {
   return troops.filter(

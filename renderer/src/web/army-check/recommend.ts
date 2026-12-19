@@ -2,7 +2,7 @@
 // simulation: it scores troops on the matchups the game data states (tags,
 // "Effective against", damage element vs resistances, blocking ranged
 // attacks) and sizes the army from the enemy power.
-import type { Troop } from "./data";
+import { armyPower, type Troop } from "./data";
 
 export interface EnemyStack {
   /** null when the portrait is not recognised */
@@ -77,7 +77,7 @@ export function scoreTroop(
   enemies: EnemyStack[],
 ): { score: number; reasons: Reason[] } {
   const known = enemies.filter((e) => e.troop !== null && e.count > 0);
-  const total = known.reduce((s, e) => s + e.count * e.troop!.power, 0);
+  const total = known.reduce((s, e) => s + e.count * armyPower(e.troop!), 0);
   if (total <= 0) return { score: 0, reasons: [] };
 
   const reasons = new Map<string, Reason & { weight: number }>();
@@ -96,7 +96,7 @@ export function scoreTroop(
 
   for (const e of known) {
     const enemy = e.troop!;
-    const w = (e.count * enemy.power) / total;
+    const w = (e.count * armyPower(enemy)) / total;
     if (e.row === "back") backShare += w;
 
     for (const tag of myEffective) {
@@ -135,7 +135,7 @@ function pickRow(
   const scored = candidates
     .filter((t) => left(t) > 0)
     .map((troop) => ({ troop, ...scoreTroop(troop, enemies) }))
-    .sort((a, b) => b.score - a.score || b.troop.power - a.troop.power)
+    .sort((a, b) => b.score - a.score || armyPower(b.troop) - armyPower(a.troop))
     .slice(0, PICKS_PER_ROW);
   if (!scored.length) return [];
 
@@ -147,14 +147,14 @@ function pickRow(
     troop: s.troop,
     score: s.score,
     reasons: s.reasons,
-    count: Math.min(left(s.troop), Math.max(1, Math.ceil((power * weights[i]) / sum / s.troop.power))),
+    count: Math.min(left(s.troop), Math.max(1, Math.ceil((power * weights[i]) / sum / armyPower(s.troop)))),
   }));
-  let missing = power - picks.reduce((a, p) => a + p.count * p.troop.power, 0);
+  let missing = power - picks.reduce((a, p) => a + p.count * armyPower(p.troop), 0);
   for (const p of picks) {
     if (missing <= 0) break;
-    const add = Math.min(left(p.troop) - p.count, Math.ceil(missing / p.troop.power));
+    const add = Math.min(left(p.troop) - p.count, Math.ceil(missing / armyPower(p.troop)));
     p.count += add;
-    missing -= add * p.troop.power;
+    missing -= add * armyPower(p.troop);
   }
   return picks;
 }
@@ -172,7 +172,7 @@ export function suggestArmy(opts: {
   const target = targetPower(opts.enemyPower, opts.requiredPower, opts.margin);
   const all = opts.enemies.filter((e) => e.count > 0);
   const known = all.filter((e) => e.troop !== null);
-  const knownPower = known.reduce((s, e) => s + e.count * e.troop!.power, 0);
+  const knownPower = known.reduce((s, e) => s + e.count * armyPower(e.troop!), 0);
   const unknownShare = opts.enemyPower > 0 ? Math.max(0, 1 - knownPower / opts.enemyPower) : 0;
 
   const front = opts.pool.filter(isFrontline);
@@ -182,7 +182,7 @@ export function suggestArmy(opts: {
   const backPicks = pickRow(back, all, target * (front.length ? 1 - FRONT_SHARE : 1), available);
   return {
     targetPower: target,
-    power: [...frontPicks, ...backPicks].reduce((a, p) => a + p.count * p.troop.power, 0),
+    power: [...frontPicks, ...backPicks].reduce((a, p) => a + p.count * armyPower(p.troop), 0),
     front: frontPicks,
     back: backPicks,
     unknownShare: Math.round(Math.min(1, unknownShare) * 100) / 100,
@@ -194,7 +194,7 @@ export function gridPower(enemies: EnemyStack[]): number | null {
   let sum = 0;
   for (const e of enemies) {
     if (!e.troop) return null;
-    sum += e.count * e.troop.power;
+    sum += e.count * armyPower(e.troop);
   }
   return sum;
 }

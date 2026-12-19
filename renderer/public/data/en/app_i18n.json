@@ -622,6 +622,7 @@
     "reserve_scroll": "Scroll the reserve and press the key again to add the rest. Suggestions use these troops and counts.",
     "reserve_notice": "Read with the army key over Reserve Troops on the army screen. Each read updates the troops it shows.",
     "no_reserve": "No reserve read: suggestions use every recruitable troop. Press the key over Reserve Troops on the army screen.",
-    "short": "reserve short: {n}"
+    "short": "reserve short: {n}",
+    "rank_up": "Rank: Regular / Veteran (+50% Army Power) / Elite (+100%). Click to change."
   }
 }
