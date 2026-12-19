@@ -16,8 +16,7 @@ export interface OpenCvDirInput {
  * Packaged, it is an extraResource: a real file beside the asar, not inside it,
  * because OpenCV's Node path reads `fs` and `__filename` and the worker should
  * not depend on asar support. Unpackaged, `mainDir` is main/dist, so the vendored
- * folder is its sibling. Nothing here reads apt-data or EE2_CV_BIN_DIR: that
- * variable is a test-only override (specs/support/cv.ts).
+ * folder is its sibling.
  */
 export function resolveOpenCvDir(input: OpenCvDirInput): string {
   if (input.isPackaged) return path.join(input.resourcesPath, "opencv");

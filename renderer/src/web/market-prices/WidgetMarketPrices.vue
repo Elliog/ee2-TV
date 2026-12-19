@@ -143,7 +143,6 @@ const { getFlatPriceEntries, queuePricesFetch, autoCurrency, initialLoading } = 
 
 if (props.config.wmFlags[0] === "uninitialized") {
   props.config.anchor = { pos: "tl", x: 60, y: 15 };
-  props.config.wmTitle = "{icon=fa-coins}";
   props.config.wmFlags = ["invisible-on-blur"];
   props.config.category = "Currency";
   props.config.search = "";

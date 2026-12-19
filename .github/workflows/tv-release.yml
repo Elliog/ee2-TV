@@ -88,11 +88,12 @@ jobs:
         with:
           node-version: 24
 
-      - name: Build renderer
+      - name: Build and test renderer
         working-directory: ./renderer
         run: |
           npm ci
           npm run build
+          npx vitest run
 
       # Retried: electron's postinstall downloads its binary, and a transient
       # "fetch failed" there sank a run on 2026-12-18.

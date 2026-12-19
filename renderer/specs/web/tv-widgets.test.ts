@@ -1,40 +1,35 @@
 import { describe, expect, it } from "vitest";
-import { ensureTvWidgets } from "@/web/tv-widgets";
+import { ensureTvWidgets, TV_WIDGETS } from "@/web/tv-widgets";
 import type { Config } from "@/web/Config";
 
-const w = (wmId: number, wmType: string, extra: object = {}) => ({
+const w = (wmId: number, wmType: string) => ({
   wmId,
   wmType,
   wmTitle: "",
   wmWants: "hide" as const,
   wmZorder: null,
   wmFlags: [],
-  ...extra,
 });
 
 describe("ensureTvWidgets", () => {
-  it("adds the battle and market widgets once", () => {
+  it("adds each TV widget once", () => {
     const config = { widgets: [w(1, "menu")] } as unknown as Config;
     ensureTvWidgets(config);
     ensureTvWidgets(config);
-    expect(config.widgets.map((x) => [x.wmId, x.wmType])).toEqual([
-      [1, "menu"],
-      [2, "army-check"],
-      [3, "market-prices"],
-    ]);
+    expect(config.widgets.map((x) => [x.wmId, x.wmType])).toEqual([[1, "menu"], ...TV_WIDGETS.map((t, i) => [i + 2, t])]);
   });
 
-  it("folds extra market widgets into the first", () => {
+  it("keeps the oldest copy", () => {
     const config = {
-      widgets: [
-        w(4, "market-prices", { favorites: ["Divine Orb"], hotkey: null }),
-        w(7, "market-prices", { favorites: ["Mirror of Kalandra", "Divine Orb"], hotkey: "F5" }),
-        w(8, "army-check"),
-      ],
+      widgets: [w(7, "market-prices"), w(4, "market-prices"), w(8, "army-check"), w(9, "expedition-check")],
     } as unknown as Config;
     ensureTvWidgets(config);
-    const markets = config.widgets.filter((x) => x.wmType === "market-prices");
-    expect(markets).toHaveLength(1);
-    expect(markets[0]).toMatchObject({ wmId: 4, favorites: ["Divine Orb", "Mirror of Kalandra"], hotkey: "F5" });
+    expect(config.widgets.map((x) => x.wmId)).toEqual([4, 8, 9]);
+  });
+
+  it("titles untitled TV widgets with their icon, keeps user titles", () => {
+    const config = { widgets: [w(1, "market-prices"), { ...w(2, "army-check"), wmTitle: "Mine" }] } as unknown as Config;
+    ensureTvWidgets(config);
+    expect(config.widgets.map((x) => x.wmTitle)).toEqual(["{icon=fa-coins}", "Mine", "{icon=fa-route}"]);
   });
 });

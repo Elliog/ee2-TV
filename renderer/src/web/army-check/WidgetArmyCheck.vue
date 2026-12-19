@@ -115,7 +115,6 @@ const { t } = useI18nNs("army_check");
 
 if (props.config.wmFlags[0] === "uninitialized") {
   props.config.anchor = { pos: "tl", x: 40, y: 15 };
-  props.config.wmTitle = "{icon=fa-chess-rook}";
   props.config.wmFlags = [];
 }
 props.config.hotkey ??= null;
