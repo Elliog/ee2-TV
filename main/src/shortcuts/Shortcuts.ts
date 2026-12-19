@@ -260,6 +260,10 @@ export class Shortcuts {
               name: "MAIN->CLIENT::widget-action",
               payload: { target: entry.action.target },
             });
+            if (entry.action.toggleOverlay) {
+              this.areaTracker.removeListeners();
+              this.overlay.toggleActiveState();
+            }
           } else if (entry.action.type === "stash-search") {
             stashSearch(entry.action.text, this.clipboard, this.overlay);
           } else if (entry.action.type === "copy-item") {

@@ -39,3 +39,27 @@ describe("categoryOptions", () => {
     expect(opts.map((o) => o.label)).toEqual(["All", "Currency", "Omens", "NewThing"]);
   });
 });
+
+describe("helpers", async () => {
+  const m = await import("@/web/market-prices/market");
+  it("sparkPoints spans the box", () => {
+    expect(m.sparkPoints([0, 10, null, 5], 30, 10)).toBe("0.0,10.0 10.0,0.0 30.0,5.0");
+    expect(m.sparkPoints([1], 30, 10)).toBe("");
+  });
+  it("perDivine", () => {
+    expect(m.perDivine(0.25)).toBe(4);
+    expect(m.perDivine(0)).toBeNull();
+  });
+  it("iconLookupName strips level suffix", () => {
+    expect(m.iconLookupName("Uncut Skill Gem (Level 20)")).toBe("Uncut Skill Gem");
+  });
+  it("categoryIconItem prefers Divine Orb then volume", () => {
+    expect(m.categoryIconItem("Currency", [e("Exalted Orb", 0.01), e("Divine Orb", 1)])).toBe("Divine Orb");
+    expect(
+      m.categoryIconItem("Runes", [
+        { ...e("A", 1), volumePrimaryValue: 1 },
+        { ...e("B", 0.1), volumePrimaryValue: 9 },
+      ]),
+    ).toBe("B");
+  });
+});

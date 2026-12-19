@@ -846,6 +846,18 @@ function getConfigForHost(): HostConfig {
           },
         });
       }
+    } else if (widget.wmType === "market-prices") {
+      const market = widget as widget.MarketPricesWidget;
+      if (market.hotkey) {
+        actions.push({
+          shortcut: market.hotkey,
+          action: {
+            type: "trigger-event",
+            target: `market-prices:${widget.wmId}`,
+            toggleOverlay: true,
+          },
+        });
+      }
     } else if (widget.wmType === "item-search") {
       const itemSearch = widget as ItemSearchWidget;
       if (itemSearch.ocrGemsKey) {

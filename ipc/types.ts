@@ -37,6 +37,9 @@ export interface ShortcutAction {
     | {
         type: "trigger-event";
         target: string;
+        // Also flip the overlay between focused and click-through, like the
+        // overlay key - lets a widget hotkey open and close that widget.
+        toggleOverlay?: boolean;
       }
     | {
         type: "stash-search";

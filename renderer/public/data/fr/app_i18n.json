@@ -556,6 +556,11 @@
     "name": "Market prices",
     "search": "Search…",
     "loading": "Loading prices…",
-    "empty": "No match"
+    "empty": "No match",
+    "hotkey": "Show / hide",
+    "hotkey_notice": "Toggles the overlay with this widget shown, like the overlay key.",
+    "favorites": "Favorites",
+    "all": "All",
+    "fav_empty": "Star an entry to pin it here"
   }
 }

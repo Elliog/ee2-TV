@@ -150,9 +150,13 @@ export interface ImageStripWidget extends Widget {
 
 export interface MarketPricesWidget extends Widget {
   anchor: Anchor;
-  /** poe.ninja overview type, or "*" for every category */
+  /** poe.ninja overview type, "*" for every category, "fav" for favorites */
   category: string;
   search: string;
+  /** Toggles the overlay with this widget shown. */
+  hotkey: string | null;
+  /** Names of starred entries (display name, variant included). */
+  favorites: string[];
 }
 
 export interface NotepadWidget extends Widget {

@@ -142,6 +142,7 @@ import SettingsItemSearch from "../item-search/settings-item-search.vue";
 import SettingsLeveling from "../leveling/settings-leveling.vue";
 import SettingsLibrary from "../library/settings-library.vue";
 import SettingsExpedition from "../expedition-check/settings-expedition.vue";
+import SettingsMarketPrices from "../market-prices/settings-market-prices.vue";
 import { disableWidget, enableWidget, findWidget } from "./utils";
 
 function shuffle<T>(array: T[]): T[] {
@@ -351,6 +352,8 @@ function menuByType(type?: string) {
       return [[SettingsLibrary]];
     case "expedition-check":
       return [[SettingsExpedition]];
+    case "market-prices":
+      return [[SettingsMarketPrices]];
     default:
       return [
         [SettingsHotkeys, SettingsChat],

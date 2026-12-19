@@ -25,6 +25,13 @@ export interface FlatPriceEntry {
   variant?: string;
   primaryValue: number;
   detailsId: string;
+  /** 24h volume in divine; exchange categories only */
+  volumePrimaryValue?: number;
+  /** 7-day trend, % change against the first point */
+  sparkline?: {
+    totalChange: number;
+    data: Array<number | null>;
+  };
 }
 
 interface NinjaDenseExchangeInfo {
