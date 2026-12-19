@@ -3,6 +3,7 @@ import isDeepEqual from "fast-deep-equal";
 import { Host } from "@/web/background/IPC";
 import { HostConfig, ShortcutAction } from "@ipc/types";
 import type * as widget from "./overlay/widgets";
+import { ensureTvWidgets } from "./tv-widgets";
 import type { StashSearchWidget } from "./stash-search/widget";
 import type { ItemCheckWidget } from "./item-check/widget";
 import type { ItemSearchWidget } from "./item-search/widget";
@@ -85,8 +86,9 @@ export async function initConfig() {
     // )
   }
 
-  updateConfig(upgradeConfig(config));
+  updateConfig(ensureTvWidgets(upgradeConfig(config)));
 }
+
 
 export function poeWebApi() {
   const { realm, preferredTradeSite, language } = AppConfig();
