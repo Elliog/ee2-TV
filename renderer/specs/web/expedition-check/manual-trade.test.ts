@@ -62,3 +62,14 @@ describe("panel title rejection", async () => {
     },
   );
 });
+
+describe("ocr noise", async () => {
+  const { looksLikeOcrNoise } = await import("@/web/expedition-check/parsing");
+  it("flags glyph garbage", () => {
+    expect(looksLikeOcrNoise("iwat10l6")).toBe(true);
+  });
+  it("keeps real names", () => {
+    expect(looksLikeOcrNoise("skill level 20 conductive runes")).toBe(false);
+    expect(looksLikeOcrNoise("craiceann5 rune of recovery")).toBe(false);
+  });
+});

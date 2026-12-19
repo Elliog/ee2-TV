@@ -5,7 +5,10 @@
        normal play. Price-first also means every price starts at the same
        left-aligned X by construction, so no width computation is needed just to
        keep them lined up. -->
-  <div class="flex items-baseline gap-x-2" :class="{ 'flex-wrap': names === 'full' }">
+  <!-- Never wraps: a second line makes the row taller than the game's own
+       row and overlaps the next one. A name that outgrows the estimated
+       width (rowsWidth) is truncated instead. -->
+  <div class="flex items-baseline gap-x-2">
     <!-- A "?" with no ninja price becomes a button: one click = one trade
          search (manual-trade.ts, rate-limited there). Only reachable while the
          overlay is focused, since the overlay is click-through otherwise. -->
@@ -29,8 +32,7 @@
          and "full" share this markup; the widget's width is what differs. -->
     <span
       v-if="names !== 'hidden'"
-      class="min-w-0 text-sm text-gray-500"
-      :class="names === 'short' ? 'truncate' : ''"
+      class="min-w-0 truncate text-sm text-gray-500"
       >{{ row.quantity }}x {{ row.displayName }}</span
     >
     <!-- Named inline, on the price's own line, so this costs no extra height -

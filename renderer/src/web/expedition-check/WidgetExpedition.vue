@@ -132,7 +132,13 @@ import type { ExpeditionWidget } from "../overlay/widgets";
 import Widget from "../overlay/Widget.vue";
 import { keepOneCopy } from "../overlay/keep-one-copy";
 import { openWidgetSettings, settingsToOpenOnAdd } from "./open-on-add";
-import { looksLikeGemReward, normalize, parseLine, resolveGemKey } from "./parsing";
+import {
+  looksLikeGemReward,
+  looksLikeOcrNoise,
+  normalize,
+  parseLine,
+  resolveGemKey,
+} from "./parsing";
 import { buildPriceIndex, resolvePrice } from "./price-match";
 import { DEFAULT_REGION } from "./region";
 import { joinEligibleRows } from "./row-join";
@@ -763,6 +769,9 @@ function buildRows(sourceRows: RawRow[]): DisplayRow[] {
   for (const [i, raw] of sourceRows.entries()) {
     const parsed = parsedRows[i];
     if (!parsed) continue;
+    // Stylized text (the panel title, border ornaments) OCRs to tokens like
+    // "iwat10l6". Kept only if it still resolves to a price below.
+    const noise = looksLikeOcrNoise(parsed.name);
 
     const gem = resolveGemKey(parsed.name);
     const lookupKey = gem.isGemRow ? gem.key : parsed.name;
@@ -776,6 +785,7 @@ function buildRows(sourceRows: RawRow[]): DisplayRow[] {
         priceText = formatPrice(resolved.entry.primaryValue, parsed.quantity);
       }
     }
+    if (noise && totalValue === null) continue;
     const runes = runesForTextRow(raw, strips[i] ?? null);
     let manual: ManualTarget | null = null;
     let clickable = false;

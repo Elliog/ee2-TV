@@ -65,6 +65,15 @@ export function looksLikeTitle(normalizedName: string): boolean {
   return compact.length >= 12 && editDistance(compact, TITLE) <= 6;
 }
 
+// A word mixing letters with two or more digits ("iwat10l6") is how OCR renders
+// decorative glyphs. Real reward names keep digits in their own word
+// ("Skill Level 20"), and a single misread letter ("Craiceann5") has one digit.
+export function looksLikeOcrNoise(normalizedName: string): boolean {
+  return normalizedName
+    .split(" ")
+    .some((w) => /[a-z]/.test(w) && (w.match(/\d/g)?.length ?? 0) >= 2);
+}
+
 export interface ParsedRow {
   quantity: number;
   /** normalized, ready to feed into price-match.ts */

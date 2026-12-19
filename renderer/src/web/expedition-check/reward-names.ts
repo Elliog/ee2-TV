@@ -28,6 +28,9 @@ export function migrateRewardNames(config: {
 // resolves against the container's font, so a list character takes about three
 // quarters of the room a price character does.
 const LIST_CH_SCALE = 0.75;
+// The name is text-sm but rendered in the theme's small-caps font, whose glyphs
+// run wider than the container's `ch`; measured on real rows it needs ~1.1x.
+const NAME_CH_SCALE = 1.1;
 
 /**
  * CSS width for the rows container. Every row gets this width, so the boxes line
@@ -58,7 +61,9 @@ export function rowsWidth(
           : rowHighlights(r.runes).reduce((n, rune) => n + markerText(rune).length + 1, 0);
       const line = hidden
         ? r.priceText.length + markerLen
-        : `${r.quantity}x ${r.displayName}`.length + r.priceText.length + markerLen;
+        : Math.ceil(`${r.quantity}x ${r.displayName}`.length * NAME_CH_SCALE) +
+          r.priceText.length +
+          markerLen;
       // Without the name, the second rune line is often the widest thing in the
       // row. With a name it was never counted, and still isn't: that layout is
       // left exactly as it was.
