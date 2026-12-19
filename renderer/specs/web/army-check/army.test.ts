@@ -30,7 +30,10 @@ import {
 } from "@/web/army-check/recommend";
 
 const data: ConquerorsData = JSON.parse(
-  readFileSync(resolve(__dirname, "../../../public/data/conquerors/conquerors.json"), "utf8"),
+  readFileSync(
+    resolve(__dirname, "../../../public/data/conquerors/conquerors.json"),
+    "utf8",
+  ),
 );
 const byId = new Map(data.troops.map((t) => [t.id, t]));
 
@@ -40,27 +43,96 @@ const byId = new Map(data.troops.map((t) => [t.id, t]));
 const W = 608;
 const H = 928;
 const ASPECT = W / H;
-const CAPTURE: Array<[string, Array<[string, number, number, number, number]>]> = [
-  ["COASTAL WARCAMP", [["COASTAL", 100, 52, 63, 12], ["WARCAMP", 166, 52, 76, 12]]],
-  ["ENEMY POWER 3709", [["ENEMY", 101, 79, 39, 10], ["POWER", 144, 79, 39, 10], ["3709", 187, 79, 30, 10]]],
-  ["COASTAL WARCAMP", [["COASTAL", 232, 590, 81, 17], ["WARCAMP", 319, 590, 99, 17]]],
-  ["BIOME: GRASS", [["BIOME:", 277, 627, 48, 13], ["GRASS", 331, 627, 42, 13]]],
-  ["THE TIDES WAGE WAR WITH THE SANDS.", [["THE", 188, 654, 27, 12], ["SANDS.", 415, 656, 47, 11]]],
-  ["Enemy Power: 3709", [["Enemy", 243, 682, 48, 16], ["Power:", 297, 682, 50, 13], ["3709", 374, 684, 34, 12]]],
-  ["R\u201aq uir\u201ad:", [["R\u201aq", 294, 869, 22, 15], ["uir\u201ad:", 318, 868, 35, 13]]],
-  ["2 472", [["2", 336, 900, 6, 9], ["472", 345, 900, 19, 11]]],
+const CAPTURE: Array<
+  [string, Array<[string, number, number, number, number]>]
+> = [
+  [
+    "COASTAL WARCAMP",
+    [
+      ["COASTAL", 100, 52, 63, 12],
+      ["WARCAMP", 166, 52, 76, 12],
+    ],
+  ],
+  [
+    "ENEMY POWER 3709",
+    [
+      ["ENEMY", 101, 79, 39, 10],
+      ["POWER", 144, 79, 39, 10],
+      ["3709", 187, 79, 30, 10],
+    ],
+  ],
+  [
+    "COASTAL WARCAMP",
+    [
+      ["COASTAL", 232, 590, 81, 17],
+      ["WARCAMP", 319, 590, 99, 17],
+    ],
+  ],
+  [
+    "BIOME: GRASS",
+    [
+      ["BIOME:", 277, 627, 48, 13],
+      ["GRASS", 331, 627, 42, 13],
+    ],
+  ],
+  [
+    "THE TIDES WAGE WAR WITH THE SANDS.",
+    [
+      ["THE", 188, 654, 27, 12],
+      ["SANDS.", 415, 656, 47, 11],
+    ],
+  ],
+  [
+    "Enemy Power: 3709",
+    [
+      ["Enemy", 243, 682, 48, 16],
+      ["Power:", 297, 682, 50, 13],
+      ["3709", 374, 684, 34, 12],
+    ],
+  ],
+  [
+    "R\u201aq uir\u201ad:",
+    [
+      ["R\u201aq", 294, 869, 22, 15],
+      ["uir\u201ad:", 318, 868, 35, 13],
+    ],
+  ],
+  [
+    "2 472",
+    [
+      ["2", 336, 900, 6, 9],
+      ["472", 345, 900, 19, 11],
+    ],
+  ],
 ];
 const lines: OcrLine[] = CAPTURE.map(([text, words]) => ({
   text,
-  words: words.map(([t, x, y, w, h]) => ({ text: t, x: x / W, y: y / H, width: w / W, height: h / H })),
+  words: words.map(([t, x, y, w, h]) => ({
+    text: t,
+    x: x / W,
+    y: y / H,
+    width: w / W,
+    height: h / H,
+  })),
 }));
 // Count labels found by main on that capture (army-grid.ts), pixels.
 const LABELS: Array<[number, number, number]> = [
-  [39, 177, 760], [36, 259, 759], [35, 340, 759], [28, 420, 760],
-  [14, 178, 829], [60, 259, 830], [65, 340, 829], [47, 421, 829],
+  [39, 177, 760],
+  [36, 259, 759],
+  [35, 340, 759],
+  [28, 420, 760],
+  [14, 178, 829],
+  [60, 259, 830],
+  [65, 340, 829],
+  [47, 421, 829],
 ];
 const labels = (votes = 3): GridLabel[] =>
-  LABELS.map(([count, x, y]) => ({ count, votes, label: { x: x / W, y: y / H, width: 30 / W, height: 12 / H }, feature: null }));
+  LABELS.map(([count, x, y]) => ({
+    count,
+    votes,
+    label: { x: x / W, y: y / H, width: 30 / W, height: 12 / H },
+    feature: null,
+  }));
 
 describe("parseCount", () => {
   it("reads thousands separators", () => {
@@ -95,9 +167,47 @@ describe("parseBattleWindow", () => {
   });
 
   it("falls back on the line height without Required", () => {
-    const noRequired = parseBattleWindow(lines.filter((l) => !l.text.startsWith("R")), { x: 0.5, y: 0.7 }, ASPECT)!;
+    const noRequired = parseBattleWindow(
+      lines.filter((l) => !l.text.startsWith("R")),
+      { x: 0.5, y: 0.7 },
+      ASPECT,
+    )!;
     expect(noRequired.requiredPower).toBeNull();
     expect(noRequired.unit * H).toBeCloseTo(186, -1);
+  });
+
+  it("finds Required read as a bare label, and sizes the fallback by the first word", () => {
+    // Windows OCR of the Serpent Territory window, 993x787: "Required:" came out "uii?d:",
+    // and the power icon makes the Enemy Power line 19 px tall for 16 px text.
+    const SW = 993;
+    const SH = 787;
+    const at = (
+      text: string,
+      words: Array<[string, number, number, number, number]>,
+    ): OcrLine => ({
+      text,
+      words: words.map(([t, x, y, w, h]) => ({
+        text: t,
+        x: x / SW,
+        y: y / SH,
+        width: w / SW,
+        height: h / SH,
+      })),
+    });
+    const power = at("Enemy Power: &2482", [
+      ["Enemy", 221, 470, 48, 16],
+      ["Power:", 275, 470, 49, 13],
+      ["&2482", 331, 468, 53, 19],
+    ]);
+    const required = at("uii?d:", [["uii?d:", 296, 656, 35, 14]]);
+    const cursor = { x: 0.3, y: 0.43 };
+    expect(
+      parseBattleWindow([power, required], cursor, SW / SH)!.unit * SH,
+    ).toBeCloseTo(188, 0);
+    expect(parseBattleWindow([power], cursor, SW / SH)!.unit * SH).toBeCloseTo(
+      186,
+      0,
+    );
   });
 
   it("returns null without an Enemy Power line", () => {
@@ -111,8 +221,14 @@ describe("gridCells", () => {
   it("places every label in its row and column", () => {
     const cells = gridCells(w, labels(), ASPECT);
     expect(cells.map((c) => [c.row, c.column, c.count])).toEqual([
-      ["back", 0, 39], ["back", 1, 36], ["back", 2, 35], ["back", 3, 28],
-      ["front", 0, 14], ["front", 1, 60], ["front", 2, 65], ["front", 3, 47],
+      ["back", 0, 39],
+      ["back", 1, 36],
+      ["back", 2, 35],
+      ["back", 3, 28],
+      ["front", 0, 14],
+      ["front", 1, 60],
+      ["front", 2, 65],
+      ["front", 3, 47],
     ]);
   });
 
@@ -130,14 +246,32 @@ describe("parseReserve", () => {
   // Windows OCR of the 1.0 army screen with three commanders, 1160x950.
   const RW = 1160;
   const RH = 950;
-  const at = (text: string, words: Array<[string, number, number, number, number]>): OcrLine => ({
+  const at = (
+    text: string,
+    words: Array<[string, number, number, number, number]>,
+  ): OcrLine => ({
     text,
-    words: words.map(([t, x, y, w, h]) => ({ text: t, x: x / RW, y: y / RH, width: w / RW, height: h / RH })),
+    words: words.map(([t, x, y, w, h]) => ({
+      text: t,
+      x: x / RW,
+      y: y / RH,
+      width: w / RW,
+      height: h / RH,
+    })),
   });
   const screen = [
-    at("YOUR ARMY", [["YOUR", 235, 40, 44, 14], ["ARMY", 284, 40, 46, 14]]),
-    at("ALTHEA'S ARMY", [["ALTHEA'S", 235, 262, 72, 16], ["ARMY", 312, 264, 46, 14]]),
-    at("RESERVE TROOPS", [["RESERVE", 839, 39, 65, 14], ["TROOPS", 910, 39, 61, 14]]),
+    at("YOUR ARMY", [
+      ["YOUR", 235, 40, 44, 14],
+      ["ARMY", 284, 40, 46, 14],
+    ]),
+    at("ALTHEA'S ARMY", [
+      ["ALTHEA'S", 235, 262, 72, 16],
+      ["ARMY", 312, 264, 46, 14],
+    ]),
+    at("RESERVE TROOPS", [
+      ["RESERVE", 839, 39, 65, 14],
+      ["TROOPS", 910, 39, 61, 14],
+    ]),
   ];
 
   it("measures the panel from its title and spans every tile column", () => {
@@ -167,17 +301,37 @@ describe("distinctLabels", () => {
     const a = at(0.1, 7, 1);
     const b = { ...at(0.11, 7, 3), feature: [1] };
     const c = at(0.2, 12, 2);
-    const kept = distinctLabels([a, b, c, at(0.3, null, 0)], (l) => l.feature !== null);
+    const kept = distinctLabels(
+      [a, b, c, at(0.3, null, 0)],
+      (l) => l.feature !== null,
+    );
     expect(kept).toEqual([b, c]);
     expect(distinctLabels([b, c], () => false)).toEqual([b, c]);
   });
 });
 
 // A grid as main reports it: `back`/`front` counts per column, null = empty.
-function cellsOf(back: Array<number | null>, front: Array<number | null>): CountCell[] {
-  const row = (counts: Array<number | null>, r: "back" | "front"): CountCell[] =>
+function cellsOf(
+  back: Array<number | null>,
+  front: Array<number | null>,
+): CountCell[] {
+  const row = (
+    counts: Array<number | null>,
+    r: "back" | "front",
+  ): CountCell[] =>
     counts.flatMap((count, column) =>
-      count === null ? [] : [{ count, votes: 3, row: r, column, label: { x: column * 0.1, y: 0, width: 0.05, height: 0.02 }, feature: null }],
+      count === null
+        ? []
+        : [
+            {
+              count,
+              votes: 3,
+              row: r,
+              column,
+              label: { x: column * 0.1, y: 0, width: 0.05, height: 0.02 },
+              feature: null,
+            },
+          ],
     );
   return [...row(back, "back"), ...row(front, "front")];
 }
@@ -190,8 +344,10 @@ describe("campaign missions from counts", () => {
     const cells = cellsOf([8, null, null, null], [7, 9, null, null]);
     const m = matchMission(cells, data.missions)!;
     expect(m.id).toBe(forest.id);
-    const stacks = missionStacks(cells, m, byId);
-    expect(stacks.map((s) => [s.row, s.column, s.troop?.name, s.count])).toEqual([
+    const stacks = missionStacks(m, byId);
+    expect(
+      stacks.map((s) => [s.row, s.column, s.troop?.name, s.count]).sort(),
+    ).toEqual([
       ["back", 0, byId.get("Ezomyte/CourtGuardArcher")!.name, 8],
       ["front", 0, "Ezomyte Soldier", 7],
       ["front", 1, "Ezomyte Soldier", 9],
@@ -201,13 +357,18 @@ describe("campaign missions from counts", () => {
 
   it("every fixed mission's power equals the sum of its stacks", () => {
     for (const m of data.missions.filter((x) => x.enemies.length)) {
-      const sum = m.enemies.reduce((s, e) => s + e.count * byId.get(e.troop)!.power, 0);
+      const sum = m.enemies.reduce(
+        (s, e) => s + e.count * byId.get(e.troop)!.power,
+        0,
+      );
       expect(sum, m.id).toBeGreaterThan(0);
     }
   });
 
   it("an endgame grid matches no fixed mission", () => {
-    expect(matchMission(cellsOf([39, 36, 35, 28], [14, 60, 65, 47]), data.missions)).toBeNull();
+    expect(
+      matchMission(cellsOf([39, 36, 35, 28], [14, 60, 65, 47]), data.missions),
+    ).toBeNull();
   });
 });
 
@@ -217,15 +378,21 @@ describe("ranks", () => {
     const veteran = nextRank(data.troops, regular)!;
     const elite = nextRank(data.troops, veteran)!;
     expect([veteran.rank, elite.rank]).toEqual(["Veteran", "Elite"]);
-    expect([armyPower(regular), armyPower(veteran), armyPower(elite)]).toEqual([11, 16.5, 22]);
+    expect([armyPower(regular), armyPower(veteran), armyPower(elite)]).toEqual([
+      11, 16.5, 22,
+    ]);
     expect(nextRank(data.troops, elite)).toBe(regular);
   });
   it("troops without ranks have no next rank", () => {
-    expect(nextRank(data.troops, byId.get("Karui/LivingKaruiOneHandMace")!)).toBeNull();
+    expect(
+      nextRank(data.troops, byId.get("Karui/LivingKaruiOneHandMace")!),
+    ).toBeNull();
   });
   it("a Veteran enemy stack counts 1.5x in the grid power", () => {
     const veteran = nextRank(data.troops, regular)!;
-    expect(gridPower([{ troop: veteran, count: 10, row: "front", column: 0 }])).toBe(165);
+    expect(
+      gridPower([{ troop: veteran, count: 10, row: "front", column: 0 }]),
+    ).toBe(165);
   });
 });
 
@@ -237,7 +404,9 @@ describe("game art samples", () => {
   });
   it("a troop's art is recognised as itself", () => {
     const soldier = byId.get("Ezomyte/CourtGuards/CourtGuard")!;
-    expect(nearestTroop(data.portraits[soldier.portrait], samples)?.troop).toBe(soldier.id);
+    expect(nearestTroop(data.portraits[soldier.portrait], samples)?.troop).toBe(
+      soldier.id,
+    );
   });
 });
 
@@ -250,7 +419,10 @@ describe("portrait bank", () => {
     expect(nearestTroop(null, bank)).toBeNull();
   });
   it("skips near-duplicates", () => {
-    const bank = addSample(addSample([], { troop: "A", feature: f(0.5) }), { troop: "A", feature: f(0.501) });
+    const bank = addSample(addSample([], { troop: "A", feature: f(0.5) }), {
+      troop: "A",
+      feature: f(0.501),
+    });
     expect(bank).toHaveLength(1);
   });
 });
@@ -261,8 +433,12 @@ describe("recommendation", () => {
   it("reads elements and Effective tags", () => {
     const pyro = byId.get("Ezomyte/CorruptedEliteGuardUpgraded")!;
     expect(damageElement(pyro)).toBe("Fire");
-    expect(damageElement(byId.get("Ezomyte/CourtGuards/CourtGuard")!)).toBe("Physical");
-    const beastHunter = pool.find((t) => t.properties.some((p) => p.id === "EffectiveBeasts"))!;
+    expect(damageElement(byId.get("Ezomyte/CourtGuards/CourtGuard")!)).toBe(
+      "Physical",
+    );
+    const beastHunter = pool.find((t) =>
+      t.properties.some((p) => p.id === "EffectiveBeasts"),
+    )!;
     expect(effectiveAgainst(beastHunter)).toContain("Beast");
   });
 
@@ -275,7 +451,9 @@ describe("recommendation", () => {
     const enemy = byId.get("Ezomyte/CorruptedEliteGuard")!; // FireVulnerable
     expect(enemy.resistances).toContain("FireVulnerable");
     const pyro = byId.get("Ezomyte/CorruptedEliteGuardUpgraded")!;
-    const s = scoreTroop(pyro, [{ troop: enemy, count: 10, row: "back", column: 0 }]);
+    const s = scoreTroop(pyro, [
+      { troop: enemy, count: 10, row: "back", column: 0 },
+    ]);
     expect(s.score).toBeGreaterThan(0);
     expect(s.reasons).toContainEqual({ code: "vulnerable", value: "Fire" });
   });
@@ -296,35 +474,68 @@ describe("recommendation", () => {
     expect(s.unknownShare).toBe(0.5);
     expect(s.front.length).toBeGreaterThan(0);
     expect(s.back.length).toBeGreaterThan(0);
-    const total = [...s.front, ...s.back].reduce((a, p) => a + p.count * p.troop.power, 0);
+    const total = [...s.front, ...s.back].reduce(
+      (a, p) => a + p.count * p.troop.power,
+      0,
+    );
     expect(total).toBeGreaterThanOrEqual(500);
     expect(s.power).toBe(total);
   });
 
   it("fields only reserve troops, within their counts", () => {
     const soldier = byId.get("Ezomyte/CourtGuards/CourtGuard")!;
-    const enemies = [{ troop: soldier, count: 50, row: "front" as const, column: 0 }];
+    const enemies = [
+      { troop: soldier, count: 50, row: "front" as const, column: 0 },
+    ];
     const reserve = pool.slice(0, 12);
     const available = new Map(reserve.map((t) => [t.id, 3]));
-    const s = suggestArmy({ enemies, enemyPower: 200, requiredPower: null, margin: 1.25, pool: reserve, available });
+    const s = suggestArmy({
+      enemies,
+      enemyPower: 200,
+      requiredPower: null,
+      margin: 1.25,
+      pool: reserve,
+      available,
+    });
     for (const p of [...s.front, ...s.back]) {
       expect(available.has(p.troop.id)).toBe(true);
       expect(p.count).toBeLessThanOrEqual(3);
     }
     // 3 of each of these cannot reach 250: the suggestion says it falls short
-    expect(s.power).toBe([...s.front, ...s.back].reduce((a, p) => a + p.count * p.troop.power, 0));
+    expect(s.power).toBe(
+      [...s.front, ...s.back].reduce((a, p) => a + p.count * p.troop.power, 0),
+    );
     expect(s.power).toBeLessThan(s.targetPower);
   });
 
   it("moves a short pick's power to the next ones", () => {
     const soldier = byId.get("Ezomyte/CourtGuards/CourtGuard")!;
-    const enemies = [{ troop: soldier, count: 50, row: "front" as const, column: 0 }];
+    const enemies = [
+      { troop: soldier, count: 50, row: "front" as const, column: 0 },
+    ];
     const front = pool.filter((t) => t.tags.includes("Melee")).slice(0, 4);
-    const unlimited = suggestArmy({ enemies, enemyPower: 400, requiredPower: null, margin: 1, pool: front });
+    const unlimited = suggestArmy({
+      enemies,
+      enemyPower: 400,
+      requiredPower: null,
+      margin: 1,
+      pool: front,
+    });
     const first = unlimited.front[0];
-    const available = new Map(front.map((t) => [t.id, t.id === first.troop.id ? 1 : 1000]));
-    const capped = suggestArmy({ enemies, enemyPower: 400, requiredPower: null, margin: 1, pool: front, available });
-    expect(capped.front.find((p) => p.troop.id === first.troop.id)!.count).toBe(1);
+    const available = new Map(
+      front.map((t) => [t.id, t.id === first.troop.id ? 1 : 1000]),
+    );
+    const capped = suggestArmy({
+      enemies,
+      enemyPower: 400,
+      requiredPower: null,
+      margin: 1,
+      pool: front,
+      available,
+    });
+    expect(capped.front.find((p) => p.troop.id === first.troop.id)!.count).toBe(
+      1,
+    );
     expect(capped.power).toBeGreaterThanOrEqual(400);
   });
 });

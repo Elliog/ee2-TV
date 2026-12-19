@@ -54,13 +54,14 @@ export interface BattleWindow {
 }
 
 const ENEMY_POWER = /enemy\s*power/i;
-// The italic "Required:" comes out mangled ("R‚q uir‚d:"): matched on its
-// letters only, loosely.
+// The italic "Required:" comes out mangled ("R‚q uir‚d:", "uii?d:"): matched
+// on its letters, loosely, or as the only short line ending with a colon.
 const REQUIRED = /r.?quir/i;
+const LABEL_LINE = /^\D{2,12}:\s*$/;
 const BIOME = /^biome\b/i;
 const RESERVE = /reserve\s*troops/i;
 
-/** unit / Enemy Power line height, for when "Required" is not read */
+/** unit / "Enemy" word height, for when "Required" is not read */
 const UNIT_PER_LINE = 11.6;
 /** reserve panel unit / "Reserve Troops" title height (no descenders) */
 const RESERVE_UNIT_PER_LINE = 16.6;
@@ -98,7 +99,8 @@ function trailingNumber(text: string): number | null {
   return m ? parseCount(m[1]) : null;
 }
 
-const isRequired = (text: string) => REQUIRED.test(text.replace(/[^a-z]/gi, ""));
+const isRequired = (text: string) =>
+  REQUIRED.test(text.replace(/[^a-z]/gi, "")) || LABEL_LINE.test(text.trim());
 
 export function parseBattleWindow(
   lines: OcrLine[],
@@ -110,21 +112,32 @@ export function parseBattleWindow(
 
   const lh = (b: Box) => b.height;
   // Same text height on the x axis; the window is ~32 lines wide.
-  const inWindowOf = (anchor: Box) => (b: Box) => Math.abs(cx(b) - cx(anchor)) < (lh(anchor) / aspect) * 16;
+  const inWindowOf = (anchor: Box) => (b: Box) =>
+    Math.abs(cx(b) - cx(anchor)) < (lh(anchor) / aspect) * 16;
   const requiredBelow = (anchor: Box) =>
     boxes
-      .filter((b) => isRequired(b.line.text) && b.box.y > anchor.y && b.box.y < anchor.y + lh(anchor) * 25 && inWindowOf(anchor)(b.box))
+      .filter(
+        (b) =>
+          isRequired(b.line.text) &&
+          b.box.y > anchor.y &&
+          b.box.y < anchor.y + lh(anchor) * 25 &&
+          inWindowOf(anchor)(b.box),
+      )
       .sort((a, b) => a.box.y - b.box.y)[0];
 
   // Nearest to the cursor; one closed by "Required" beats one that is not
   // (the widget itself may show an "Enemy Power" line).
   const anchors = boxes
-    .filter((b) => ENEMY_POWER.test(b.line.text) && trailingNumber(b.line.text) !== null)
+    .filter(
+      (b) =>
+        ENEMY_POWER.test(b.line.text) && trailingNumber(b.line.text) !== null,
+    )
     .map((b) => ({ ...b, required: requiredBelow(b.box) }))
     .sort(
       (a, b) =>
         Number(!a.required) - Number(!b.required) ||
-        Math.hypot(cx(a.box) - cursor.x, cy(a.box) - cursor.y) - Math.hypot(cx(b.box) - cursor.x, cy(b.box) - cursor.y),
+        Math.hypot(cx(a.box) - cursor.x, cy(a.box) - cursor.y) -
+          Math.hypot(cx(b.box) - cursor.x, cy(b.box) - cursor.y),
     );
   const anchor = anchors[0];
   if (!anchor) return null;
@@ -132,12 +145,20 @@ export function parseBattleWindow(
   const inWindow = inWindowOf(anchor.box);
   const line = lh(anchor.box);
   const top = anchor.box.y;
-  const unit = required ? required.box.y - top : line * UNIT_PER_LINE;
+  // The power icon makes the line taller than its text: the first word sizes it.
+  const unit = required
+    ? required.box.y - top
+    : anchor.line.words[0].height * UNIT_PER_LINE;
 
   let requiredPower: number | null = null;
   if (required) {
     const below = boxes
-      .filter((b) => inWindow(b.box) && b.box.y > required.box.y && b.box.y < required.box.y + line * 6)
+      .filter(
+        (b) =>
+          inWindow(b.box) &&
+          b.box.y > required.box.y &&
+          b.box.y < required.box.y + line * 6,
+      )
       .map((b) => parseCount(b.line.text))
       .filter((n): n is number => n !== null && n >= 10);
     requiredPower = below.length ? Math.max(...below) : null;
@@ -145,10 +166,13 @@ export function parseBattleWindow(
 
   // Mission name: the line above "Biome", else the first line above the anchor.
   const above = boxes
-    .filter((b) => inWindow(b.box) && b.box.y < top && b.box.y > top - line * 14)
+    .filter(
+      (b) => inWindow(b.box) && b.box.y < top && b.box.y > top - line * 14,
+    )
     .sort((a, b) => a.box.y - b.box.y);
   const biomeIdx = above.findIndex((b) => BIOME.test(b.line.text));
-  const nameLine = biomeIdx > 0 ? above[biomeIdx - 1] : biomeIdx === -1 ? above[0] : null;
+  const nameLine =
+    biomeIdx > 0 ? above[biomeIdx - 1] : biomeIdx === -1 ? above[0] : null;
 
   const center = cx(anchor.box);
   const halfWidth = (unit * ZONE_HALF_WIDTH) / aspect;
@@ -169,18 +193,31 @@ export function parseBattleWindow(
 }
 
 /** Row and column of each read count; one per cell, the surest read wins. */
-export function gridCells(battle: BattleWindow, labels: GridLabel[], aspect = 16 / 9): CountCell[] {
+export function gridCells(
+  battle: BattleWindow,
+  labels: GridLabel[],
+  aspect = 16 / 9,
+): CountCell[] {
   const cells = new Map<string, CountCell>();
   for (const l of labels) {
     if (l.count === null) continue;
-    const row = (cy(l.label) - battle.top) / battle.unit < ROW_SPLIT ? "back" : "front";
+    const row =
+      (cy(l.label) - battle.top) / battle.unit < ROW_SPLIT ? "back" : "front";
     const dx = ((cx(l.label) - battle.center) * aspect) / battle.unit;
-    const column = Math.max(0, Math.min(3, Math.round((dx - COLUMN_0) / COLUMN_PITCH)));
+    const column = Math.max(
+      0,
+      Math.min(3, Math.round((dx - COLUMN_0) / COLUMN_PITCH)),
+    );
     const key = `${row}${column}`;
     const seen = cells.get(key);
-    if (!seen || l.votes > seen.votes) cells.set(key, { ...l, count: l.count, row, column });
+    if (!seen || l.votes > seen.votes)
+      cells.set(key, { ...l, count: l.count, row, column });
   }
-  return [...cells.values()].sort((a, b) => Number(a.row === "front") - Number(b.row === "front") || a.column - b.column);
+  return [...cells.values()].sort(
+    (a, b) =>
+      Number(a.row === "front") - Number(b.row === "front") ||
+      a.column - b.column,
+  );
 }
 
 /** Where the reserve tiles are: under the "Reserve Troops" title to the window bottom. */
@@ -194,27 +231,47 @@ export interface ReservePanel {
  * the number of commanders, so only its title is relied on; whatever tiles
  * show below it are read.
  */
-export function parseReserve(lines: OcrLine[], aspect = 16 / 9): ReservePanel | null {
+export function parseReserve(
+  lines: OcrLine[],
+  aspect = 16 / 9,
+): ReservePanel | null {
   const title = lines.find((l) => RESERVE.test(l.text));
   if (!title) return null;
   const box = lineBox(title);
   const unit = box.height * RESERVE_UNIT_PER_LINE;
   const halfWidth = (unit * ZONE_HALF_WIDTH) / aspect;
   const top = box.y + box.height;
-  return { unit, zone: { x: cx(box) - halfWidth, y: top, width: halfWidth * 2, height: 1 - top } };
+  return {
+    unit,
+    zone: {
+      x: cx(box) - halfWidth,
+      y: top,
+      width: halfWidth * 2,
+      height: 1 - top,
+    },
+  };
 }
 
 const overlaps = (a: Box, b: Box) =>
-  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+  a.x < b.x + b.width &&
+  b.x < a.x + a.width &&
+  a.y < b.y + b.height &&
+  b.y < a.y + a.height;
 
 /**
  * Read labels, without the ones overlapping a better one (a dark patch beside
  * a label can read its digits too). Better: recognised, then more votes.
  */
-export function distinctLabels<T extends GridLabel>(labels: T[], recognised: (l: T) => boolean): T[] {
+export function distinctLabels<T extends GridLabel>(
+  labels: T[],
+  recognised: (l: T) => boolean,
+): T[] {
   const rank = (l: T) => Number(recognised(l)) * 10 + l.votes;
-  const read = labels.filter((l) => l.count !== null).sort((a, b) => rank(b) - rank(a));
+  const read = labels
+    .filter((l) => l.count !== null)
+    .sort((a, b) => rank(b) - rank(a));
   const kept: T[] = [];
-  for (const l of read) if (!kept.some((k) => overlaps(k.label, l.label))) kept.push(l);
+  for (const l of read)
+    if (!kept.some((k) => overlaps(k.label, l.label))) kept.push(l);
   return kept.sort((a, b) => a.label.y - b.label.y || a.label.x - b.label.x);
 }

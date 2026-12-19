@@ -22,7 +22,10 @@ export interface PortraitSample {
 export const PORTRAIT_THRESHOLD = 0.12;
 export const MAX_SAMPLES = 400;
 
-function rowCounts(cells: Array<{ row: string; count: number; x: number }>, row: string) {
+function rowCounts(
+  cells: Array<{ row: string; count: number; x: number }>,
+  row: string,
+) {
   return cells
     .filter((c) => c.row === row)
     .sort((a, b) => a.x - b.x)
@@ -30,36 +33,41 @@ function rowCounts(cells: Array<{ row: string; count: number; x: number }>, row:
 }
 
 /** Fixed mission whose enemy counts, row by row in reading order, equal the capture's. */
-export function matchMission(cells: CountCell[], missions: Mission[]): Mission | null {
+export function matchMission(
+  cells: CountCell[],
+  missions: Mission[],
+): Mission | null {
   const seen = cells.map((c) => ({ row: c.row, count: c.count, x: c.label.x }));
   const front = rowCounts(seen, "front").join(",");
   const back = rowCounts(seen, "back").join(",");
   for (const m of missions) {
     if (!m.enemies.length) continue;
-    const known = m.enemies.map((e) => ({ row: e.row, count: e.count, x: e.column }));
-    if (rowCounts(known, "front").join(",") === front && rowCounts(known, "back").join(",") === back) {
+    const known = m.enemies.map((e) => ({
+      row: e.row,
+      count: e.count,
+      x: e.column,
+    }));
+    if (
+      rowCounts(known, "front").join(",") === front &&
+      rowCounts(known, "back").join(",") === back
+    ) {
       return m;
     }
   }
   return null;
 }
 
-/** Cells of a matched mission, with the data's columns and troops. */
-export function missionStacks(cells: CountCell[], mission: Mission, byId: Map<string, Troop>): EnemyStack[] {
-  const out: EnemyStack[] = [];
-  for (const row of ["back", "front"] as const) {
-    const seen = cells.filter((c) => c.row === row).sort((a, b) => a.label.x - b.label.x);
-    const data = mission.enemies.filter((e) => e.row === row).sort((a, b) => a.column - b.column);
-    seen.forEach((_, i) => {
-      out.push({
-        troop: byId.get(data[i].troop) ?? null,
-        count: data[i].count,
-        row,
-        column: data[i].column,
-      });
-    });
-  }
-  return out;
+/** The whole enemy grid of a matched mission, from the data. */
+export function missionStacks(
+  mission: Mission,
+  byId: Map<string, Troop>,
+): EnemyStack[] {
+  return mission.enemies.map((e) => ({
+    troop: byId.get(e.troop) ?? null,
+    count: e.count,
+    row: e.row,
+    column: e.column,
+  }));
 }
 
 export function portraitDistance(a: number[], b: number[]): number {
@@ -83,10 +91,22 @@ export function nearestTroop(
 }
 
 /** Adds a labelled portrait; drops the oldest beyond MAX_SAMPLES. Returns a new array. */
-export function addSample(samples: PortraitSample[], sample: PortraitSample): PortraitSample[] {
-  const rounded = { troop: sample.troop, feature: sample.feature.map((v) => Math.round(v * 1000) / 1000) };
+export function addSample(
+  samples: PortraitSample[],
+  sample: PortraitSample,
+): PortraitSample[] {
+  const rounded = {
+    troop: sample.troop,
+    feature: sample.feature.map((v) => Math.round(v * 1000) / 1000),
+  };
   // A near-identical sample of the same troop adds nothing.
-  if (samples.some((s) => s.troop === rounded.troop && portraitDistance(s.feature, rounded.feature) < 0.01)) {
+  if (
+    samples.some(
+      (s) =>
+        s.troop === rounded.troop &&
+        portraitDistance(s.feature, rounded.feature) < 0.01,
+    )
+  ) {
     return samples;
   }
   return [...samples, rounded].slice(-MAX_SAMPLES);
@@ -100,7 +120,8 @@ export function artSamples(data: ConquerorsData): PortraitSample[] {
   const byPortrait = new Map<string, Troop>();
   for (const t of data.troops) {
     const seen = byPortrait.get(t.portrait);
-    if (!seen || (seen.rank !== "Regular" && t.rank === "Regular")) byPortrait.set(t.portrait, t);
+    if (!seen || (seen.rank !== "Regular" && t.rank === "Regular"))
+      byPortrait.set(t.portrait, t);
   }
   return Object.entries(data.portraits).flatMap(([portrait, feature]) => {
     const troop = byPortrait.get(portrait);
