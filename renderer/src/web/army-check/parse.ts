@@ -1,8 +1,11 @@
 // Reads a Conquerors battle window out of a whole-window OCR. The window
 // sits next to the map icon under the cursor, so nothing is calibrated: the
-// "Enemy Power" line nearest the cursor anchors it, "Required" closes it,
-// and the troop counts are the number words in between. Row II (top) is the
-// back row, row I (bottom) the front row.
+// "Enemy Power" line nearest the cursor anchors it and "Required" closes it.
+// Their distance is the window's `unit`, which every other size scales with
+// (measured on a 1.0 capture). The troop counts are too small for the
+// whole-window OCR: main reads them from the `zone` returned here
+// (main/src/vision/army-grid.ts) and gridCells places them. Row II (top) is
+// the back row, row I (bottom) the front row.
 
 export interface Box {
   x: number;
@@ -20,27 +23,54 @@ export interface OcrLine {
   words: OcrWord[];
 }
 
-export interface CountCell {
-  count: number;
-  row: "front" | "back";
-  /** 0..3 left to right; estimated when a row has gaps */
-  column: number;
+export interface GridLabel {
+  count: number | null;
+  /** OCR reads that agree on `count` */
+  votes: number;
   /** box of the count label */
   label: Box;
+  feature: number[] | null;
+}
+
+export interface CountCell extends GridLabel {
+  count: number;
+  row: "front" | "back";
+  /** 0..3 left to right */
+  column: number;
 }
 
 export interface BattleWindow {
   name: string | null;
   enemyPower: number;
   requiredPower: number | null;
-  cells: CountCell[];
-  /** horizontal distance between neighbouring cells, fraction of the window */
-  pitch: number;
+  /** top of the Enemy Power line, fraction of the window height */
+  top: number;
+  /** horizontal centre of the battle window, fraction of the window width */
+  center: number;
+  /** Enemy Power top -> Required top, fraction of the window height */
+  unit: number;
+  /** where the count labels are, fractions of the window */
+  zone: Box;
 }
 
 const ENEMY_POWER = /enemy\s*power/i;
-const REQUIRED = /required/i;
+// The italic "Required:" comes out mangled ("R‚q uir‚d:"): matched on its
+// letters only, loosely.
+const REQUIRED = /r.?quir/i;
 const BIOME = /^biome\b/i;
+
+/** unit / Enemy Power line height, for when "Required" is not read */
+const UNIT_PER_LINE = 11.6;
+/** count labels lie this far below the Enemy Power line top, in units */
+const ZONE_TOP = 0.1;
+const ZONE_BOTTOM = 1;
+/** half width of the label zone, in units */
+const ZONE_HALF_WIDTH = 0.95;
+/** labels nearer the Enemy Power top than this (units) are row II */
+const ROW_SPLIT = 0.66;
+/** column 0 label centre (units from the window centre) and column pitch */
+const COLUMN_0 = -0.715;
+const COLUMN_PITCH = 0.435;
 
 function lineBox(line: OcrLine): Box {
   const x0 = Math.min(...line.words.map((w) => w.x));
@@ -65,20 +95,7 @@ function trailingNumber(text: string): number | null {
   return m ? parseCount(m[1]) : null;
 }
 
-/** Splits numbers into rows by vertical position (tolerance: half a label). */
-function clusterRows(words: OcrWord[]): OcrWord[][] {
-  const sorted = [...words].sort((a, b) => cy(a) - cy(b));
-  const rows: OcrWord[][] = [];
-  for (const w of sorted) {
-    const last = rows[rows.length - 1];
-    if (last && Math.abs(cy(last[last.length - 1]) - cy(w)) < w.height * 0.6) {
-      last.push(w);
-    } else {
-      rows.push([w]);
-    }
-  }
-  return rows.map((r) => r.sort((a, b) => a.x - b.x));
-}
+const isRequired = (text: string) => REQUIRED.test(text.replace(/[^a-z]/gi, ""));
 
 export function parseBattleWindow(
   lines: OcrLine[],
@@ -88,117 +105,77 @@ export function parseBattleWindow(
 ): BattleWindow | null {
   const boxes = lines.map((l) => ({ line: l, box: lineBox(l) }));
 
+  const lh = (b: Box) => b.height;
+  // Same text height on the x axis; the window is ~32 lines wide.
+  const inWindowOf = (anchor: Box) => (b: Box) => Math.abs(cx(b) - cx(anchor)) < (lh(anchor) / aspect) * 16;
+  const requiredBelow = (anchor: Box) =>
+    boxes
+      .filter((b) => isRequired(b.line.text) && b.box.y > anchor.y && b.box.y < anchor.y + lh(anchor) * 25 && inWindowOf(anchor)(b.box))
+      .sort((a, b) => a.box.y - b.box.y)[0];
+
+  // Nearest to the cursor; one closed by "Required" beats one that is not
+  // (the widget itself may show an "Enemy Power" line).
   const anchors = boxes
     .filter((b) => ENEMY_POWER.test(b.line.text) && trailingNumber(b.line.text) !== null)
+    .map((b) => ({ ...b, required: requiredBelow(b.box) }))
     .sort(
       (a, b) =>
-        Math.hypot(cx(a.box) - cursor.x, cy(a.box) - cursor.y) -
-        Math.hypot(cx(b.box) - cursor.x, cy(b.box) - cursor.y),
+        Number(!a.required) - Number(!b.required) ||
+        Math.hypot(cx(a.box) - cursor.x, cy(a.box) - cursor.y) - Math.hypot(cx(b.box) - cursor.x, cy(b.box) - cursor.y),
     );
   const anchor = anchors[0];
   if (!anchor) return null;
-
-  const lh = anchor.box.height;
-  // the same text height measured on the x axis
-  const lhX = lh / aspect;
-  // The battle window's horizontal span, from the anchor line's size.
-  const left = cx(anchor.box) - lhX * 16;
-  const right = cx(anchor.box) + lhX * 16;
-  const inWindow = (b: Box) => cx(b) > left && cx(b) < right;
-
-  const required = boxes
-    .filter((b) => REQUIRED.test(b.line.text) && b.box.y > anchor.box.y && inWindow(b.box))
-    .sort((a, b) => a.box.y - b.box.y)[0];
-  const gridBottom = required ? required.box.y : anchor.box.y + lh * 25;
+  const { required } = anchor;
+  const inWindow = inWindowOf(anchor.box);
+  const line = lh(anchor.box);
+  const top = anchor.box.y;
+  const unit = required ? required.box.y - top : line * UNIT_PER_LINE;
 
   let requiredPower: number | null = null;
   if (required) {
     const below = boxes
-      .filter(
-        (b) =>
-          inWindow(b.box) &&
-          b.box.y >= required.box.y &&
-          b.box.y < required.box.y + lh * 6,
-      )
-      .flatMap((b) => b.line.words)
-      .map((w) => parseCount(w.text))
+      .filter((b) => inWindow(b.box) && b.box.y > required.box.y && b.box.y < required.box.y + line * 6)
+      .map((b) => parseCount(b.line.text))
       .filter((n): n is number => n !== null && n >= 10);
     requiredPower = below.length ? Math.max(...below) : null;
   }
 
   // Mission name: the line above "Biome", else the first line above the anchor.
   const above = boxes
-    .filter((b) => inWindow(b.box) && b.box.y < anchor.box.y && b.box.y > anchor.box.y - lh * 14)
+    .filter((b) => inWindow(b.box) && b.box.y < top && b.box.y > top - line * 14)
     .sort((a, b) => a.box.y - b.box.y);
   const biomeIdx = above.findIndex((b) => BIOME.test(b.line.text));
   const nameLine = biomeIdx > 0 ? above[biomeIdx - 1] : biomeIdx === -1 ? above[0] : null;
-  const name = nameLine ? nameLine.line.text.trim() : null;
 
-  const numbers = boxes
-    .filter((b) => inWindow(b.box) && b.box.y > anchor.box.y + lh * 0.5 && b.box.y < gridBottom)
-    .flatMap((b) => b.line.words)
-    .filter((w) => parseCount(w.text) !== null);
-
-  let rows = clusterRows(numbers);
-  // Keep the two rows that look most like a grid row (most numbers, then lowest).
-  rows = rows
-    .map((r, i) => ({ r, i }))
-    .sort((a, b) => b.r.length - a.r.length || b.i - a.i)
-    .slice(0, 2)
-    .sort((a, b) => a.i - b.i)
-    .map((x) => x.r);
-  if (!rows.length) return null;
-
-  // Roman numerals read as "1"/"11" sit to the right of a full row.
-  rows = rows.map((r) => (r.length > 4 ? r.slice(0, 4) : r));
-
-  const pitch = estimatePitch(rows, lhX);
-  const gridLeft = Math.min(...rows.map((r) => cx(r[0])));
-  const full = rows.find((r) => r.length === 4);
-  const origin = full ? cx(full[0]) : gridLeft;
-
-  const cells: CountCell[] = [];
-  const rowNames: Array<"front" | "back"> = rows.length === 2 ? ["back", "front"] : ["front"];
-  rows.forEach((r, ri) => {
-    for (const w of r) {
-      cells.push({
-        count: parseCount(w.text)!,
-        row: rowNames[ri],
-        column: Math.max(0, Math.min(3, Math.round((cx(w) - origin) / pitch))),
-        label: { x: w.x, y: w.y, width: w.width, height: w.height },
-      });
-    }
-  });
-
+  const center = cx(anchor.box);
+  const halfWidth = (unit * ZONE_HALF_WIDTH) / aspect;
   return {
-    name,
+    name: nameLine ? nameLine.line.text.trim() : null,
     enemyPower: trailingNumber(anchor.line.text)!,
     requiredPower,
-    cells,
-    pitch,
+    top,
+    center,
+    unit,
+    zone: {
+      x: center - halfWidth,
+      y: top + unit * ZONE_TOP,
+      width: halfWidth * 2,
+      height: unit * (ZONE_BOTTOM - ZONE_TOP),
+    },
   };
 }
 
-function estimatePitch(rows: OcrWord[][], lhX: number): number {
-  const gaps: number[] = [];
-  for (const r of rows) {
-    for (let i = 1; i < r.length; i++) gaps.push(cx(r[i]) - cx(r[i - 1]));
+/** Row and column of each read count; one per cell, the surest read wins. */
+export function gridCells(battle: BattleWindow, labels: GridLabel[], aspect = 16 / 9): CountCell[] {
+  const cells = new Map<string, CountCell>();
+  for (const l of labels) {
+    if (l.count === null) continue;
+    const row = (cy(l.label) - battle.top) / battle.unit < ROW_SPLIT ? "back" : "front";
+    const dx = ((cx(l.label) - battle.center) * aspect) / battle.unit;
+    const column = Math.max(0, Math.min(3, Math.round((dx - COLUMN_0) / COLUMN_PITCH)));
+    const key = `${row}${column}`;
+    const seen = cells.get(key);
+    if (!seen || l.votes > seen.votes) cells.set(key, { ...l, count: l.count, row, column });
   }
-  if (!gaps.length) return lhX * 4.5;
-  // Smallest gap is one column apart (a gap can span empty cells).
-  const min = Math.min(...gaps);
-  const ones = gaps.filter((g) => g < min * 1.5);
-  return ones.reduce((a, b) => a + b, 0) / ones.length;
-}
-
-/** Portrait area of a cell: square, one pitch wide, ending at its count label. */
-export function portraitRect(cell: CountCell, pitch: number, aspect = 16 / 9): Box {
-  const width = pitch * 0.9;
-  const height = width * aspect;
-  return {
-    x: cx(cell.label) - width / 2,
-    y: cell.label.y + cell.label.height - height,
-    width,
-    height,
-  };
+  return [...cells.values()].sort((a, b) => Number(a.row === "front") - Number(b.row === "front") || a.column - b.column);
 }

@@ -7,6 +7,16 @@ import { escapeControlChars } from "../../../main/src/vision/ocr-json";
 import { resolveOcrScriptPath, resolveOpenCvDir } from "../../../main/src/vision/asset-paths";
 import { ocrErrorMessage } from "../../../main/src/shortcuts/ocr-error";
 import { portraitFeature, PORTRAIT_GRID } from "../../../main/src/vision/army-portrait";
+import {
+  findLabels,
+  labelMosaic,
+  LABEL_READS,
+  labelTile,
+  readCount,
+  readGrid,
+  stackTiles,
+  voteCount,
+} from "../../../main/src/vision/army-grid";
 import path from "path";
 
 
@@ -68,5 +78,85 @@ describe("portraitFeature", () => {
   it("refuses a rect outside the frame or too small", () => {
     expect(portraitFeature(image, { x: 0.5, y: 0, width: 1, height: 1 })).toBeNull();
     expect(portraitFeature(image, { x: 0, y: 0, width: 0.1, height: 0.1 })).toBeNull();
+  });
+});
+
+describe("army count labels", () => {
+  // A 400x300 green "portrait" frame, unit 186 px (as measured in game):
+  // labels 30x12 px, near-black with grey digit strokes.
+  const UNIT = 186;
+  const W = 400;
+  const H = 300;
+  function frame(labels: Array<[number, number]>) {
+    const data = new Uint8Array(W * H * 4);
+    const paint = (x0: number, y0: number, w: number, h: number, bgr: [number, number, number]) => {
+      for (let y = y0; y < y0 + h; y++) {
+        for (let x = x0; x < x0 + w; x++) data.set([...bgr, 255], (y * W + x) * 4);
+      }
+    };
+    paint(0, 0, W, H, [60, 140, 40]);
+    // dark speckles like the portraits' shadows, smaller than a label
+    for (let i = 0; i < 40; i++) paint((i * 37) % (W - 8), (i * 53) % (H - 6), 8, 6, [10, 10, 10]);
+    for (const [x, y] of labels) {
+      paint(x, y, 30, 12, [15, 15, 15]);
+      paint(x + 8, y + 2, 2, 8, [200, 200, 200]);
+      paint(x + 16, y + 2, 6, 2, [200, 200, 200]);
+    }
+    return { width: W, height: H, data };
+  }
+  const at: Array<[number, number]> = [[40, 60], [121, 60], [202, 61], [40, 130]];
+  const image = frame(at);
+  const zone = { x: 0, y: 0, width: W, height: H };
+
+  it("finds every label and nothing else", () => {
+    const found = findLabels(image, zone, UNIT);
+    expect(found).toHaveLength(at.length);
+    for (const [x, y] of at) {
+      expect(found.some((r) => Math.abs(r.x - x) <= 2 && Math.abs(r.y - y) <= 2)).toBe(true);
+    }
+  });
+
+  it("ignores labels outside the zone and a zone too small for one", () => {
+    expect(findLabels(image, { x: 0, y: 0, width: W, height: 100 }, UNIT)).toHaveLength(3);
+    expect(findLabels(image, { x: 0, y: 0, width: 10, height: 5 }, UNIT)).toEqual([]);
+  });
+
+  it("enlarges a label and stacks tiles at a fixed stride", () => {
+    const tile = labelTile(image, { x: 40, y: 60, width: 30, height: 12 }, 48);
+    expect(tile.height).toBe(48);
+    expect(tile.width).toBe(120);
+    const { image: mosaic, stride } = stackTiles([tile, tile], 10);
+    expect(stride).toBe(68);
+    expect(mosaic.height).toBe(136);
+    expect(mosaic.width).toBe(140);
+  });
+
+  it("reads and votes counts", () => {
+    expect(readCount("47")).toBe(47);
+    expect(readCount("| 47")).toBe(47);
+    expect(readCount("2b_J")).toBeNull();
+    expect(readCount("28_y")).toBeNull();
+    expect(voteCount(["25", "28", "28"])).toEqual({ count: 28, votes: 2 });
+    expect(voteCount(["39", undefined, "x"])).toEqual({ count: 39, votes: 1 });
+    expect(voteCount([undefined, "?"])).toBeNull();
+  });
+
+  it("maps mosaic lines back to their label", async () => {
+    const zoneF = { x: 0, y: 0, width: 1, height: 1 };
+    const { image: mosaic, stride } = labelMosaic(image, findLabels(image, zone, UNIT));
+    // One line per tile, mid-tile; the third label's reads all fail.
+    const reads = ["39", "39", "38", "36", "36", "36", "", "", "", "14", "x", "14"];
+    const ocr = async () => ({
+      lines: reads.flatMap((text, i) => (text ? [{ text, words: [{ y: (i * stride + stride / 2) / mosaic.height }] }] : [])),
+    });
+    const got = await readGrid(image, zoneF, UNIT / H, ocr);
+    expect(got.map((g) => [g.count, g.votes])).toEqual([
+      [39, 2],
+      [36, 3],
+      [null, 0],
+      [14, 2],
+    ]);
+    expect(reads).toHaveLength(got.length * LABEL_READS.length);
+    expect(got[0].feature).toHaveLength(108);
   });
 });

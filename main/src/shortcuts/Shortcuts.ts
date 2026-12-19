@@ -10,7 +10,7 @@ import { WidgetAreaTracker } from "../windowing/WidgetAreaTracker";
 import { HostClipboard } from "./HostClipboard";
 import { ocrErrorMessage } from "./ocr-error";
 import { OcrWorker } from "../vision/link-main";
-import { portraitFeature } from "../vision/army-portrait";
+import { readGrid, type GridLabelRead } from "../vision/army-grid";
 import type { ImageData } from "../vision/utils";
 import type { ShortcutAction } from "../../../ipc/types";
 import type { Logger } from "../RemoteLogger";
@@ -121,18 +121,33 @@ export class Shortcuts {
       this.runOcrAndReply(e.target, e.region, Date.now(), e.detectRunes);
     });
 
-    this.server.onEventAnyClient("CLIENT->MAIN::army-features", (e) => {
-      const frame =
-        this.armyFrame?.pressTime === e.pressTime ? this.armyFrame : null;
-      this.server.sendEventTo("last-active", {
-        name: "MAIN->CLIENT::army-features",
-        payload: {
-          pressTime: e.pressTime,
-          features: e.rects.map((rect) =>
-            frame ? portraitFeature(frame.image, rect) : null,
-          ),
-        },
-      });
+    this.server.onEventAnyClient("CLIENT->MAIN::army-grid", (e) => {
+      const reply = (labels: GridLabelRead[], error?: string) => {
+        this.server.sendEventTo("last-active", {
+          name: "MAIN->CLIENT::army-grid",
+          payload: { pressTime: e.pressTime, labels, error },
+        });
+      };
+      const frame = this.armyFrame;
+      if (frame?.pressTime !== e.pressTime) {
+        reply([], "capture expired");
+        return;
+      }
+      // A battle window is open: let the user click the widget (labels, close).
+      this.overlay.assertOverlayActive();
+      readGrid(
+        frame.image,
+        e.zone,
+        e.unit,
+        async (image) => await this.ocrWorker.ocrWords(image),
+      )
+        .then((labels) => {
+          reply(labels);
+        })
+        .catch((err) => {
+          this.logger.write(`error [Shortcuts] army grid OCR failed: ${err}`);
+          reply([], ocrErrorMessage(err));
+        });
     });
 
     uIOhook.on("keydown", (e) => {
@@ -222,14 +237,18 @@ export class Shortcuts {
     );
 
     const expeditionActions = this.actions.filter(
-      (a) => a.action.type === "ocr-text" && a.action.target === "expedition-price",
+      (a) =>
+        a.action.type === "ocr-text" && a.action.target === "expedition-price",
     );
     this.logger.write(
       `debug [Shortcuts] updateActions: ${this.actions.length} action(s) registered; expedition-price: ${
         expeditionActions.length === 0
           ? "none"
           : expeditionActions
-              .map((a) => `"${a.shortcut}" region=${JSON.stringify((a.action as { region?: unknown }).region)}`)
+              .map(
+                (a) =>
+                  `"${a.shortcut}" region=${JSON.stringify((a.action as { region?: unknown }).region)}`,
+              )
               .join(", ")
       }`,
     );
@@ -493,7 +512,12 @@ export class Shortcuts {
               `debug [Shortcuts] army OCR: ${result.lines.length} line(s) in ${result.elapsed.toFixed(0)}ms`,
             );
           }
-          reply({ cursor, aspect, lines: result.lines, ocrTime: result.elapsed });
+          reply({
+            cursor,
+            aspect,
+            lines: result.lines,
+            ocrTime: result.elapsed,
+          });
         })
         .catch((e) => {
           this.logger.write(`error [Shortcuts] army OCR failed: ${e}`);
@@ -574,7 +598,9 @@ export class Shortcuts {
         });
       })
       .catch((e) => {
-        this.logger.write(`error [Shortcuts] expedition rune detection failed: ${e}`);
+        this.logger.write(
+          `error [Shortcuts] expedition rune detection failed: ${e}`,
+        );
       });
   }
 }

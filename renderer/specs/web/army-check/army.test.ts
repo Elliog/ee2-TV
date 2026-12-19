@@ -3,7 +3,14 @@ import { readFileSync } from "fs";
 import { resolve } from "path";
 import type { ConquerorsData } from "@/web/army-check/data";
 import { recruitable } from "@/web/army-check/data";
-import { parseBattleWindow, parseCount, portraitRect, type OcrLine } from "@/web/army-check/parse";
+import {
+  gridCells,
+  parseBattleWindow,
+  parseCount,
+  type CountCell,
+  type GridLabel,
+  type OcrLine,
+} from "@/web/army-check/parse";
 import {
   addSample,
   matchMission,
@@ -24,46 +31,38 @@ const data: ConquerorsData = JSON.parse(
 );
 const byId = new Map(data.troops.map((t) => [t.id, t]));
 
-// Builds a battle window the way the OCR reports it: text height 0.018 of
-// the window, label pitch 0.04 of its width, grid columns centred at x0.
-function line(text: string, x: number, y: number, h = 0.018): OcrLine {
-  const parts = text.split(" ");
-  let cursor = x;
-  return {
-    text,
-    words: parts.map((p) => {
-      const w = { text: p, x: cursor, y, width: p.length * 0.006, height: h };
-      cursor += w.width + 0.004;
-      return w;
-    }),
-  };
-}
-
-function grid(back: Array<number | null>, front: Array<number | null>, x0 = 0.4, pitch = 0.04): OcrLine[] {
-  const row = (counts: Array<number | null>, y: number, numeral: string): OcrLine[] => [
-    ...counts.flatMap((c, i) => (c === null ? [] : [line(String(c), x0 + i * pitch, y)])),
-    line(numeral, x0 + 4 * pitch - 0.01, y - 0.03),
-  ];
-  return [...row(back, 0.4, "II"), ...row(front, 0.48, "I")];
-}
-
-function battle(name: string, power: number, back: Array<number | null>, front: Array<number | null>, required = "1648") {
-  return [
-    line("Waystone Tier 15", 0.1, 0.1),
-    line(name, 0.43, 0.2),
-    line("Biome: Forest", 0.43, 0.23),
-    line("A tribe that will not bow", 0.41, 0.26),
-    line(`Enemy Power: ${power}`, 0.43, 0.32),
-    ...grid(back, front),
-    line("Required:", 0.45, 0.53),
-    line("Siege Weapon", 0.44, 0.56),
-    line(required, 0.46, 0.59),
-  ];
-}
+// Windows OCR of a real 1.0 battle window (Coastal Warcamp), pixels of a
+// 608x928 capture: [text, [word, x, y, width, height]...]. The first two
+// lines are this widget's own header, also on screen.
+const W = 608;
+const H = 928;
+const ASPECT = W / H;
+const CAPTURE: Array<[string, Array<[string, number, number, number, number]>]> = [
+  ["COASTAL WARCAMP", [["COASTAL", 100, 52, 63, 12], ["WARCAMP", 166, 52, 76, 12]]],
+  ["ENEMY POWER 3709", [["ENEMY", 101, 79, 39, 10], ["POWER", 144, 79, 39, 10], ["3709", 187, 79, 30, 10]]],
+  ["COASTAL WARCAMP", [["COASTAL", 232, 590, 81, 17], ["WARCAMP", 319, 590, 99, 17]]],
+  ["BIOME: GRASS", [["BIOME:", 277, 627, 48, 13], ["GRASS", 331, 627, 42, 13]]],
+  ["THE TIDES WAGE WAR WITH THE SANDS.", [["THE", 188, 654, 27, 12], ["SANDS.", 415, 656, 47, 11]]],
+  ["Enemy Power: 3709", [["Enemy", 243, 682, 48, 16], ["Power:", 297, 682, 50, 13], ["3709", 374, 684, 34, 12]]],
+  ["R\u201aq uir\u201ad:", [["R\u201aq", 294, 869, 22, 15], ["uir\u201ad:", 318, 868, 35, 13]]],
+  ["2 472", [["2", 336, 900, 6, 9], ["472", 345, 900, 19, 11]]],
+];
+const lines: OcrLine[] = CAPTURE.map(([text, words]) => ({
+  text,
+  words: words.map(([t, x, y, w, h]) => ({ text: t, x: x / W, y: y / H, width: w / W, height: h / H })),
+}));
+// Count labels found by main on that capture (army-grid.ts), pixels.
+const LABELS: Array<[number, number, number]> = [
+  [39, 177, 760], [36, 259, 759], [35, 340, 759], [28, 420, 760],
+  [14, 178, 829], [60, 259, 830], [65, 340, 829], [47, 421, 829],
+];
+const labels = (votes = 3): GridLabel[] =>
+  LABELS.map(([count, x, y]) => ({ count, votes, label: { x: x / W, y: y / H, width: 30 / W, height: 12 / H }, feature: null }));
 
 describe("parseCount", () => {
   it("reads thousands separators", () => {
     expect(parseCount("2,473")).toBe(2473);
+    expect(parseCount("2 472")).toBe(2472);
     expect(parseCount("117")).toBe(117);
     expect(parseCount("II")).toBeNull();
     expect(parseCount("Power:")).toBeNull();
@@ -71,61 +70,77 @@ describe("parseCount", () => {
 });
 
 describe("parseBattleWindow", () => {
-  it("reads name, powers and a full grid (Merciless Tribe)", () => {
-    const w = parseBattleWindow(battle("Merciless Tribe", 2473, [30, 54, 51, 43], [69, 88, 117, 85]), { x: 0.5, y: 0.4 })!;
-    expect(w.name).toBe("Merciless Tribe");
-    expect(w.enemyPower).toBe(2473);
-    expect(w.requiredPower).toBe(1648);
-    expect(w.cells.filter((c) => c.row === "back").map((c) => [c.count, c.column])).toEqual([
-      [30, 0], [54, 1], [51, 2], [43, 3],
-    ]);
-    expect(w.cells.filter((c) => c.row === "front").map((c) => c.count)).toEqual([69, 88, 117, 85]);
-    expect(w.pitch).toBeCloseTo(0.04, 3);
+  // Cursor on this widget's own header: the game window still wins, being closed by "Required".
+  const w = parseBattleWindow(lines, { x: 150 / W, y: 80 / H }, ASPECT)!;
+
+  it("reads name and powers, with a mangled Required line", () => {
+    expect(w.name).toBe("COASTAL WARCAMP");
+    expect(w.enemyPower).toBe(3709);
+    expect(w.requiredPower).toBe(2472);
   });
 
-  it("drops Roman numerals read as digits", () => {
-    const lines = battle("Guarded Manse", 2484, [47, 32, 53, 11], [9, 32, 29, 32]).map((l) =>
-      l.text === "II" ? line("11", l.words[0].x, l.words[0].y + 0.03) : l.text === "I" ? line("1", l.words[0].x, l.words[0].y + 0.03) : l,
-    );
-    const w = parseBattleWindow(lines, { x: 0.5, y: 0.4 })!;
-    expect(w.cells.filter((c) => c.row === "back").map((c) => c.count)).toEqual([47, 32, 53, 11]);
-    expect(w.cells.filter((c) => c.row === "front").map((c) => c.count)).toEqual([9, 32, 29, 32]);
+  it("measures the window from Enemy Power to Required", () => {
+    expect(w.unit * H).toBeCloseTo(186, 0);
+    expect(w.center * W).toBeCloseTo(325.5, 0);
+    // every label lies inside the zone handed to main
+    for (const [, x, y] of LABELS) {
+      expect(x / W).toBeGreaterThan(w.zone.x);
+      expect((x + 30) / W).toBeLessThan(w.zone.x + w.zone.width);
+      expect(y / H).toBeGreaterThan(w.zone.y);
+      expect((y + 12) / H).toBeLessThan(w.zone.y + w.zone.height);
+    }
   });
 
-  it("keeps the battle window nearest the cursor", () => {
-    const far = battle("Frenzied Village", 2484, [60, 46, 38, 39], [20, 63, 23, 14]).map((l) => ({
-      ...l,
-      words: l.words.map((wd) => ({ ...wd, x: wd.x - 0.35 })),
-    }));
-    const near = battle("Guarded Manse", 2484, [47, 32, 53, 11], [9, 32, 29, 32]);
-    const w = parseBattleWindow([...far, ...near], { x: 0.5, y: 0.4 })!;
-    expect(w.name).toBe("Guarded Manse");
+  it("falls back on the line height without Required", () => {
+    const noRequired = parseBattleWindow(lines.filter((l) => !l.text.startsWith("R")), { x: 0.5, y: 0.7 }, ASPECT)!;
+    expect(noRequired.requiredPower).toBeNull();
+    expect(noRequired.unit * H).toBeCloseTo(186, -1);
   });
 
   it("returns null without an Enemy Power line", () => {
-    expect(parseBattleWindow([line("Hello world", 0.1, 0.1)], { x: 0, y: 0 })).toBeNull();
-  });
-
-  it("portrait rect ends at the label and is square in pixels", () => {
-    const w = parseBattleWindow(battle("X", 100, [1, 2, 3, 4], [5, 6, 7, 8]), { x: 0.5, y: 0.4 })!;
-    const r = portraitRect(w.cells[0], w.pitch, 16 / 9);
-    expect(r.y + r.height).toBeCloseTo(w.cells[0].label.y + w.cells[0].label.height, 6);
-    expect(r.height * 9).toBeCloseTo(r.width * 16, 6);
+    expect(parseBattleWindow([lines[0]], { x: 0, y: 0 })).toBeNull();
   });
 });
+
+describe("gridCells", () => {
+  const w = parseBattleWindow(lines, { x: 0.5, y: 0.7 }, ASPECT)!;
+
+  it("places every label in its row and column", () => {
+    const cells = gridCells(w, labels(), ASPECT);
+    expect(cells.map((c) => [c.row, c.column, c.count])).toEqual([
+      ["back", 0, 39], ["back", 1, 36], ["back", 2, 35], ["back", 3, 28],
+      ["front", 0, 14], ["front", 1, 60], ["front", 2, 65], ["front", 3, 47],
+    ]);
+  });
+
+  it("drops unread labels and keeps the surer of two in one cell", () => {
+    const l = labels(1);
+    l[0] = { ...l[0], count: null };
+    l.push({ ...l[1], count: 38, votes: 2 });
+    const cells = gridCells(w, l, ASPECT);
+    expect(cells).toHaveLength(7);
+    expect(cells[0]).toMatchObject({ row: "back", column: 1, count: 38 });
+  });
+});
+
+// A grid as main reports it: `back`/`front` counts per column, null = empty.
+function cellsOf(back: Array<number | null>, front: Array<number | null>): CountCell[] {
+  const row = (counts: Array<number | null>, r: "back" | "front"): CountCell[] =>
+    counts.flatMap((count, column) =>
+      count === null ? [] : [{ count, votes: 3, row: r, column, label: { x: column * 0.1, y: 0, width: 0.05, height: 0.02 }, feature: null }],
+    );
+  return [...row(back, "back"), ...row(front, "front")];
+}
 
 describe("campaign missions from counts", () => {
   const forest = data.missions.find((m) => m.name === "Forest Outpost")!;
 
   it("names the mission and its troops from a partial grid", () => {
     // Forest Outpost: back 8 (col 0); front 7, 9 (cols 0, 1)
-    const w = parseBattleWindow(battle("Forest Outpost", 42, [8, null, null, null], [7, 9, null, null], "10"), {
-      x: 0.5,
-      y: 0.4,
-    })!;
-    const m = matchMission(w.cells, data.missions)!;
+    const cells = cellsOf([8, null, null, null], [7, 9, null, null]);
+    const m = matchMission(cells, data.missions)!;
     expect(m.id).toBe(forest.id);
-    const stacks = missionStacks(w.cells, m, byId);
+    const stacks = missionStacks(cells, m, byId);
     expect(stacks.map((s) => [s.row, s.column, s.troop?.name, s.count])).toEqual([
       ["back", 0, byId.get("Ezomyte/CourtGuardArcher")!.name, 8],
       ["front", 0, "Ezomyte Soldier", 7],
@@ -142,8 +157,7 @@ describe("campaign missions from counts", () => {
   });
 
   it("an endgame grid matches no fixed mission", () => {
-    const w = parseBattleWindow(battle("Merciless Tribe", 2473, [30, 54, 51, 43], [69, 88, 117, 85]), { x: 0.5, y: 0.4 })!;
-    expect(matchMission(w.cells, data.missions)).toBeNull();
+    expect(matchMission(cellsOf([39, 36, 35, 28], [14, 60, 65, 47]), data.missions)).toBeNull();
   });
 });
 

@@ -97,7 +97,7 @@ export type IpcEvent =
   | IpcHideExclusiveWidget
   | IpcTrackArea
   | IpcRequestOcr
-  | IpcArmyFeaturesRequest
+  | IpcArmyGridRequest
   // events used by any type of Client:
   | IpcSaveConfig
   | IpcUpdaterState
@@ -110,7 +110,7 @@ export type IpcEvent =
   | IpcOcrText
   | IpcExpeditionRunes
   | IpcArmyCapture
-  | IpcArmyFeatures
+  | IpcArmyGrid
   | IpcConfigChanged
   | IpcUserAction
   | IpcWriteToFile
@@ -201,21 +201,31 @@ type IpcArmyCapture = Event<
   }
 >;
 
-// Portrait colour features for cells of the last army capture (same frame).
-type IpcArmyFeaturesRequest = Event<
-  "CLIENT->MAIN::army-features",
+// Count labels of the battle window found in the last army capture (same
+// frame). `zone` is in fractions of the game window, `unit` a fraction of its
+// height (Enemy Power line top -> Required line top).
+type IpcArmyGridRequest = Event<
+  "CLIENT->MAIN::army-grid",
   {
     pressTime: number;
-    rects: Array<{ x: number; y: number; width: number; height: number }>;
+    zone: { x: number; y: number; width: number; height: number };
+    unit: number;
   }
 >;
 
-type IpcArmyFeatures = Event<
-  "MAIN->CLIENT::army-features",
+type IpcArmyGrid = Event<
+  "MAIN->CLIENT::army-grid",
   {
     pressTime: number;
-    /** null per rect that falls outside the frame; all null if the frame is gone */
-    features: Array<number[] | null>;
+    labels: Array<{
+      count: number | null;
+      /** OCR reads that agree on `count` */
+      votes: number;
+      label: { x: number; y: number; width: number; height: number };
+      feature: number[] | null;
+    }>;
+    /** set when nothing could be read */
+    error?: string;
   }
 >;
 

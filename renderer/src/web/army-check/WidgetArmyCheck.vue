@@ -4,7 +4,7 @@
       <div class="flex items-center gap-2">
         <span class="truncate font-semibold">{{ battle?.name ?? t(":name") }}</span>
         <span v-if="mission" class="rounded bg-gray-700 px-1 text-xs text-gray-300">{{ t(":fixed") }}</span>
-        <button type="button" class="ml-auto px-1 text-gray-400 hover:text-gray-100" @click="wm.hide(config.wmId)">
+        <button type="button" class="ml-auto px-1 text-gray-400 hover:text-gray-100" @click="close">
           <i class="fas fa-times"></i>
         </button>
       </div>
@@ -32,7 +32,15 @@
             :class="cellAt(row, col - 1) ? 'border-gray-600 bg-gray-800' : 'border-gray-800'"
           >
             <template v-if="cellAt(row, col - 1)">
-              <span class="font-semibold">{{ cellAt(row, col - 1)!.count }}</span>
+              <input
+                type="number"
+                min="0"
+                class="w-full rounded bg-transparent font-semibold"
+                :class="cellAt(row, col - 1)!.votes > 1 ? '' : 'text-yellow-400'"
+                :title="cellAt(row, col - 1)!.votes > 1 ? '' : t(':count_unsure')"
+                :value="cellAt(row, col - 1)!.count"
+                @change="recount(cellAt(row, col - 1)!.index, ($event.target as HTMLInputElement).valueAsNumber)"
+              />
               <span v-if="mission" class="truncate text-xs text-gray-300" :title="cellAt(row, col - 1)!.troop?.name">{{
                 cellAt(row, col - 1)!.troop?.name ?? "?"
               }}</span>
@@ -102,7 +110,7 @@ import type { ArmyCheckWidget, WidgetManager } from "../overlay/interfaces";
 import { useI18nNs } from "@/web/i18n";
 import { MainProcess } from "@/web/background/IPC";
 import { loadConquerorsData, recruitable, type ConquerorsData, type Mission, type Troop } from "./data";
-import { parseBattleWindow, portraitRect, type BattleWindow } from "./parse";
+import { gridCells, parseBattleWindow, type BattleWindow, type CountCell } from "./parse";
 import { addSample, matchMission, missionStacks, nearestTroop } from "./identify";
 import { gridPower, suggestArmy, type EnemyStack, type Reason } from "./recommend";
 
@@ -132,9 +140,13 @@ loadConquerorsData().then(
 const battle = shallowRef<BattleWindow | null>(null);
 const mission = shallowRef<Mission | null>(null);
 const pressTime = shallowRef(0);
-const features = shallowRef<Array<number[] | null>>([]);
+const cells = shallowRef<CountCell[]>([]);
+/** game window width / height of the last capture */
+let aspect = 16 / 9;
 /** user labels for this capture, by cell index */
 const overrides = shallowRef<Map<number, string>>(new Map());
+/** user-corrected counts for this capture, by cell index */
+const counts = shallowRef<Map<number, number>>(new Map());
 
 const byId = computed(() => new Map((data.value?.troops ?? []).map((tr) => [tr.id, tr])));
 
@@ -144,15 +156,22 @@ const troopChoices = computed(() =>
     .sort((a, b) => a.label.localeCompare(b.label)),
 );
 
-const stacks = computed<Array<EnemyStack & { index: number }>>(() => {
+const stacks = computed<Array<EnemyStack & { index: number; votes: number }>>(() => {
   const b = battle.value;
   if (!b) return [];
   if (mission.value) {
-    return missionStacks(b.cells, mission.value, byId.value).map((s, index) => ({ ...s, index }));
+    return missionStacks(cells.value, mission.value, byId.value).map((s, index) => ({ ...s, votes: 3, index }));
   }
-  return b.cells.map((c, index) => {
-    const id = overrides.value.get(index) ?? nearestTroop(features.value[index] ?? null, props.config.portraits)?.troop;
-    return { troop: (id && byId.value.get(id)) || null, count: c.count, row: c.row, column: c.column, index };
+  return cells.value.map((c, index) => {
+    const id = overrides.value.get(index) ?? nearestTroop(c.feature, props.config.portraits)?.troop;
+    return {
+      troop: (id && byId.value.get(id)) || null,
+      count: counts.value.get(index) ?? c.count,
+      votes: counts.value.has(index) ? 3 : c.votes,
+      row: c.row,
+      column: c.column,
+      index,
+    };
   });
 });
 
@@ -199,10 +218,22 @@ function label(index: number, troopId: string) {
   if (troopId) next.set(index, troopId);
   else next.delete(index);
   overrides.value = next;
-  const feature = features.value[index];
+  const feature = cells.value[index]?.feature;
   if (troopId && feature) {
     props.config.portraits = addSample(props.config.portraits, { troop: troopId, feature });
   }
+}
+
+function recount(index: number, count: number) {
+  const next = new Map(counts.value);
+  if (Number.isFinite(count) && count > 0) next.set(index, Math.round(count));
+  else next.delete(index);
+  counts.value = next;
+}
+
+function close() {
+  wm.hide(props.config.wmId);
+  MainProcess.sendEvent({ name: "OVERLAY->MAIN::focus-game", payload: undefined });
 }
 
 const captureListener = MainProcess.onEvent("MAIN->CLIENT::army-capture", (e) => {
@@ -218,30 +249,38 @@ const captureListener = MainProcess.onEvent("MAIN->CLIENT::army-capture", (e) =>
     wm.hide(props.config.wmId);
     return;
   }
-  status.value = data.value ? "" : t(":loading");
+  status.value = t(":reading");
   battle.value = found;
   pressTime.value = e.pressTime;
-  features.value = [];
+  aspect = e.aspect;
+  cells.value = [];
   overrides.value = new Map();
-  mission.value = data.value ? matchMission(found.cells, data.value.missions) : null;
+  counts.value = new Map();
+  mission.value = null;
   wm.show(props.config.wmId);
   MainProcess.sendEvent({
-    name: "CLIENT->MAIN::army-features",
-    payload: {
-      pressTime: e.pressTime,
-      rects: found.cells.map((c) => portraitRect(c, found.pitch, e.aspect)),
-    },
+    name: "CLIENT->MAIN::army-grid",
+    payload: { pressTime: e.pressTime, zone: found.zone, unit: found.unit },
   });
 });
 
-const featuresListener = MainProcess.onEvent("MAIN->CLIENT::army-features", (e) => {
-  if (e.pressTime !== pressTime.value) return;
-  features.value = e.features;
+const gridListener = MainProcess.onEvent("MAIN->CLIENT::army-grid", (e) => {
+  const b = battle.value;
+  if (e.pressTime !== pressTime.value || !b) return;
+  cells.value = gridCells(b, e.labels, aspect);
+  status.value = e.error
+    ? t(":ocr_error", { e: e.error })
+    : !cells.value.length
+      ? t(":no_counts")
+      : data.value
+        ? ""
+        : t(":loading");
+  mission.value = data.value ? matchMission(cells.value, data.value.missions) : null;
   // A fixed battle names every troop: keep their portraits for endgame.
   if (mission.value) {
     let portraits = props.config.portraits;
-    stacks.value.forEach((s, i) => {
-      const feature = e.features[i];
+    stacks.value.forEach((s) => {
+      const feature = cells.value[s.index]?.feature;
       if (s.troop && feature) portraits = addSample(portraits, { troop: s.troop.id, feature });
     });
     if (portraits !== props.config.portraits) props.config.portraits = portraits;
@@ -250,6 +289,6 @@ const featuresListener = MainProcess.onEvent("MAIN->CLIENT::army-features", (e) 
 
 onUnmounted(() => {
   captureListener.abort();
-  featuresListener.abort();
+  gridListener.abort();
 });
 </script>
