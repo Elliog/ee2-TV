@@ -126,6 +126,9 @@ export interface ExpeditionWidget extends Widget {
    * runs at all and the reward pricing behaves exactly as it did before this
    * feature existed. See EXPEDITION_RUNE_TRACKING.md. */
   trackRunes: boolean;
+  /** User's rune tiers (rune id -> "S+", "S", ...), over the shipped tier list.
+   * "" clears a rune's tier. Set from the widget settings. */
+  runeGrades?: Record<string, string>;
   /**
    * How much rune detail to show per row.
    * - "summary": one line per row, naming a rune only when it's worth reacting
