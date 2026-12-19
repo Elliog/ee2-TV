@@ -157,7 +157,6 @@ import {
   type ResolvedRune,
 } from "./rune-value";
 import ExpeditionRow from "./ExpeditionRow.vue";
-import { applyGrades } from "./rune-tiers";
 import { migrateRewardNames, rowsWidth } from "./reward-names";
 import { followRegion, regionKey } from "./region-follow";
 import { useLeagues } from "@/web/background/Leagues";
@@ -364,10 +363,6 @@ const pricedPressTime = shallowRef<number | null>(null);
 const lastEmptyLineCount = shallowRef(0);
 const comboTable = shallowRef<CombinationTable | null>(null);
 const runeRatings = shallowRef<RuneRatingsFile | null>(null);
-// Shipped tier list with the user's own tiers (settings) on top.
-const effectiveRatings = computed(() =>
-  runeRatings.value ? applyGrades(runeRatings.value, props.config.runeGrades) : null,
-);
 
 // Fetched once, and only if the user has the layer switched on - no reason to
 // pull ~48KB of recipe data for someone who never enables it. Re-checked on
@@ -835,7 +830,7 @@ function runesForTextRow(raw: RawRow, strip: RuneRow | null): ResolvedRune[] {
   return runesForRewardRow(
     props.config.trackRunes,
     comboTable.value,
-    effectiveRatings.value,
+    runeRatings.value,
     raw.text,
     strip,
     regionAspect(),

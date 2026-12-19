@@ -546,18 +546,11 @@
     "rune_display_caged_sub": "two lines",
     "rune_display_all": "All runes",
     "rune_display_all_sub": "two lines",
-    "legend_great": "doré, S+",
+    "legend_great": "gilded, great",
+    "legend_trap": "gilded, trap",
     "legend_dim": "notable, won't carry forward",
     "show_raw_ocr": "Show the text OCR read",
-    "rune_ratings_notice": "Rune ratings are opinion and need a rebuild to change.",
-    "legend_s": "doré, S",
-    "tiers_title": "Tierlist des runes",
-    "tiers_notice": "Livrée depuis la tierlist poe2mt.com. Quand elle change : ouvrir la page de la tierlist, tout sélectionner (Ctrl+A), copier, coller ici puis Importer. Ou changer une rune ci-dessous. Jaune = ton tier.",
-    "tiers_paste_placeholder": "Coller la page de la tierlist ici",
-    "tiers_import": "Importer",
-    "tiers_reset": "Revenir à la liste livrée",
-    "tiers_none": "Aucun tier trouvé dans le texte collé",
-    "tiers_imported": "{n} runes importées"
+    "rune_ratings_notice": "Rune ratings are opinion and need a rebuild to change."
   },
   "market_prices": {
     "name": "Market prices",

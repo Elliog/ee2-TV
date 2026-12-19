@@ -188,39 +188,6 @@
             {{ item.label }}
           </span>
         </div>
-
-        <!-- Tier list: the shipped grades (poe2mt.com) with the user's own on
-             top, so a tier list change needs no update of the app. -->
-        <div class="font-medium mt-2">{{ t(":tiers_title") }}</div>
-        <div class="text-xs text-gray-300">{{ t(":tiers_notice") }}</div>
-        <textarea
-          v-model="tierPaste"
-          rows="3"
-          class="bg-gray-900 rounded px-1 text-xs"
-          :placeholder="t(':tiers_paste_placeholder')"
-        ></textarea>
-        <div class="flex items-center gap-2">
-          <button type="button" class="rounded bg-gray-700 px-2 hover:bg-gray-600" @click="importTiers">
-            {{ t(":tiers_import") }}
-          </button>
-          <button type="button" class="rounded bg-gray-700 px-2 hover:bg-gray-600" @click="resetTiers">
-            {{ t(":tiers_reset") }}
-          </button>
-          <span class="text-xs text-gray-300">{{ tierMessage }}</span>
-        </div>
-        <div class="grid grid-cols-3 gap-x-3 gap-y-0.5 text-sm">
-          <label v-for="r in tierRows" :key="r.id" class="flex items-center justify-between gap-1">
-            <span :class="r.custom ? 'text-yellow-300' : ''">{{ r.id }}</span>
-            <select
-              class="bg-gray-900 rounded px-0.5"
-              :value="r.grade"
-              @change="setGrade(r.id, ($event.target as HTMLSelectElement).value)"
-            >
-              <option value="">-</option>
-              <option v-for="g in GRADES" :key="g" :value="g">{{ g }}</option>
-            </select>
-          </label>
-        </div>
       </template>
     </SettingsSection>
 
@@ -276,7 +243,7 @@ export default {
 </script>
 
 <script setup lang="ts">
-import { computed, inject, onBeforeUnmount, ref, shallowRef, watch } from "vue";
+import { computed, inject, onBeforeUnmount, ref, watch } from "vue";
 import { createSettingsHider } from "./settings-hider";
 import type { WidgetManager } from "../overlay/interfaces";
 import { useI18nNs } from "@/web/i18n";
@@ -296,8 +263,6 @@ import SettingsSection from "./SettingsSection.vue";
 import PreviewPicker from "./PreviewPicker.vue";
 import { PREVIEW_ROWS } from "./settings-preview";
 import { markerClass, markerText } from "./rune-display";
-import { GRADES, applyGrades, parseTierListText } from "./rune-tiers";
-import { loadCombinationTable, loadRuneRatings, type RuneRatingsFile } from "./rune-value";
 import type { ExpeditionRowData, RuneDisplayMode } from "./rune-display";
 import type { RewardNames } from "./reward-names";
 
@@ -413,77 +378,17 @@ const sampleRunes = PREVIEW_ROWS.flatMap((s) => s.row.runes);
 const legend = computed(() => [
   {
     label: t(":legend_great"),
-    rune: sampleRunes.find((r) => r.grade === "S+" && r.carriesForward),
+    rune: sampleRunes.find((r) => r.rating === "great" && r.carriesForward),
   },
   {
-    label: t(":legend_s"),
-    rune: sampleRunes.find((r) => r.grade === "S" && r.carriesForward),
+    label: t(":legend_trap"),
+    rune: sampleRunes.find((r) => r.rating === "trap" && r.carriesForward),
   },
   {
     label: t(":legend_dim"),
     rune: sampleRunes.find((r) => r.rating === "great" && !r.carriesForward),
   },
 ]);
-
-// Tier list editing. Rune ids: every rune of a recipe plus every graded rune.
-const shippedRatings = shallowRef<RuneRatingsFile | null>(null);
-const recipeRuneIds = shallowRef<string[]>([]);
-loadRuneRatings().then((r) => (shippedRatings.value = r));
-loadCombinationTable().then((tbl) => {
-  recipeRuneIds.value = [...new Set(tbl.combinations.flatMap((c) => c.runes))];
-});
-const allRuneIds = computed(() =>
-  [...new Set([...recipeRuneIds.value, ...(shippedRatings.value?.runes ?? []).map((r) => r.id)])].sort(),
-);
-const GRADE_ORDER = new Map<string, number>([...GRADES.map((g, i) => [g, i] as const)]);
-const tierRows = computed(() => {
-  const effective = shippedRatings.value
-    ? applyGrades(shippedRatings.value, props.configWidget.runeGrades)
-    : null;
-  const user = props.configWidget.runeGrades ?? {};
-  return allRuneIds.value
-    .map((id) => ({
-      id,
-      grade: effective?.runes.find((r) => r.id === id)?.grade ?? "",
-      custom: id in user,
-    }))
-    .sort(
-      (a, b) =>
-        (GRADE_ORDER.get(a.grade) ?? 99) - (GRADE_ORDER.get(b.grade) ?? 99) || a.id.localeCompare(b.id),
-    );
-});
-const tierPaste = shallowRef("");
-const tierMessage = shallowRef("");
-function setGrade(id: string, grade: string) {
-  const shipped = shippedRatings.value?.runes.find((r) => r.id === id)?.grade ?? "";
-  const next = Object.fromEntries(
-    Object.entries(props.configWidget.runeGrades ?? {}).filter(([k]) => k !== id),
-  );
-  if (grade !== shipped) next[id] = grade;
-  props.configWidget.runeGrades = next;
-}
-function importTiers() {
-  const found = parseTierListText(tierPaste.value, allRuneIds.value);
-  const n = Object.keys(found).length;
-  if (!n) {
-    tierMessage.value = t(":tiers_none");
-    return;
-  }
-  // A pasted list replaces the whole tier list: runes it leaves out lose their tier.
-  const next: Record<string, string> = {};
-  for (const id of allRuneIds.value) {
-    const shipped = shippedRatings.value?.runes.find((r) => r.id === id)?.grade ?? "";
-    const grade = found[id] ?? "";
-    if (grade !== shipped) next[id] = grade;
-  }
-  props.configWidget.runeGrades = next;
-  tierPaste.value = "";
-  tierMessage.value = t(":tiers_imported", { n });
-}
-function resetTiers() {
-  props.configWidget.runeGrades = {};
-  tierMessage.value = "";
-}
 
 // Back to the default box rather than a "place" step: the green box is already
 // on screen while this tab is open, so what is missing is a way back from a
