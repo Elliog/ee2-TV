@@ -148,6 +148,13 @@ export interface ImageStripWidget extends Widget {
   }>;
 }
 
+export interface MarketPricesWidget extends Widget {
+  anchor: Anchor;
+  /** poe.ninja overview type, or "*" for every category */
+  category: string;
+  search: string;
+}
+
 export interface NotepadWidget extends Widget {
   anchor: Anchor;
   notepadBody: string;

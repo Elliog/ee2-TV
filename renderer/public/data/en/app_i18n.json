@@ -580,5 +580,11 @@
     "legend_dim": "notable, won't carry forward",
     "show_raw_ocr": "Show the text OCR read",
     "rune_ratings_notice": "Rune ratings are opinion and need a rebuild to change."
+  },
+  "market_prices": {
+    "name": "Market prices",
+    "search": "Search…",
+    "loading": "Loading prices…",
+    "empty": "No match"
   }
 }
