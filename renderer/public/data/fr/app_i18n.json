@@ -561,7 +561,6 @@
     "hotkey_notice": "Toggles the overlay with this widget shown, like the overlay key.",
     "favorites": "Favorites",
     "all": "All",
-    "fav_empty": "Star an entry to pin it here",
-    "no_pairs": "no exchange data (unique items trade by listing)"
+    "fav_empty": "Star an entry to pin it here"
   }
 }

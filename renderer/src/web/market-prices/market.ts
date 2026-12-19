@@ -78,6 +78,11 @@ export function sparkPoints(data: Array<number | null>, w: number, h: number): s
     .join(" ");
 }
 
+/** A divine-denominated value expressed in a unit whose own price is `unitDivine`. */
+export function convert(valueDivine: number, unitDivine: number): number {
+  return valueDivine / unitDivine;
+}
+
 /** How many of `unit` one divine buys; unit price given in divine. */
 export function perDivine(unitPriceDivine: number | undefined): number | null {
   if (!unitPriceDivine || unitPriceDivine <= 0) return null;

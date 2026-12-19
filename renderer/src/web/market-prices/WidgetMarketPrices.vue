@@ -1,39 +1,12 @@
 <template>
   <Widget :config="config" move-handles="corners" :inline-edit="false">
     <div class="widget-default-style flex flex-col gap-1.5 p-2 text-gray-100" style="width: 26rem">
-      <!-- Header. Default: what one divine buys. While a price is hovered: that
-           item's REAL market price in each currency it trades against
-           (poe.ninja pairs), not a conversion through the divine rate. -->
+      <!-- Header: what one divine buys. -->
       <div class="flex h-6 items-center gap-2 text-sm">
-        <template v-if="hovered">
-          <span class="flex min-w-0 items-center gap-1">
-            1
-            <img v-if="iconFor(hovered.baseName)" :src="iconFor(hovered.baseName)" class="h-5 w-5 object-contain" />
-            <span v-else class="truncate text-gray-400">{{ hovered.name }}</span>
-            =
-          </span>
-          <span
-            v-if="hoverDetail.kind === 'loading'"
-            class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-gray-600 border-t-blue-400"
-          />
-          <template v-else-if="hoverDetail.kind === 'pairs'">
-            <span
-              v-for="p in hoverDetail.pairs"
-              :key="p.currency"
-              class="flex items-center gap-0.5 font-semibold"
-              :title="`24h volume: ${round(p.volume)} div`"
-            >
-              {{ round(p.rate) }}<img :src="currencyImg(p.currency)" class="h-5 w-5" />
-            </span>
-          </template>
-          <span v-else class="text-xs text-gray-500">{{ t(":no_pairs") }}</span>
-        </template>
-        <template v-else>
-          <span class="flex items-center gap-1">1 <img src="/images/divine.png" class="h-5 w-5" /> =</span>
-          <span v-for="r in rates" :key="r.img" class="flex items-center gap-0.5 font-semibold">
-            {{ r.text }}<img :src="r.img" class="h-5 w-5" />
-          </span>
-        </template>
+        <span class="flex items-center gap-1">1 <img src="/images/divine.png" class="h-5 w-5" /> =</span>
+        <span v-for="r in rates" :key="r.img" class="flex items-center gap-0.5 font-semibold">
+          {{ r.text }}<img :src="r.img" class="h-5 w-5" />
+        </span>
         <span class="ml-auto text-xs text-gray-500">{{ loading ? t(":loading") : "" }}</span>
       </div>
 
@@ -67,10 +40,14 @@
       />
 
       <div class="overflow-y-auto" style="max-height: 55vh">
+        <!-- Hovering a row swaps its name for the same price in the other
+             currencies, computed locally from the feed (no request). -->
         <div
           v-for="row in rows"
           :key="row.name"
-          class="flex items-center gap-2 border-b border-gray-800 py-0.5"
+          class="flex items-center gap-2 border-b border-gray-800 py-0.5 hover:bg-gray-800"
+          @mouseenter="hovered = row.name"
+          @mouseleave="hovered = null"
         >
           <img
             v-if="iconFor(row.baseName)"
@@ -82,12 +59,16 @@
             class="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-gray-800 text-xs font-semibold text-gray-400"
             >{{ row.baseName.charAt(0) }}</span
           >
-          <span class="min-w-0 flex-1 truncate text-sm" :title="row.name">{{ row.name }}</span>
           <span
-            class="flex shrink-0 cursor-default items-center gap-0.5 rounded px-0.5 font-semibold text-gray-100 hover:bg-gray-700"
-            @mouseenter="onPriceEnter(row)"
-            @mouseleave="onPriceLeave(row)"
+            v-if="hovered === row.name"
+            class="flex min-w-0 flex-1 items-center justify-end gap-2 text-sm text-gray-300"
           >
+            <span v-for="c in otherPrices(row.value)" :key="c.img" class="flex items-center gap-0.5">
+              {{ c.text }}<img :src="c.img" class="h-4 w-4" />
+            </span>
+          </span>
+          <span v-else class="min-w-0 flex-1 truncate text-sm" :title="row.name">{{ row.name }}</span>
+          <span class="flex shrink-0 items-center gap-0.5 font-semibold text-gray-100">
             {{ price(row.value).text }}<img :src="price(row.value).img" class="h-5 w-5" />
           </span>
           <svg v-if="row.sparkline" width="44" height="16" class="shrink-0">
@@ -140,15 +121,13 @@ import { useI18nNs } from "@/web/i18n";
 import { MainProcess } from "@/web/background/IPC";
 import { displayRounding, usePoeninja, type FlatPriceEntry } from "@/web/background/Prices";
 import { ITEM_BY_REF } from "@/assets/data";
-import { useLeagues } from "@/web/background/Leagues";
-import { cachedDetail, detailKey, requestDetail, type PairPrice } from "./market-detail";
-import type { MarketRow } from "./market";
 import {
   ALL,
   CATEGORY_LABELS,
   FAV,
   categoryIconItem,
   categoryOptions,
+  convert,
   iconLookupName,
   marketRows,
   perDivine,
@@ -201,7 +180,6 @@ watch(
 );
 onUnmounted(() => {
   if (timer !== null) clearInterval(timer);
-  if (hoverTimer !== null) clearTimeout(hoverTimer);
   hotkeyController.abort();
 });
 
@@ -288,47 +266,32 @@ function round(n: number): string {
   return displayRounding(n, false, true);
 }
 
-// --- Hover: real market prices ------------------------------------------
-// Only exchange categories (rows with a 24h volume) have per-currency pairs.
-// The request waits HOVER_DELAY_MS so sweeping the mouse down the list does
-// not fire one request per row; results are cached in market-detail.ts.
-const HOVER_DELAY_MS = 300;
-const leagues = useLeagues();
-const hovered = shallowRef<MarketRow | null>(null);
-const detailTick = shallowRef(0);
-let hoverTimer: ReturnType<typeof setTimeout> | null = null;
+// --- Hover: the same price in the other currencies -----------------------
+const hovered = shallowRef<string | null>(null);
 
-function onPriceEnter(row: MarketRow): void {
-  hovered.value = row;
-  if (hoverTimer !== null) clearTimeout(hoverTimer);
-  const league = leagues.selectedId.value;
-  if (!league || !row.type || row.volume === undefined) return;
-  const type = row.type;
-  hoverTimer = setTimeout(() => {
-    hoverTimer = null;
-    if (hovered.value !== row) return;
-    requestDetail(league, type, row.detailsId, () => detailTick.value++);
-  }, HOVER_DELAY_MS);
-}
+const UNITS = [
+  { id: "divine", name: "Divine Orb", img: "/images/divine.png" },
+  { id: "exalted", name: "Exalted Orb", img: "/images/exa.png" },
+  { id: "chaos", name: "Chaos Orb", img: "/images/chaos.png" },
+  { id: "annul", name: "Orb of Annulment", img: "/images/annul.png" },
+];
 
-function onPriceLeave(row: MarketRow): void {
-  if (hovered.value === row) hovered.value = null;
-  if (hoverTimer !== null) {
-    clearTimeout(hoverTimer);
-    hoverTimer = null;
-  }
-}
-
-const hoverDetail = computed<{ kind: "loading" } | { kind: "pairs"; pairs: PairPrice[] } | { kind: "none" }>(() => {
-  if (detailTick.value < 0) return { kind: "none" };
-  const row = hovered.value;
-  const league = leagues.selectedId.value;
-  if (!row || !league || !row.type || row.volume === undefined) return { kind: "none" };
-  const state = cachedDetail(detailKey(league, row.type, row.detailsId));
-  if (!state || state.kind === "loading") return { kind: "loading" };
-  if (state.kind === "error" || !state.pairs.length) return { kind: "none" };
-  return { kind: "pairs", pairs: state.pairs };
+/** Divine price of one of each unit, from the Currency feed (divine = 1). */
+const unitPrices = computed(() => {
+  const currency = entriesByType.value.get("Currency") ?? [];
+  return UNITS.map((u) => ({
+    ...u,
+    divine: u.id === "divine" ? 1 : currency.find((e) => e.name === u.name)?.primaryValue,
+  }));
 });
+
+/** Every unit except the one the row's main price is already shown in. */
+function otherPrices(divine: number): Array<{ text: string; img: string }> {
+  const shown = currencyImg(autoCurrency(divine).currency);
+  return unitPrices.value
+    .filter((u) => u.img !== shown && u.divine)
+    .map((u) => ({ img: u.img, text: round(convert(divine, u.divine!)) }));
+}
 
 function pct(change: number): string {
   const sign = change > 0 ? "+" : "";

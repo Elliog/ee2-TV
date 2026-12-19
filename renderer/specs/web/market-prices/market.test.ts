@@ -64,27 +64,10 @@ describe("helpers", async () => {
   });
 });
 
-describe("market-detail", async () => {
-  const d = await import("@/web/market-prices/market-detail");
-  it("builds the poe.ninja details url", () => {
-    expect(d.detailUrl("Conquerors of Wraeclast", "Currency", "orb-of-annulment")).toBe(
-      "poe.ninja/poe2/api/economy/exchange/current/details?league=Conquerors+of+Wraeclast&type=Currency&id=orb-of-annulment",
-    );
-  });
-  it("parses pairs and drops junk", () => {
-    expect(
-      d.parsePairs({
-        pairs: [
-          { id: "divine", rate: 0.2484, volumePrimaryValue: 5559, history: [] },
-          { id: "exalted", rate: 59.01, volumePrimaryValue: 908.8 },
-          { id: "chaos", rate: 0 },
-          { rate: 3 },
-        ],
-      }),
-    ).toEqual([
-      { currency: "divine", rate: 0.2484, volume: 5559 },
-      { currency: "exalted", rate: 59.01, volume: 908.8 },
-    ]);
-    expect(d.parsePairs(null)).toEqual([]);
+describe("convert", async () => {
+  const m = await import("@/web/market-prices/market");
+  it("divine value into another unit", () => {
+    // 1 div item, exalted at 1/280 div -> 280 ex
+    expect(m.convert(1, 1 / 280)).toBeCloseTo(280);
   });
 });
