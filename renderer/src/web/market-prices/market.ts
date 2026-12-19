@@ -90,12 +90,15 @@ export interface MarketRow {
   baseName: string;
   value: number;
   volume?: number;
+  /** poe.ninja overview type and id, for the details lookup */
+  type?: string;
+  detailsId: string;
   sparkline?: FlatPriceEntry["sparkline"];
 }
 
 /** Filtered (every search word must appear) and sorted by value, highest first. */
 export function marketRows(
-  entries: FlatPriceEntry[],
+  entries: Array<FlatPriceEntry & { type?: string }>,
   search: string,
   limit: number,
 ): MarketRow[] {
@@ -113,6 +116,8 @@ export function marketRows(
       baseName: e.name,
       value: e.primaryValue,
       volume: e.volumePrimaryValue,
+      type: e.type,
+      detailsId: e.detailsId,
       sparkline: e.sparkline,
     });
   }
