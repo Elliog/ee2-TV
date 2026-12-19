@@ -6,7 +6,7 @@
 // troubleshooting. "short" and "full" are exactly what the old uncapNameWidth
 // checkbox did off and on, folded into this one setting.
 
-import { RATING_MARK, markerText, rowHighlights, runeLabel, runesToShow } from "./rune-display";
+import { gradeSuffix, markerText, rowHighlights, runeLabel, runesToShow } from "./rune-display";
 import type { ExpeditionRowData, RuneDisplayMode } from "./rune-display";
 
 export type RewardNames = "hidden" | "short" | "full";
@@ -71,7 +71,7 @@ export function rowsWidth(
         hidden && mode !== null && mode !== "summary"
           ? Math.ceil(
               runesToShow(r.runes, mode).reduce(
-                (n, rune) => n + runeLabel(rune).length + RATING_MARK[rune.rating].length + 2,
+                (n, rune) => n + runeLabel(rune).length + gradeSuffix(rune).length + 2,
                 0,
               ) * LIST_CH_SCALE,
             )

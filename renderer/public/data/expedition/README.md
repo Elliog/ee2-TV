@@ -78,9 +78,12 @@ through the rest of an Expedition chain, seeded from community write-ups
 because this repo's owner is not an expert in the mechanic — which is the whole
 reason the feature exists.
 
-Ten runes are rated; every other rune is deliberately absent and displays as
-**unrated** rather than defaulting to neutral. A wrong rating here is worse
-than no rating, because it would tell you to take a trap.
+**Since 2026-12-19 (ee2-TV) the grades come from the poe2mt.com Expedition
+Runes Tier List** (https://poe2mt.com/app/expedition/runes, read 2026-12-18):
+each entry has a `grade` (S+, S, A, B, C) shown after the rune's name, and a
+`rating` derived from it for highlighting (S+ great, S/A good, B/C neutral).
+Runes the tier list does not cover (e.g. `bait`) display as **unrated**. The
+paragraphs below describe the earlier, hand-seeded ratings.
 
 It lives in `public/data/` so that it can be fetched at runtime rather than bundled.
 **The original aim, that it stays editable in an installed build, does not hold

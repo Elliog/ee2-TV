@@ -62,7 +62,7 @@
       :key="rune.index"
       :class="runeClass(rune)"
       :title="runeTitle(rune)"
-      >{{ runeLabel(rune) }}{{ RATING_MARK[rune.rating] }}</span
+      >{{ runeLabel(rune) }}{{ gradeSuffix(rune) }}</span
     >
   </div>
 </template>
@@ -73,7 +73,7 @@
 // stacks a few of them normally - so both get identical markup from one source.
 import { computed } from "vue";
 import {
-  RATING_MARK,
+  gradeSuffix,
   markerClass,
   markerText,
   runeClass,

@@ -28,7 +28,7 @@ export const RATING_CLASS: Record<RuneRating, string> = {
 };
 
 export const RATING_MARK: Record<RuneRating, string> = {
-  great: "★",
+  great: "",
   good: "",
   neutral: "",
   poor: "",
@@ -36,12 +36,17 @@ export const RATING_MARK: Record<RuneRating, string> = {
   unrated: "",
 };
 
+/** " S+" after a rune's name: its tier list grade, empty when unrated. */
+export function gradeSuffix(rune: ResolvedRune): string {
+  return rune.grade ? ` ${rune.grade}` : RATING_MARK[rune.rating];
+}
+
 /** Gold underline marks a gilded rune wherever the full list is shown. */
 const CAGE_UNDERLINE = "underline underline-offset-2 decoration-yellow-500";
 
-/** A rating worth interrupting you for. Middle ratings are noise under a timer. */
+/** A rune worth interrupting you for (S+ and S tiers, traps). Lower tiers are noise under a timer. */
 export function isNotable(rune: ResolvedRune): boolean {
-  return rune.rating === "trap" || rune.rating === "great";
+  return rune.rating === "trap" || rune.rating === "great" || rune.grade === "S";
 }
 
 /**
@@ -68,7 +73,7 @@ export function runeTitle(rune: ResolvedRune): string {
   if (rune.rating === "unrated") {
     return `${name} (unrated)${cage}\nNo rating recorded - see data/expedition/rune-ratings.json, which is meant to be edited.`;
   }
-  return `${name} (${rune.rating})${cage}\n${rune.why ?? ""}`.trim();
+  return `${name} (${rune.grade ?? rune.rating})${cage}\n${rune.why ?? ""}`.trim();
 }
 
 /** Which runes the second line lists, for the modes that have one. */
@@ -119,7 +124,7 @@ export function markerClass(rune: ResolvedRune): string {
 
 /** Symbol plus name, so an inline marker is actionable without hovering. */
 export function markerText(rune: ResolvedRune): string {
-  return `${RATING_MARK[rune.rating]}${runeLabel(rune)}`;
+  return `${runeLabel(rune)}${gradeSuffix(rune)}`;
 }
 
 /** Per-rune styling in the full list. Same rules as the inline marker, so the two lines agree. */

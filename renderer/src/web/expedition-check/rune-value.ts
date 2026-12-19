@@ -23,6 +23,8 @@ export type RuneRating = "great" | "good" | "neutral" | "poor" | "trap" | "unrat
 export interface RuneRatingEntry {
   id: string;
   rating: Exclude<RuneRating, "unrated">;
+  /** tier list grade shown to the player ("S+", "S", "A", ...) */
+  grade?: string;
   why?: string;
   source?: string;
   confidence?: string;
@@ -34,10 +36,11 @@ export interface RuneRatingsFile {
 
 export interface RuneVerdict {
   rating: RuneRating;
+  grade: string | null;
   why: string | null;
 }
 
-const UNRATED: RuneVerdict = { rating: "unrated", why: null };
+const UNRATED: RuneVerdict = { rating: "unrated", grade: null, why: null };
 
 /**
  * A rune's propagation verdict. A rune with no entry reports "unrated" rather
@@ -51,7 +54,7 @@ export function runeVerdict(
   if (!runeId || !ratings) return UNRATED;
   const entry = ratings.runes.find((r) => r.id === runeId);
   if (!entry) return UNRATED;
-  return { rating: entry.rating, why: entry.why ?? null };
+  return { rating: entry.rating, grade: entry.grade ?? null, why: entry.why ?? null };
 }
 
 /** Ordering used to pick the most noteworthy rune in a row. Worst first is deliberate: a trap you are about to take matters more than a good rune you might miss. */
@@ -113,6 +116,8 @@ export interface ResolvedRune {
    * that build a rune of their own. */
   runeId: string | null;
   rating: RuneRating;
+  /** tier list grade ("S+", "S", ...), null when unrated */
+  grade?: string | null;
   why: string | null;
   /** this slot propagates to every later encounter in the chain; null when
    * vision did not confirm it (no strip, or a strip that could not be read for
@@ -192,6 +197,7 @@ export function resolveRowRunes(
       index,
       runeId,
       rating: verdict.rating,
+      grade: verdict.grade,
       why: verdict.why,
       carriesForward: gilding(index),
       tier: aligned ? cells[index].tier : "none",
