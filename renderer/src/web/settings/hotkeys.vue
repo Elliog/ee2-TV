@@ -35,7 +35,11 @@ import {
   _configModelValue,
   findWidget,
 } from "./utils";
-import { PriceCheckWidget, DelveGridWidget } from "@/web/overlay/interfaces";
+import {
+  PriceCheckWidget,
+  DelveGridWidget,
+  MarketPricesWidget,
+} from "@/web/overlay/interfaces";
 import { ItemCheckWidget } from "../item-check/widget.js";
 
 import UiRadio from "@/web/ui/UiRadio.vue";
@@ -90,6 +94,14 @@ const hotkeys = computed<HotkeySchema[]>(() => {
       translationKey: "settings.delve_grid",
       config: _configModelValue(delveGridWidget, "toggleKey"),
     },
+    // One row per Market prices widget; the same key is also in that
+    // widget's own settings.
+    ...props.config.widgets
+      .filter((w): w is MarketPricesWidget => w.wmType === "market-prices")
+      .map((w) => ({
+        translationKey: "market_prices.name",
+        config: _configModelValue(w, "hotkey"),
+      })),
   ];
 });
 
