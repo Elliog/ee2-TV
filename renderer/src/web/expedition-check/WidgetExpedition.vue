@@ -150,10 +150,10 @@ import {
 } from "./scan-status";
 import {
   loadCombinationTable,
-  loadRuneRatings,
+  loadRuneTiers,
   runesForRewardRow,
   type CombinationTable,
-  type RuneRatingsFile,
+  type RuneTiersFile,
   type ResolvedRune,
 } from "./rune-value";
 import ExpeditionRow from "./ExpeditionRow.vue";
@@ -362,7 +362,7 @@ const pricedPressTime = shallowRef<number | null>(null);
 // from "text but no reward rows".
 const lastEmptyLineCount = shallowRef(0);
 const comboTable = shallowRef<CombinationTable | null>(null);
-const runeRatings = shallowRef<RuneRatingsFile | null>(null);
+const runeTiers = shallowRef<RuneTiersFile | null>(null);
 
 // Fetched once, and only if the user has the layer switched on - no reason to
 // pull ~48KB of recipe data for someone who never enables it. Re-checked on
@@ -374,8 +374,8 @@ function ensureRuneData() {
   loadCombinationTable().then((t) => {
     comboTable.value = t;
   });
-  loadRuneRatings().then((r) => {
-    runeRatings.value = r;
+  loadRuneTiers().then((r) => {
+    runeTiers.value = r;
   });
 }
 watch(
@@ -830,7 +830,7 @@ function runesForTextRow(raw: RawRow, strip: RuneRow | null): ResolvedRune[] {
   return runesForRewardRow(
     props.config.trackRunes,
     comboTable.value,
-    runeRatings.value,
+    runeTiers.value,
     raw.text,
     strip,
     regionAspect(),

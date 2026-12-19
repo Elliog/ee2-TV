@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "fs";
 import { resolve } from "path";
-import { runeVerdict, type RuneRatingsFile } from "@/web/expedition-check/rune-value";
+import { runeVerdict, type RuneTiersFile } from "@/web/expedition-check/rune-value";
 import { isNotable, markerText } from "@/web/expedition-check/rune-display";
 
-const ratings: RuneRatingsFile = JSON.parse(
-  readFileSync(resolve(__dirname, "../../../public/data/expedition/rune-ratings.json"), "utf8"),
+const ratings: RuneTiersFile = JSON.parse(
+  readFileSync(resolve(__dirname, "../../../public/data/expedition/rune-tiers.json"), "utf8"),
 );
 
 const resolved = (id: string) => ({
@@ -17,6 +17,11 @@ const resolved = (id: string) => ({
 });
 
 describe("rune tier list", () => {
+  it("lists each rune once", () => {
+    const ids = Object.values(ratings.tiers).flat();
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
   it("grades runes as the poe2mt tier list", () => {
     expect(runeVerdict(ratings, "opulent")).toMatchObject({ grade: "S+", rating: "great" });
     expect(runeVerdict(ratings, "bond").grade).toBe("S");

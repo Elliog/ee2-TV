@@ -71,45 +71,13 @@ names, the same (quantity, ordered runes) per name, and RuneHelper's `level` equ
 `tier`'s lower bound for all 322. So the table has no scraping error RuneHelper doesn't
 share; whether poe2db itself is right is not settled.
 
-## `rune-ratings.json` — opinion, and meant to be edited
+## `rune-tiers.json` — the rune tier list
 
-**Not game data.** A judgement about how much you want each rune propagated
-through the rest of an Expedition chain, seeded from community write-ups
-because this repo's owner is not an expert in the mechanic — which is the whole
-reason the feature exists.
+Copied from the poe2mt.com Expedition Runes Tier List
+(https://poe2mt.com/app/expedition/runes). Opinion, not game data. One list
+of rune ids per tier; the widget shows the tier after each rune's name and
+flags S+ and S. A rune in no list shows as unrated.
 
-**Since 2026-12-19 (ee2-TV) the grades come from the poe2mt.com Expedition
-Runes Tier List** (https://poe2mt.com/app/expedition/runes, read 2026-12-18):
-each entry has a `grade` (S+, S, A, B, C) shown after the rune's name, and a
-`rating` derived from it for highlighting (S+ great, S/A good, B/C neutral).
-Runes the tier list does not cover (e.g. `bait`) display as **unrated**. The
-paragraphs below describe the earlier, hand-seeded ratings.
-
-It lives in `public/data/` so that it can be fetched at runtime rather than bundled.
-**The original aim, that it stays editable in an installed build, does not hold
-(corrected 2026-12-10):** `renderer/dist` is packed inside `app.asar`
-(`main/electron-builder.yml`), so an installed build has no loose copy to edit. Making
-it editable (an override in the user data folder, say) is on the ROADMAP §18 list; no
-code has changed yet. Each entry carries a `why`, a `source`, and an honest
-`confidence`; the full provenance, including which claims are well-supported
-and which came from search summaries behind a 403, is in
-`own/ocr-playground/rune-value/SOURCE.md`.
-
-Expect ratings to shift between patches. The `oath` entry is disputed: game text only
-says a monster summons allies, and "immortal waves, no loot" is unconfirmed. It is
-recorded as dangerous but potentially high loot value (owner decision 2026-12-10). It
-stays rated `trap` so the widget still flags it; the loot upside is in its `why` text.
-Re-check after a major update.
-
-### Editing it
-
-Add or change an entry under `runes`:
-
-```json
-{ "id": "power", "rating": "good", "why": "...", "source": "...", "confidence": "..." }
-```
-
-`rating` must be one of `great`, `good`, `neutral`, `poor`, `trap`. Remove an
-entry entirely to put that rune back to `unrated`. The file is read once at
-startup, so restart the app (or reopen the overlay) after editing. In a dev
-checkout this works; in an installed build it does not, see above.
+**When the tier list changes:** move the rune ids between lists, update
+`read`, commit and push; the release workflow ships it. poe2mt has no
+machine-readable source for this list, so there is no fetch script.

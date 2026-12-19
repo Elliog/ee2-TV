@@ -17,9 +17,9 @@ const RATING_OF: Record<string, ResolvedRune["rating"]> = {
   "C": "neutral",
 };
 
-// Grades as in public/data/expedition/rune-ratings.json.
+// Grades as in public/data/expedition/rune-tiers.json.
 function rune(index: number, runeId: string, grade: string, carriesForward = false): ResolvedRune {
-  return { index, runeId, rating: RATING_OF[grade], grade, why: null, carriesForward, tier: "none" };
+  return { index, runeId, rating: RATING_OF[grade], grade, carriesForward, tier: "none" };
 }
 
 export const PREVIEW_ROWS: Array<{ row: ExpeditionRowData; priceClass: string }> = [

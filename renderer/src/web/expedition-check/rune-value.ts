@@ -20,41 +20,30 @@ import {
  */
 export type RuneRating = "great" | "good" | "neutral" | "poor" | "trap" | "unrated";
 
-export interface RuneRatingEntry {
-  id: string;
-  rating: Exclude<RuneRating, "unrated">;
-  /** tier list grade shown to the player ("S+", "S", "A", ...) */
-  grade?: string;
-  why?: string;
-  source?: string;
-  confidence?: string;
-}
-
-export interface RuneRatingsFile {
-  runes: RuneRatingEntry[];
+/** public/data/expedition/rune-tiers.json: tier -> rune ids. */
+export interface RuneTiersFile {
+  tiers: Record<string, string[]>;
 }
 
 export interface RuneVerdict {
   rating: RuneRating;
+  /** tier list grade ("S+", "S", ...), null when the rune is not in the list */
   grade: string | null;
-  why: string | null;
 }
 
-const UNRATED: RuneVerdict = { rating: "unrated", grade: null, why: null };
+const RATING_OF_GRADE: Record<string, Exclude<RuneRating, "unrated">> = {
+  "S+": "great",
+  "S": "good",
+  "A": "good",
+};
 
-/**
- * A rune's propagation verdict. A rune with no entry reports "unrated" rather
- * than defaulting to anything - a wrong rating here would tell you to take a
- * trap, which is worse than saying nothing.
- */
-export function runeVerdict(
-  ratings: RuneRatingsFile | null,
-  runeId: string | null,
-): RuneVerdict {
-  if (!runeId || !ratings) return UNRATED;
-  const entry = ratings.runes.find((r) => r.id === runeId);
-  if (!entry) return UNRATED;
-  return { rating: entry.rating, grade: entry.grade ?? null, why: entry.why ?? null };
+/** A rune's tier and the highlighting it gets; "unrated" when not in the list. */
+export function runeVerdict(tiers: RuneTiersFile | null, runeId: string | null): RuneVerdict {
+  if (!runeId || !tiers) return { rating: "unrated", grade: null };
+  for (const [grade, ids] of Object.entries(tiers.tiers)) {
+    if (ids.includes(runeId)) return { rating: RATING_OF_GRADE[grade] ?? "neutral", grade };
+  }
+  return { rating: "unrated", grade: null };
 }
 
 /** Ordering used to pick the most noteworthy rune in a row. Worst first is deliberate: a trap you are about to take matters more than a good rune you might miss. */
@@ -72,7 +61,7 @@ export function moreUrgent(a: RuneRating, b: RuneRating): boolean {
 }
 
 let combinationsPromise: Promise<CombinationTable> | null = null;
-let ratingsPromise: Promise<RuneRatingsFile> | null = null;
+let tiersPromise: Promise<RuneTiersFile> | null = null;
 
 async function fetchJson<T>(path: string, fallback: T, label: string): Promise<T> {
   try {
@@ -99,14 +88,10 @@ export function loadCombinationTable(): Promise<CombinationTable> {
   return combinationsPromise;
 }
 
-/** The propagation ratings. Fetched once. */
-export function loadRuneRatings(): Promise<RuneRatingsFile> {
-  ratingsPromise ??= fetchJson<RuneRatingsFile>(
-    "data/expedition/rune-ratings.json",
-    { runes: [] },
-    "rune-ratings.json",
-  );
-  return ratingsPromise;
+/** The rune tier list. Fetched once. */
+export function loadRuneTiers(): Promise<RuneTiersFile> {
+  tiersPromise ??= fetchJson<RuneTiersFile>("data/expedition/rune-tiers.json", { tiers: {} }, "rune-tiers.json");
+  return tiersPromise;
 }
 
 export interface ResolvedRune {
@@ -117,8 +102,7 @@ export interface ResolvedRune {
   runeId: string | null;
   rating: RuneRating;
   /** tier list grade ("S+", "S", ...), null when unrated */
-  grade?: string | null;
-  why: string | null;
+  grade: string | null;
   /** this slot propagates to every later encounter in the chain; null when
    * vision did not confirm it (no strip, or a strip that could not be read for
    * this recipe's slot count). Null is "unknown", never "not gilded". */
@@ -163,7 +147,7 @@ function detectedCellPitch(cells: RowStrip["cells"]): number | undefined {
  */
 export function resolveRowRunes(
   table: CombinationTable,
-  ratings: RuneRatingsFile | null,
+  tiers: RuneTiersFile | null,
   rewardText: string,
   strip: RowStrip | null,
   regionAspect?: number,
@@ -192,13 +176,12 @@ export function resolveRowRunes(
     return profileSlots?.[index].gilded === true ? true : cell;
   };
   return slots.map((runeId, index) => {
-    const verdict = runeVerdict(ratings, runeId);
+    const verdict = runeVerdict(tiers, runeId);
     return {
       index,
       runeId,
       rating: verdict.rating,
       grade: verdict.grade,
-      why: verdict.why,
       carriesForward: gilding(index),
       tier: aligned ? cells[index].tier : "none",
     };
@@ -213,13 +196,13 @@ export function resolveRowRunes(
 export function runesForRewardRow(
   trackRunes: boolean,
   table: CombinationTable | null,
-  ratings: RuneRatingsFile | null,
+  tiers: RuneTiersFile | null,
   rewardText: string,
   strip: RowStrip | null,
   regionAspect?: number,
 ): ResolvedRune[] {
   if (!trackRunes || !table) return [];
-  return resolveRowRunes(table, ratings, rewardText, strip, regionAspect);
+  return resolveRowRunes(table, tiers, rewardText, strip, regionAspect);
 }
 
 export type { CombinationTable, Combination };

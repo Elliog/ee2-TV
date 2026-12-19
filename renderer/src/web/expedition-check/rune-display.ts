@@ -71,9 +71,9 @@ export function runeTitle(rune: ResolvedRune): string {
   // No "text matches several recipes" branch: an ambiguous row resolves to no runes at all
   // (resolveRowRunes returns []), so a rune without an id never reaches the display.
   if (rune.rating === "unrated") {
-    return `${name} (unrated)${cage}\nNo rating recorded - see data/expedition/rune-ratings.json, which is meant to be edited.`;
+    return `${name} (unrated)${cage}\nNot in the tier list (data/expedition/rune-tiers.json).`;
   }
-  return `${name} (${rune.grade ?? rune.rating})${cage}\n${rune.why ?? ""}`.trim();
+  return `${name} (${rune.grade ?? rune.rating})${cage}`;
 }
 
 /** Which runes the second line lists, for the modes that have one. */

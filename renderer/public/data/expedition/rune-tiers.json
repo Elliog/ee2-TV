@@ -1,0 +1,11 @@
+{
+  "source": "https://poe2mt.com/app/expedition/runes",
+  "read": "2026-12-18",
+  "tiers": {
+    "S+": ["opulent"],
+    "S": ["power", "empowered", "death", "bond"],
+    "A": ["time", "oath", "rebirth"],
+    "B": ["earth", "life", "sky", "soul", "ward"],
+    "C": ["adaptive", "adaptation", "arcane", "bloodletting", "celestial", "cold", "cyclonic", "electrocuting", "fire", "lightning", "momentum", "moon", "prismatic", "protective", "rage", "stone", "armoured", "tempest", "tidal", "toxic", "vision", "volcanic", "wisdom", "undo", "clear", "order"]
+  }
+}
