@@ -50,8 +50,8 @@
           @mouseleave="hovered = null"
         >
           <img
-            v-if="iconFor(row.baseName)"
-            :src="iconFor(row.baseName)"
+            v-if="iconFor(row.baseName) || row.icon"
+            :src="iconFor(row.baseName) || row.icon"
             class="h-7 w-7 shrink-0 object-contain"
           />
           <span
@@ -213,9 +213,10 @@ const categories = computed(() => {
     if (c.id === ALL) return { ...c, icon: "" };
     // Only entries that have an icon compete, so a category is never shown
     // by a missing picture.
-    const withIcon = (entriesByType.value.get(c.id) ?? []).filter((e) => iconFor(e.name));
+    const withIcon = (entriesByType.value.get(c.id) ?? []).filter((e) => iconFor(e.name) || e.icon);
     const name = categoryIconItem(c.id, withIcon);
-    return { ...c, icon: name ? iconFor(name) : "" };
+    const entry = withIcon.find((e) => e.name === name);
+    return { ...c, icon: name ? iconFor(name) || entry?.icon || "" : "" };
   });
   return [opts[0], { id: FAV, label: t(":favorites"), icon: "" }, ...opts.slice(1)];
 });

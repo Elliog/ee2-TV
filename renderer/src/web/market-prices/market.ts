@@ -15,6 +15,7 @@ export const CATEGORY_LABELS: Record<string, string> = {
   Delirium: "Delirium",
   Expedition: "Expedition",
   Verisium: "Verisium",
+  Forgemarks: "Forgemarks",
   Ultimatum: "Soul Cores",
   Idols: "Idols",
   UncutGems: "Uncut Gems",
@@ -99,6 +100,8 @@ export interface MarketRow {
   type?: string;
   detailsId: string;
   sparkline?: FlatPriceEntry["sparkline"];
+  /** poe.ninja picture, when the item is not in the app's item data */
+  icon?: string;
 }
 
 /** Filtered (every search word must appear) and sorted by value, highest first. */
@@ -124,6 +127,7 @@ export function marketRows(
       type: e.type,
       detailsId: e.detailsId,
       sparkline: e.sparkline,
+      icon: e.icon,
     });
   }
   out.sort((a, b) => b.value - a.value);

@@ -5,6 +5,11 @@ import { useLeagues } from "./Leagues";
 import { AppConfig } from "../Config";
 import { PriceCheckWidget } from "../overlay/widgets";
 import { DropEntry, ITEM_BY_REF } from "@/assets/data";
+import {
+  EXTRA_EXCHANGE_TYPES,
+  exchangeOverviewUrl,
+  exchangeToFlat,
+} from "./ninja-exchange";
 
 export type NinjaSchema = NinjaSchemaV1;
 type NinjaSchemaV1 = {
@@ -32,6 +37,8 @@ export interface FlatPriceEntry {
     totalChange: number;
     data: Array<number | null>;
   };
+  /** item picture from poe.ninja, for categories fetched from it directly */
+  icon?: string;
 }
 
 interface NinjaDenseExchangeInfo {
@@ -236,6 +243,7 @@ export const usePoeninja = createGlobalState(() => {
       } catch {
         // keep previous PARSED_OVERVIEWS snapshot
       }
+      await addMissingExchangeTypes(downloadController.signal);
 
       // TODO: update to search for requested currency instead of divine
       const divineRates = ninjaXchg.rates;
@@ -263,6 +271,24 @@ export const usePoeninja = createGlobalState(() => {
       console.warn(e);
     } finally {
       isLoading.value = false;
+    }
+  }
+
+  // Categories the feed lacks (new league items), straight from poe.ninja.
+  // Each one is optional: a failure only leaves that category out.
+  async function addMissingExchangeTypes(signal: AbortSignal) {
+    const league = leagues.selectedId.value;
+    if (!league) return;
+    const have = new Set(PARSED_OVERVIEWS.map((o) => o.type));
+    for (const type of EXTRA_EXCHANGE_TYPES) {
+      if (have.has(type)) continue;
+      try {
+        const r = await Host.proxy(exchangeOverviewUrl(league, type), { signal });
+        const lines = exchangeToFlat(await r.json());
+        if (lines.length) PARSED_OVERVIEWS.push({ type, lines });
+      } catch (e) {
+        console.warn(`poe.ninja ${type}`, e);
+      }
     }
   }
 
