@@ -75,9 +75,29 @@ jobs:
             exit 1
           fi
 
-  build:
+  # On Linux, like upstream's own test workflow: some upstream specs read
+  # fixtures whose line endings change on a Windows checkout.
+  test:
     needs: sync
     if: needs.sync.outputs.changed == 'true' || github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Test
+        working-directory: ./renderer
+        run: |
+          npm ci
+          npx vitest run
+
+  build:
+    needs: test
     runs-on: windows-2025
     steps:
       - uses: actions/checkout@v6
@@ -88,12 +108,11 @@ jobs:
         with:
           node-version: 24
 
-      - name: Build and test renderer
+      - name: Build renderer
         working-directory: ./renderer
         run: |
           npm ci
           npm run build
-          npx vitest run
 
       # Retried: electron's postinstall downloads its binary, and a transient
       # "fetch failed" there sank a run on 2026-12-18.
