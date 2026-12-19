@@ -1,0 +1,70 @@
+// Conquerors of Wraeclast data, extracted from the game files by
+// tools/conquerors-data and shipped in public/data/conquerors/.
+
+export interface TroopProperty {
+  id: string;
+  name: string;
+  description: string;
+}
+
+export interface Troop {
+  id: string;
+  name: string;
+  faction: string;
+  rank: "Regular" | "Veteran" | "Elite" | string;
+  power: number;
+  life: number | null;
+  damage: number | null;
+  tags: string[];
+  /** e.g. "FireVulnerable", "ColdResistant" */
+  resistances: string[];
+  properties: TroopProperty[];
+  bastionGold: number | null;
+  atlasGold: number | null;
+  description: string;
+  portrait: string;
+}
+
+export interface MissionEnemy {
+  troop: string;
+  count: number;
+  row: "front" | "back";
+  column: number;
+}
+
+export interface Mission {
+  id: string;
+  name: string;
+  act: number | null;
+  kind: "campaign" | "endgame" | "castle";
+  requiredPower: number | null;
+  supplies: number | null;
+  enemies: MissionEnemy[];
+}
+
+export interface ConquerorsData {
+  troops: Troop[];
+  missions: Mission[];
+}
+
+let pending: Promise<ConquerorsData> | null = null;
+
+export function loadConquerorsData(): Promise<ConquerorsData> {
+  pending ??= fetch(`${import.meta.env.BASE_URL}data/conquerors/conquerors.json`)
+    .then((r) => {
+      if (!r.ok) throw new Error(`conquerors.json: HTTP ${r.status}`);
+      return r.json() as Promise<ConquerorsData>;
+    })
+    .catch((e) => {
+      pending = null;
+      throw e;
+    });
+  return pending;
+}
+
+/** Troops the player can recruit (a Gold cost at the Bastion or the Atlas). */
+export function recruitable(troops: Troop[]): Troop[] {
+  return troops.filter(
+    (t) => t.rank === "Regular" && (t.bastionGold !== null || t.atlasGold !== null),
+  );
+}

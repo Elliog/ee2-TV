@@ -1,0 +1,180 @@
+// Army suggestion for one Conquerors battle. A heuristic, not a battle
+// simulation: it scores troops on the matchups the game data states (tags,
+// "Effective against", damage element vs resistances, blocking ranged
+// attacks) and sizes the army from the enemy power.
+import type { Troop } from "./data";
+
+export interface EnemyStack {
+  /** null when the portrait is not recognised */
+  troop: Troop | null;
+  count: number;
+  row: "front" | "back";
+  column: number;
+}
+
+export interface Reason {
+  /** i18n key suffix under army_check.reason */
+  code: string;
+  value?: string;
+}
+
+export interface Pick {
+  troop: Troop;
+  count: number;
+  score: number;
+  reasons: Reason[];
+}
+
+export interface Suggestion {
+  targetPower: number;
+  front: Pick[];
+  back: Pick[];
+  /** share of the enemy power that comes from unrecognised stacks (0..1) */
+  unknownShare: number;
+}
+
+const ELEMENTS = ["Fire", "Cold", "Lightning"] as const;
+const PICKS_PER_ROW = 4;
+const FRONT_SHARE = 0.55;
+
+export function damageElement(troop: Troop): string {
+  for (const el of ELEMENTS) {
+    if (troop.properties.some((p) => p.id === `Damage${el}`)) return el;
+  }
+  return "Physical";
+}
+
+function hasProp(troop: Troop, id: string): boolean {
+  return troop.properties.some((p) => p.id === id);
+}
+
+/** Tags this troop is "Effective against" (EffectiveBeasts -> Beast, ...). */
+export function effectiveAgainst(troop: Troop): string[] {
+  const out: string[] = [];
+  for (const p of troop.properties) {
+    const m = /^Effective(\w+?)s?$/.exec(p.id);
+    if (m) out.push(m[1]);
+  }
+  return out;
+}
+
+function isFrontline(troop: Troop): boolean {
+  return troop.tags.includes("Melee") || !troop.tags.includes("Ranged");
+}
+
+export function targetPower(
+  enemyPower: number,
+  requiredPower: number | null,
+  margin: number,
+): number {
+  return Math.ceil(Math.max(requiredPower ?? 0, enemyPower * margin));
+}
+
+export function scoreTroop(
+  troop: Troop,
+  enemies: EnemyStack[],
+): { score: number; reasons: Reason[] } {
+  const known = enemies.filter((e) => e.troop !== null && e.count > 0);
+  const total = known.reduce((s, e) => s + e.count * e.troop!.power, 0);
+  if (total <= 0) return { score: 0, reasons: [] };
+
+  const reasons = new Map<string, Reason & { weight: number }>();
+  let score = 0;
+  const add = (code: string, value: string | undefined, weight: number) => {
+    score += weight;
+    const key = `${code}:${value ?? ""}`;
+    const r = reasons.get(key);
+    if (r) r.weight += weight;
+    else reasons.set(key, { code, value, weight });
+  };
+
+  const element = damageElement(troop);
+  const myEffective = effectiveAgainst(troop);
+  let backShare = 0;
+
+  for (const e of known) {
+    const enemy = e.troop!;
+    const w = (e.count * enemy.power) / total;
+    if (e.row === "back") backShare += w;
+
+    for (const tag of myEffective) {
+      if (enemy.tags.includes(tag)) add("effective", tag, w);
+    }
+    if (enemy.resistances.includes(`${element}Vulnerable`)) add("vulnerable", element, w);
+    if (enemy.resistances.includes(`${element}Resistant`)) add("resisted", element, -0.5 * w);
+    if (hasProp(troop, "BlocksRanged") && enemy.tags.includes("Ranged")) {
+      add("blocks_ranged", undefined, 0.5 * w);
+    }
+    for (const tag of effectiveAgainst(enemy)) {
+      if (troop.tags.includes(tag)) add("countered", tag, -w);
+    }
+    if (troop.tags.includes("Ranged") && hasProp(enemy, "BlocksRanged")) {
+      add("blocked", undefined, -0.5 * w);
+    }
+  }
+  if (hasProp(troop, "TargetsBackLine") && backShare > 0.4) {
+    add("back_line", undefined, 0.5 * backShare);
+  }
+
+  const list = [...reasons.values()]
+    .filter((r) => Math.abs(r.weight) >= 0.05)
+    .sort((a, b) => Math.abs(b.weight) - Math.abs(a.weight))
+    .map(({ code, value }) => (value === undefined ? { code } : { code, value }));
+  return { score: Math.round(score * 100) / 100, reasons: list };
+}
+
+function pickRow(
+  candidates: Troop[],
+  enemies: EnemyStack[],
+  power: number,
+): Pick[] {
+  const scored = candidates
+    .map((troop) => ({ troop, ...scoreTroop(troop, enemies) }))
+    .sort((a, b) => b.score - a.score || b.troop.power - a.troop.power)
+    .slice(0, PICKS_PER_ROW);
+  if (!scored.length) return [];
+
+  // Better matchups get a larger share of the row's power.
+  const weights = scored.map((s) => Math.max(s.score, 0) + 0.25);
+  const sum = weights.reduce((a, b) => a + b, 0);
+  return scored.map((s, i) => ({
+    troop: s.troop,
+    score: s.score,
+    reasons: s.reasons,
+    count: Math.max(1, Math.ceil((power * weights[i]) / sum / s.troop.power)),
+  }));
+}
+
+export function suggestArmy(opts: {
+  enemies: EnemyStack[];
+  enemyPower: number;
+  requiredPower: number | null;
+  margin: number;
+  /** troops the player may field */
+  pool: Troop[];
+}): Suggestion {
+  const target = targetPower(opts.enemyPower, opts.requiredPower, opts.margin);
+  const all = opts.enemies.filter((e) => e.count > 0);
+  const known = all.filter((e) => e.troop !== null);
+  const knownPower = known.reduce((s, e) => s + e.count * e.troop!.power, 0);
+  const unknownShare = opts.enemyPower > 0 ? Math.max(0, 1 - knownPower / opts.enemyPower) : 0;
+
+  const front = opts.pool.filter(isFrontline);
+  const back = opts.pool.filter((t) => !isFrontline(t));
+  return {
+    targetPower: target,
+    front: pickRow(front, all, target * (back.length ? FRONT_SHARE : 1)),
+    back: pickRow(back, all, target * (front.length ? 1 - FRONT_SHARE : 1)),
+    unknownShare: Math.round(Math.min(1, unknownShare) * 100) / 100,
+  };
+}
+
+/** Sum of count x power: the game's Enemy Power for a fully known grid. */
+export function gridPower(enemies: EnemyStack[]): number | null {
+  let sum = 0;
+  for (const e of enemies) {
+    if (!e.troop) return null;
+    sum += e.count * e.troop.power;
+  }
+  return sum;
+}

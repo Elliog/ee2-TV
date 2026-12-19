@@ -10,6 +10,8 @@ import { WidgetAreaTracker } from "../windowing/WidgetAreaTracker";
 import { HostClipboard } from "./HostClipboard";
 import { ocrErrorMessage } from "./ocr-error";
 import { OcrWorker } from "../vision/link-main";
+import { portraitFeature } from "../vision/army-portrait";
+import type { ImageData } from "../vision/utils";
 import type { ShortcutAction } from "../../../ipc/types";
 import type { Logger } from "../RemoteLogger";
 import type { OverlayWindow } from "../windowing/OverlayWindow";
@@ -28,6 +30,9 @@ export class Shortcuts {
   private logKeys = false;
   private areaTracker: WidgetAreaTracker;
   private clipboard: HostClipboard;
+  // Last Conquerors capture, kept so the renderer can ask for portrait
+  // features of the cells it found in that same frame.
+  private armyFrame: { pressTime: number; image: ImageData } | null = null;
   private cvLoadFailureLogged = false;
 
   static async create(
@@ -114,6 +119,20 @@ export class Shortcuts {
         return;
       }
       this.runOcrAndReply(e.target, e.region, Date.now(), e.detectRunes);
+    });
+
+    this.server.onEventAnyClient("CLIENT->MAIN::army-features", (e) => {
+      const frame =
+        this.armyFrame?.pressTime === e.pressTime ? this.armyFrame : null;
+      this.server.sendEventTo("last-active", {
+        name: "MAIN->CLIENT::army-features",
+        payload: {
+          pressTime: e.pressTime,
+          features: e.rects.map((rect) =>
+            frame ? portraitFeature(frame.image, rect) : null,
+          ),
+        },
+      });
     });
 
     uIOhook.on("keydown", (e) => {
@@ -264,6 +283,8 @@ export class Shortcuts {
               this.areaTracker.removeListeners();
               this.overlay.toggleActiveState();
             }
+          } else if (entry.action.type === "army-capture") {
+            this.runArmyCapture(Date.now());
           } else if (entry.action.type === "stash-search") {
             stashSearch(entry.action.text, this.clipboard, this.overlay);
           } else if (entry.action.type === "copy-item") {
@@ -414,6 +435,73 @@ export class Shortcuts {
         `error [Shortcuts] expedition OCR screenshot failed: ${e}`,
       );
       this.replyOcrError(target, pressTime, e);
+    }
+  }
+
+  // Conquerors battle window. The window follows the map icon under the
+  // cursor, so the whole game window is read and the renderer keeps the
+  // battle window nearest the cursor. Always answers, errors included.
+  private runArmyCapture(pressTime: number) {
+    const reply = (
+      payload: Partial<{
+        cursor: { x: number; y: number };
+        aspect: number;
+        lines: Awaited<ReturnType<OcrWorker["ocrWords"]>>["lines"];
+        ocrTime: number;
+        error: string;
+      }>,
+    ) => {
+      this.server.sendEventTo("last-active", {
+        name: "MAIN->CLIENT::army-capture",
+        payload: {
+          pressTime,
+          cursor: payload.cursor ?? { x: 0.5, y: 0.5 },
+          aspect: payload.aspect ?? 16 / 9,
+          lines: payload.lines ?? [],
+          ocrTime: payload.ocrTime ?? 0,
+          error: payload.error,
+        },
+      });
+    };
+
+    if (process.platform !== "win32") {
+      reply({ error: `OCR requires Windows (platform: ${process.platform})` });
+      return;
+    }
+
+    try {
+      const bounds = this.poeWindow.bounds;
+      const image: ImageData = {
+        width: bounds.width,
+        height: bounds.height,
+        data: this.poeWindow.screenshot(),
+      };
+      // Cursor is in DIP, the game bounds in physical pixels.
+      const p = screen.dipToScreenPoint(screen.getCursorScreenPoint());
+      const cursor = {
+        x: (p.x - bounds.x) / bounds.width,
+        y: (p.y - bounds.y) / bounds.height,
+      };
+      const aspect = bounds.width / bounds.height;
+      this.armyFrame = { pressTime, image };
+
+      this.ocrWorker
+        .ocrWords(image)
+        .then((result) => {
+          if (this.logKeys) {
+            this.logger.write(
+              `debug [Shortcuts] army OCR: ${result.lines.length} line(s) in ${result.elapsed.toFixed(0)}ms`,
+            );
+          }
+          reply({ cursor, aspect, lines: result.lines, ocrTime: result.elapsed });
+        })
+        .catch((e) => {
+          this.logger.write(`error [Shortcuts] army OCR failed: ${e}`);
+          reply({ cursor, aspect, error: ocrErrorMessage(e) });
+        });
+    } catch (e) {
+      this.logger.write(`error [Shortcuts] army screenshot failed: ${e}`);
+      reply({ error: ocrErrorMessage(e) });
     }
   }
 

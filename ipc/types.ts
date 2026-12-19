@@ -35,6 +35,11 @@ export interface ShortcutAction {
         detectRunes?: boolean;
       }
     | {
+        // Conquerors battle window: OCR the whole game window, the renderer
+        // picks the battle window nearest the cursor.
+        type: "army-capture";
+      }
+    | {
         type: "trigger-event";
         target: string;
         // Also flip the overlay between focused and click-through, like the
@@ -92,6 +97,7 @@ export type IpcEvent =
   | IpcHideExclusiveWidget
   | IpcTrackArea
   | IpcRequestOcr
+  | IpcArmyFeaturesRequest
   // events used by any type of Client:
   | IpcSaveConfig
   | IpcUpdaterState
@@ -103,6 +109,8 @@ export type IpcEvent =
   | IpcItemText
   | IpcOcrText
   | IpcExpeditionRunes
+  | IpcArmyCapture
+  | IpcArmyFeatures
   | IpcConfigChanged
   | IpcUserAction
   | IpcWriteToFile
@@ -166,6 +174,48 @@ type IpcRequestOcr = Event<
     // detection work happens at all. That is the feature's stated requirement,
     // not merely an optimisation.
     detectRunes?: boolean;
+  }
+>;
+
+// Conquerors battle window (hotkey "army-capture"). Geometry is fractions of
+// the game window. `error` set means nothing was read.
+type IpcArmyCapture = Event<
+  "MAIN->CLIENT::army-capture",
+  {
+    pressTime: number;
+    cursor: { x: number; y: number };
+    /** game window width / height */
+    aspect: number;
+    lines: Array<{
+      text: string;
+      words: Array<{
+        text: string;
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+      }>;
+    }>;
+    ocrTime: number;
+    error?: string;
+  }
+>;
+
+// Portrait colour features for cells of the last army capture (same frame).
+type IpcArmyFeaturesRequest = Event<
+  "CLIENT->MAIN::army-features",
+  {
+    pressTime: number;
+    rects: Array<{ x: number; y: number; width: number; height: number }>;
+  }
+>;
+
+type IpcArmyFeatures = Event<
+  "MAIN->CLIENT::army-features",
+  {
+    pressTime: number;
+    /** null per rect that falls outside the frame; all null if the frame is gone */
+    features: Array<number[] | null>;
   }
 >;
 

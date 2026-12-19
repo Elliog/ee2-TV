@@ -37,6 +37,10 @@ export class OcrWorker {
     return await WindowsOcr.ocrExpeditionPanel(image, rect);
   }
 
+  async ocrWords(image: ImageData) {
+    return await WindowsOcr.ocrWords(image);
+  }
+
   // The rune layer DOES go through the worker - it needs that OpenCV build.
   //
   // Note it does NOT transfer the image buffer (no Comlink.transfer): the same screenshot is handed to ocrExpeditionPanel on the

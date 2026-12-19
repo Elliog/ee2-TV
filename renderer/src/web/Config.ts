@@ -858,6 +858,14 @@ function getConfigForHost(): HostConfig {
           },
         });
       }
+    } else if (widget.wmType === "army-check") {
+      const army = widget as widget.ArmyCheckWidget;
+      if (army.hotkey) {
+        actions.push({
+          shortcut: army.hotkey,
+          action: { type: "army-capture" },
+        });
+      }
     } else if (widget.wmType === "item-search") {
       const itemSearch = widget as ItemSearchWidget;
       if (itemSearch.ocrGemsKey) {

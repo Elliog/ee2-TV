@@ -591,5 +591,38 @@
     "favorites": "Favorites",
     "all": "All",
     "fav_empty": "Star an entry to pin it here"
+  },
+  "army_check": {
+    "name": "Conquerors army",
+    "fixed": "campaign",
+    "enemy_power": "Enemy Power",
+    "required": "Required",
+    "power_ok": "troops match Enemy Power",
+    "power_mismatch": "troops add up to {n}",
+    "target": "Aim for",
+    "margin": "{m} x Enemy Power",
+    "unknown_share": "{p}% of the enemy not identified",
+    "front": "Front row (I)",
+    "back": "Back row (II)",
+    "heuristic": "Suggestion from matchups in the game data, not a battle simulation.",
+    "loading": "Loading troop data…",
+    "data_error": "Troop data not loaded: {e}",
+    "ocr_error": "Could not read the screen: {e}",
+    "hotkey": "Read battle window",
+    "hotkey_notice": "Hover the battle icon on the map so its window shows, then press the key. Press it away from a battle window to close the widget.",
+    "margin_label": "Army power to aim for (x Enemy Power)",
+    "portraits": "Known portraits: {n}",
+    "portraits_reset": "Forget",
+    "owned": "Troops I can field",
+    "owned_notice": "None ticked = every recruitable troop.",
+    "reason": {
+      "effective": "vs {v}",
+      "vulnerable": "{v} vs weak",
+      "resisted": "{v} resisted",
+      "blocks_ranged": "blocks ranged",
+      "countered": "countered ({v})",
+      "blocked": "shots blocked",
+      "back_line": "hits back row"
+    }
   }
 }

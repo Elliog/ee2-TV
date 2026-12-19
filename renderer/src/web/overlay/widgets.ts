@@ -159,6 +159,18 @@ export interface MarketPricesWidget extends Widget {
   favorites: string[];
 }
 
+export interface ArmyCheckWidget extends Widget {
+  anchor: Anchor;
+  /** Reads the Conquerors battle window under the cursor. */
+  hotkey: string | null;
+  /** Army power to aim for, as a multiple of the enemy power. */
+  margin: number;
+  /** Troop ids the player can field; empty means every recruitable troop. */
+  owned: string[];
+  /** Portraits labelled by the user or learned from campaign battles. */
+  portraits: Array<{ troop: string; feature: number[] }>;
+}
+
 export interface NotepadWidget extends Widget {
   anchor: Anchor;
   notepadBody: string;

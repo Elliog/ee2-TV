@@ -107,60 +107,110 @@ async function runPowerShell(imagePath: string): Promise<string> {
   });
 }
 
+// Runs the bridge on one image and returns its raw response. Shared by the
+// Expedition panel scan and the Conquerors battle-window scan.
+async function recognize(image: ImageData): Promise<WindowsOcrResponse> {
+  // Native screenshots are BGRA (the old ExpeditionOcr.ts made the same
+  // assumption) - nativeImage.createFromBitmap expects exactly that on
+  // little-endian systems, so no channel reordering is needed.
+  const png = nativeImage
+    .createFromBitmap(Buffer.from(image.data), {
+      width: image.width,
+      height: image.height,
+    })
+    .toPNG();
+
+  const id = crypto.randomUUID();
+  const imagePath = path.join(os.tmpdir(), `ee2-winocr-${id}.png`);
+
+  try {
+    await fs.writeFile(imagePath, png);
+    const stdout = await runPowerShell(imagePath);
+    const result: WindowsOcrResponse = JSON.parse(escapeControlChars(stdout));
+    if (!result.ok) {
+      throw new Error(result.error ?? "Unknown error from Windows OCR bridge");
+    }
+    return result;
+  } finally {
+    fs.unlink(imagePath).catch(() => {});
+  }
+}
+
+function engineLanguageOf(result: WindowsOcrResponse): string | undefined {
+  return typeof result.engineLanguage === "string"
+    ? result.engineLanguage
+    : undefined;
+}
+
 export async function ocrExpeditionPanel(
   screenshot: ImageData,
   rect: FractionRect,
 ): Promise<ExpeditionOcrResult> {
   const start = performance.now();
   const cropped = cropImageFraction(screenshot, rect);
+  const result = await recognize(cropped);
 
-  // Native screenshots are BGRA (the old ExpeditionOcr.ts made the same
-  // assumption) - nativeImage.createFromBitmap expects exactly that on
-  // little-endian systems, so no channel reordering is needed.
-  const image = nativeImage.createFromBitmap(Buffer.from(cropped.data), {
-    width: cropped.width,
-    height: cropped.height,
-  });
-  const pngBuffer = image.toPNG();
+  // result.text (OcrResult.Text) joins every line with a space, discarding row
+  // boundaries - use the per-line array instead (see ocr-playground/app.js's
+  // fix for the same bug, found first there).
+  const lines: ExpeditionOcrLine[] = (result.lines ?? [])
+    .map((line) => {
+      const text = normalizeQuantityPrefix(line.text.trim());
+      // A line's own bounding box isn't exposed separately by this API - derive
+      // it from the union of its words' boxes instead.
+      const top = Math.min(...line.words.map((w) => w.y));
+      const bottom = Math.max(...line.words.map((w) => w.y + w.height));
+      return {
+        text,
+        y: top / cropped.height,
+        height: (bottom - top) / cropped.height,
+      };
+    })
+    .filter((line) => line.text.length > 0);
 
-  const id = crypto.randomUUID();
-  const imagePath = path.join(os.tmpdir(), `ee2-winocr-${id}.png`);
+  return {
+    elapsed: performance.now() - start,
+    lines,
+    engineLanguage: engineLanguageOf(result),
+  };
+}
 
-  try {
-    await fs.writeFile(imagePath, pngBuffer);
-    const stdout = await runPowerShell(imagePath);
-    const result: WindowsOcrResponse = JSON.parse(escapeControlChars(stdout));
-    if (!result.ok) {
-      throw new Error(result.error ?? "Unknown error from Windows OCR bridge");
-    }
+export interface OcrWordBox {
+  text: string;
+  /** Fractions (0-1) of the whole image. */
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
 
-    // result.text (OcrResult.Text) joins every line with a space, discarding row
-    // boundaries - use the per-line array instead (see ocr-playground/app.js's
-    // fix for the same bug, found first there).
-    const lines: ExpeditionOcrLine[] = (result.lines ?? [])
-      .map((line) => {
-        const text = normalizeQuantityPrefix(line.text.trim());
-        // A line's own bounding box isn't exposed separately by this API - derive
-        // it from the union of its words' boxes instead.
-        const top = Math.min(...line.words.map((w) => w.y));
-        const bottom = Math.max(...line.words.map((w) => w.y + w.height));
-        return {
-          text,
-          y: top / cropped.height,
-          height: (bottom - top) / cropped.height,
-        };
-      })
-      .filter((line) => line.text.length > 0);
+export interface OcrWordsResult {
+  elapsed: number;
+  lines: Array<{ text: string; words: OcrWordBox[] }>;
+  engineLanguage?: string;
+}
 
-    return {
-      elapsed: performance.now() - start,
-      lines,
-      engineLanguage:
-        typeof result.engineLanguage === "string"
-          ? result.engineLanguage
-          : undefined,
-    };
-  } finally {
-    fs.unlink(imagePath).catch(() => {});
-  }
+// Every line with every word's box, as fractions of the image. The Conquerors
+// battle window moves with the map icon, so its layout is found from where the
+// words are rather than from a calibrated region.
+export async function ocrWords(image: ImageData): Promise<OcrWordsResult> {
+  const start = performance.now();
+  const result = await recognize(image);
+  const lines = (result.lines ?? [])
+    .map((line) => ({
+      text: line.text.trim(),
+      words: line.words.map((w) => ({
+        text: w.text,
+        x: w.x / image.width,
+        y: w.y / image.height,
+        width: w.width / image.width,
+        height: w.height / image.height,
+      })),
+    }))
+    .filter((line) => line.text.length > 0 && line.words.length > 0);
+  return {
+    elapsed: performance.now() - start,
+    lines,
+    engineLanguage: engineLanguageOf(result),
+  };
 }

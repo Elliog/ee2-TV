@@ -562,5 +562,38 @@
     "favorites": "Favorites",
     "all": "All",
     "fav_empty": "Star an entry to pin it here"
+  },
+  "army_check": {
+    "name": "Armée Conquerors",
+    "fixed": "campagne",
+    "enemy_power": "Puissance ennemie",
+    "required": "Requis",
+    "power_ok": "troupes = puissance ennemie",
+    "power_mismatch": "troupes = {n}",
+    "target": "Viser",
+    "margin": "{m} x puissance ennemie",
+    "unknown_share": "{p}% de l'ennemi non identifié",
+    "front": "Ligne avant (I)",
+    "back": "Ligne arrière (II)",
+    "heuristic": "Suggestion tirée des avantages dans les données du jeu, pas une simulation de combat.",
+    "loading": "Chargement des troupes…",
+    "data_error": "Données des troupes non chargées : {e}",
+    "ocr_error": "Lecture de l'écran impossible : {e}",
+    "hotkey": "Lire la fenêtre de bataille",
+    "hotkey_notice": "Survoler l'icône de bataille sur la carte pour afficher sa fenêtre, puis appuyer. Appuyer hors d'une fenêtre de bataille ferme le widget.",
+    "margin_label": "Puissance d'armée visée (x puissance ennemie)",
+    "portraits": "Portraits connus : {n}",
+    "portraits_reset": "Oublier",
+    "owned": "Troupes disponibles",
+    "owned_notice": "Aucune cochée = toutes les troupes recrutables.",
+    "reason": {
+      "effective": "vs {v}",
+      "vulnerable": "{v} sur faiblesse",
+      "resisted": "{v} résisté",
+      "blocks_ranged": "bloque le tir",
+      "countered": "contré ({v})",
+      "blocked": "tirs bloqués",
+      "back_line": "frappe l'arrière"
+    }
   }
 }
