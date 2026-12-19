@@ -4,8 +4,10 @@ import { resolve } from "path";
 import type { ConquerorsData } from "@/web/army-check/data";
 import { recruitable } from "@/web/army-check/data";
 import {
+  distinctLabels,
   gridCells,
   parseBattleWindow,
+  parseReserve,
   parseCount,
   type CountCell,
   type GridLabel,
@@ -13,6 +15,7 @@ import {
 } from "@/web/army-check/parse";
 import {
   addSample,
+  artSamples,
   matchMission,
   missionStacks,
   nearestTroop,
@@ -123,6 +126,53 @@ describe("gridCells", () => {
   });
 });
 
+describe("parseReserve", () => {
+  // Windows OCR of the 1.0 army screen with three commanders, 1160x950.
+  const RW = 1160;
+  const RH = 950;
+  const at = (text: string, words: Array<[string, number, number, number, number]>): OcrLine => ({
+    text,
+    words: words.map(([t, x, y, w, h]) => ({ text: t, x: x / RW, y: y / RH, width: w / RW, height: h / RH })),
+  });
+  const screen = [
+    at("YOUR ARMY", [["YOUR", 235, 40, 44, 14], ["ARMY", 284, 40, 46, 14]]),
+    at("ALTHEA'S ARMY", [["ALTHEA'S", 235, 262, 72, 16], ["ARMY", 312, 264, 46, 14]]),
+    at("RESERVE TROOPS", [["RESERVE", 839, 39, 65, 14], ["TROOPS", 910, 39, 61, 14]]),
+  ];
+
+  it("measures the panel from its title and spans every tile column", () => {
+    const r = parseReserve(screen, RW / RH)!;
+    expect(r.unit * RH).toBeCloseTo(233, -1);
+    // first and last label columns (main found them at these x, 37 px wide)
+    expect(r.zone.x * RW).toBeLessThan(721);
+    expect((r.zone.x + r.zone.width) * RW).toBeGreaterThan(1025 + 37);
+    expect(r.zone.y * RH).toBeLessThan(128);
+    expect(r.zone.y + r.zone.height).toBeCloseTo(1, 6);
+  });
+
+  it("is not a battle window, and needs its title", () => {
+    expect(parseBattleWindow(screen, { x: 0.8, y: 0.3 }, RW / RH)).toBeNull();
+    expect(parseReserve(screen.slice(0, 2))).toBeNull();
+  });
+});
+
+describe("distinctLabels", () => {
+  const at = (x: number, count: number | null, votes: number): GridLabel => ({
+    count,
+    votes,
+    label: { x, y: 0.5, width: 0.03, height: 0.01 },
+    feature: null,
+  });
+  it("keeps the recognised or surer of overlapping labels and drops unread ones", () => {
+    const a = at(0.1, 7, 1);
+    const b = { ...at(0.11, 7, 3), feature: [1] };
+    const c = at(0.2, 12, 2);
+    const kept = distinctLabels([a, b, c, at(0.3, null, 0)], (l) => l.feature !== null);
+    expect(kept).toEqual([b, c]);
+    expect(distinctLabels([b, c], () => false)).toEqual([b, c]);
+  });
+});
+
 // A grid as main reports it: `back`/`front` counts per column, null = empty.
 function cellsOf(back: Array<number | null>, front: Array<number | null>): CountCell[] {
   const row = (counts: Array<number | null>, r: "back" | "front"): CountCell[] =>
@@ -158,6 +208,18 @@ describe("campaign missions from counts", () => {
 
   it("an endgame grid matches no fixed mission", () => {
     expect(matchMission(cellsOf([39, 36, 35, 28], [14, 60, 65, 47]), data.missions)).toBeNull();
+  });
+});
+
+describe("game art samples", () => {
+  const samples = artSamples(data);
+  it("one sample per portrait, naming the Regular troop", () => {
+    expect(samples).toHaveLength(Object.keys(data.portraits).length);
+    for (const sm of samples) expect(byId.get(sm.troop)!.rank).toBe("Regular");
+  });
+  it("a troop's art is recognised as itself", () => {
+    const soldier = byId.get("Ezomyte/CourtGuards/CourtGuard")!;
+    expect(nearestTroop(data.portraits[soldier.portrait], samples)?.troop).toBe(soldier.id);
   });
 });
 
@@ -218,5 +280,33 @@ describe("recommendation", () => {
     expect(s.back.length).toBeGreaterThan(0);
     const total = [...s.front, ...s.back].reduce((a, p) => a + p.count * p.troop.power, 0);
     expect(total).toBeGreaterThanOrEqual(500);
+    expect(s.power).toBe(total);
+  });
+
+  it("fields only reserve troops, within their counts", () => {
+    const soldier = byId.get("Ezomyte/CourtGuards/CourtGuard")!;
+    const enemies = [{ troop: soldier, count: 50, row: "front" as const, column: 0 }];
+    const reserve = pool.slice(0, 12);
+    const available = new Map(reserve.map((t) => [t.id, 3]));
+    const s = suggestArmy({ enemies, enemyPower: 200, requiredPower: null, margin: 1.25, pool: reserve, available });
+    for (const p of [...s.front, ...s.back]) {
+      expect(available.has(p.troop.id)).toBe(true);
+      expect(p.count).toBeLessThanOrEqual(3);
+    }
+    // 3 of each of these cannot reach 250: the suggestion says it falls short
+    expect(s.power).toBe([...s.front, ...s.back].reduce((a, p) => a + p.count * p.troop.power, 0));
+    expect(s.power).toBeLessThan(s.targetPower);
+  });
+
+  it("moves a short pick's power to the next ones", () => {
+    const soldier = byId.get("Ezomyte/CourtGuards/CourtGuard")!;
+    const enemies = [{ troop: soldier, count: 50, row: "front" as const, column: 0 }];
+    const front = pool.filter((t) => t.tags.includes("Melee")).slice(0, 4);
+    const unlimited = suggestArmy({ enemies, enemyPower: 400, requiredPower: null, margin: 1, pool: front });
+    const first = unlimited.front[0];
+    const available = new Map(front.map((t) => [t.id, t.id === first.troop.id ? 1 : 1000]));
+    const capped = suggestArmy({ enemies, enemyPower: 400, requiredPower: null, margin: 1, pool: front, available });
+    expect(capped.front.find((p) => p.troop.id === first.troop.id)!.count).toBe(1);
+    expect(capped.power).toBeGreaterThanOrEqual(400);
   });
 });

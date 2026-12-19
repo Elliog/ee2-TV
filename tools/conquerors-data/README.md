@@ -15,6 +15,15 @@ and the community [dat-schema](https://github.com/poe-tool-dev/dat-schema) (MIT)
 the same pipeline Exiled Exchange 2 uses for its item data. Game data belongs to
 Grinding Gear Games.
 
+## Portraits
+
+`portraits` maps each troop's portrait to the feature the widget computes on
+screen (`main/src/vision/army-portrait.ts`, imported as is through Node's
+TypeScript stripping), here from the game's art: the entry of
+`art/uiimages1.txt` gives the texture and its rectangle, `bc7.mjs` decodes the
+BC7 texture. The widget recognises troops in battle windows and in the
+reserve by nearest feature. Needs Node 23.6 or later.
+
 ## Column mapping
 
 Most numeric columns of the Conquerors tables have no name in dat-schema yet,

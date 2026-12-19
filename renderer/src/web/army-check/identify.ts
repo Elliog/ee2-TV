@@ -2,9 +2,10 @@
 //
 // Campaign and castle battles are fixed in the game data, and their count
 // sequences are unique, so the counts alone name the mission and every troop.
-// Endgame battles are generated: their troops come from portraits the user
-// has labelled once (or that were learned from a campaign battle).
-import type { Mission, Troop } from "./data";
+// Endgame battles and the reserve are recognised by portrait: the game's own
+// art (shipped as features in conquerors.json) plus portraits the user
+// labelled.
+import type { ConquerorsData, Mission, Troop } from "./data";
 import type { CountCell } from "./parse";
 import type { EnemyStack } from "./recommend";
 
@@ -13,8 +14,12 @@ export interface PortraitSample {
   feature: number[];
 }
 
-/** Max RMS colour difference (0..1) for a portrait to count as the same troop. */
-export const PORTRAIT_THRESHOLD = 0.07;
+/**
+ * Max RMS colour difference (0..1) for a portrait to count as the same troop.
+ * Screen vs game art measured 0.03-0.105 on 1.0 captures; the next nearest
+ * troop sat at 0.1 or more above.
+ */
+export const PORTRAIT_THRESHOLD = 0.12;
 export const MAX_SAMPLES = 400;
 
 function rowCounts(cells: Array<{ row: string; count: number; x: number }>, row: string) {
@@ -85,4 +90,20 @@ export function addSample(samples: PortraitSample[], sample: PortraitSample): Po
     return samples;
   }
   return [...samples, rounded].slice(-MAX_SAMPLES);
+}
+
+/**
+ * One sample per portrait of the game's art. Veteran and Elite troops share
+ * the Regular portrait, so a portrait names the Regular troop.
+ */
+export function artSamples(data: ConquerorsData): PortraitSample[] {
+  const byPortrait = new Map<string, Troop>();
+  for (const t of data.troops) {
+    const seen = byPortrait.get(t.portrait);
+    if (!seen || (seen.rank !== "Regular" && t.rank === "Regular")) byPortrait.set(t.portrait, t);
+  }
+  return Object.entries(data.portraits).flatMap(([portrait, feature]) => {
+    const troop = byPortrait.get(portrait);
+    return troop ? [{ troop: troop.id, feature }] : [];
+  });
 }

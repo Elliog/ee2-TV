@@ -570,16 +570,14 @@
     "loading": "Chargement des troupes…",
     "data_error": "Données des troupes non chargées : {e}",
     "reading": "Lecture des effectifs…",
-    "no_counts": "Aucun effectif trouvé dans la fenêtre de bataille",
+    "no_counts": "Aucun effectif lu",
     "count_unsure": "Lu une seule fois sur trois : vérifier dans le jeu",
     "ocr_error": "Lecture de l'écran impossible : {e}",
-    "hotkey": "Lire la fenêtre de bataille",
-    "hotkey_notice": "Survoler l'icône de bataille sur la carte pour afficher sa fenêtre, puis appuyer. Appuyer hors d'une fenêtre de bataille ferme le widget.",
+    "hotkey": "Lire la fenêtre de bataille ou la réserve",
+    "hotkey_notice": "Survoler l'icône de bataille sur la carte pour afficher sa fenêtre, puis appuyer. Dans l'écran d'armée, appuyer au-dessus de Reserve Troops pour lire tes troupes. Appuyer ailleurs ferme le widget.",
     "margin_label": "Puissance d'armée visée (x puissance ennemie)",
     "portraits": "Portraits connus : {n}",
     "portraits_reset": "Oublier",
-    "owned": "Troupes disponibles",
-    "owned_notice": "Aucune cochée = toutes les troupes recrutables.",
     "reason": {
       "effective": "vs {v}",
       "vulnerable": "{v} sur faiblesse",
@@ -588,6 +586,13 @@
       "countered": "contré ({v})",
       "blocked": "tirs bloqués",
       "back_line": "frappe l'arrière"
-    }
+    },
+    "reserve": "Troupes en réserve",
+    "reserve_total": "{n} types de troupes en réserve",
+    "reserve_clear": "Vider",
+    "reserve_scroll": "Faire défiler la réserve et rappuyer pour ajouter le reste. Les suggestions utilisent ces troupes et effectifs.",
+    "reserve_notice": "Lue avec la touche armée sur Reserve Troops de l'écran d'armée. Chaque lecture met à jour les troupes affichées.",
+    "no_reserve": "Réserve non lue : suggestions sur toutes les troupes recrutables. Appuyer sur la touche au-dessus de Reserve Troops dans l'écran d'armée.",
+    "short": "réserve insuffisante : {n}"
   }
 }

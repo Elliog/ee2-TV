@@ -14,7 +14,6 @@ import {
   labelTile,
   readCount,
   readGrid,
-  stackTiles,
   voteCount,
 } from "../../../main/src/vision/army-grid";
 import path from "path";
@@ -121,14 +120,25 @@ describe("army count labels", () => {
     expect(findLabels(image, { x: 0, y: 0, width: 10, height: 5 }, UNIT)).toEqual([]);
   });
 
-  it("enlarges a label and stacks tiles at a fixed stride", () => {
+  it("enlarges a label", () => {
     const tile = labelTile(image, { x: 40, y: 60, width: 30, height: 12 }, 48);
     expect(tile.height).toBe(48);
     expect(tile.width).toBe(120);
-    const { image: mosaic, stride } = stackTiles([tile, tile], 10);
-    expect(stride).toBe(68);
-    expect(mosaic.height).toBe(136);
-    expect(mosaic.width).toBe(140);
+  });
+
+  it("lays labels out 4 a row, one block per read, within the OCR size limit", () => {
+    const labels = Array.from({ length: 200 }, () => ({ x: 40, y: 60, width: 30, height: 12 }));
+    const m = labelMosaic(image, labels);
+    expect(Math.max(m.image.width, m.image.height)).toBeLessThanOrEqual(10000);
+    const perLabel = (i: number) => m.cells.filter((c) => c.label === i).length;
+    expect(perLabel(0)).toBe(LABEL_READS.length);
+    // labels past the size limit are dropped whole, 4 at a time
+    const kept = new Set(m.cells.map((c) => c.label)).size;
+    expect(kept % 4).toBe(0);
+    expect(kept).toBeLessThan(200);
+    // a row holds labels 0..3 side by side
+    const row = m.cells.filter((c) => c.y === m.cells[0].y);
+    expect(row.map((c) => c.label)).toEqual([0, 1, 2, 3]);
   });
 
   it("reads and votes counts", () => {
@@ -143,12 +153,17 @@ describe("army count labels", () => {
 
   it("maps mosaic lines back to their label", async () => {
     const zoneF = { x: 0, y: 0, width: 1, height: 1 };
-    const { image: mosaic, stride } = labelMosaic(image, findLabels(image, zone, UNIT));
-    // One line per tile, mid-tile; the third label's reads all fail.
-    const reads = ["39", "39", "38", "36", "36", "36", "", "", "", "14", "x", "14"];
-    const ocr = async () => ({
-      lines: reads.flatMap((text, i) => (text ? [{ text, words: [{ y: (i * stride + stride / 2) / mosaic.height }] }] : [])),
+    const m = labelMosaic(image, findLabels(image, zone, UNIT));
+    // reads[label][read]; the third label's reads all fail
+    const reads = [["39", "39", "38"], ["36", "36", "36"], ["", "", ""], ["14", "x", "14"]];
+    const words = m.cells.flatMap((c) => {
+      const read = m.cells.filter((o) => o.label === c.label).indexOf(c);
+      const text = reads[c.label][read];
+      return text
+        ? [{ text, x: (c.x + c.width / 2) / m.image.width, y: (c.y + c.height / 2) / m.image.height, width: 0, height: 0 }]
+        : [];
     });
+    const ocr = async () => ({ lines: [{ words }] });
     const got = await readGrid(image, zoneF, UNIT / H, ocr);
     expect(got.map((g) => [g.count, g.votes])).toEqual([
       [39, 2],
@@ -156,7 +171,6 @@ describe("army count labels", () => {
       [null, 0],
       [14, 2],
     ]);
-    expect(reads).toHaveLength(got.length * LABEL_READS.length);
     expect(got[0].feature).toHaveLength(108);
   });
 });

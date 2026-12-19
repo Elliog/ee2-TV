@@ -2,8 +2,12 @@
   <Widget :config="config" move-handles="corners" :inline-edit="false">
     <div class="widget-default-style flex flex-col gap-1.5 p-2 text-sm text-gray-100" style="width: 27rem">
       <div class="flex items-center gap-2">
-        <span class="truncate font-semibold">{{ battle?.name ?? t(":name") }}</span>
-        <span v-if="mission" class="rounded bg-gray-700 px-1 text-xs text-gray-300">{{ t(":fixed") }}</span>
+        <span class="truncate font-semibold">{{
+          mode === "reserve" ? t(":reserve") : (battle?.name ?? t(":name"))
+        }}</span>
+        <span v-if="mode === 'battle' && mission" class="rounded bg-gray-700 px-1 text-xs text-gray-300">{{
+          t(":fixed")
+        }}</span>
         <button type="button" class="ml-auto px-1 text-gray-400 hover:text-gray-100" @click="close">
           <i class="fas fa-times"></i>
         </button>
@@ -11,7 +15,36 @@
 
       <div v-if="status" class="text-gray-400">{{ status }}</div>
 
-      <template v-if="battle">
+      <!-- Reserve panel: what this capture read, merged into the saved reserve. -->
+      <template v-if="mode === 'reserve'">
+        <div class="grid grid-cols-2 gap-x-3">
+          <div v-for="(tile, i) in reserveTiles" :key="i" class="flex items-baseline gap-1.5">
+            <span class="w-10 shrink-0 text-right font-semibold" :class="tile.votes > 1 ? '' : 'text-yellow-400'">{{
+              tile.count
+            }}</span>
+            <span v-if="tile.troop" class="truncate">{{ byId.get(tile.troop)?.name }}</span>
+            <select
+              v-else
+              class="w-full truncate rounded bg-gray-900 text-xs text-yellow-400"
+              value=""
+              @mousedown.stop
+              @change="labelReserve(i, ($event.target as HTMLSelectElement).value)"
+            >
+              <option value="">?</option>
+              <option v-for="tr in troopChoices" :key="tr.id" :value="tr.id">{{ tr.label }}</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 border-t border-gray-700 pt-1 text-xs text-gray-400">
+          <span>{{ t(":reserve_total", { n: Object.keys(config.reserve).length }) }}</span>
+          <button type="button" class="ml-auto rounded bg-gray-700 px-2 hover:bg-gray-600" @click="config.reserve = {}">
+            {{ t(":reserve_clear") }}
+          </button>
+        </div>
+        <div class="text-xs text-gray-500">{{ t(":reserve_scroll") }}</div>
+      </template>
+
+      <template v-if="mode === 'battle' && battle">
         <div class="flex gap-3 text-xs text-gray-300">
           <span>{{ t(":enemy_power") }} <b class="text-gray-100">{{ battle.enemyPower }}</b></span>
           <span v-if="battle.requiredPower !== null"
@@ -60,9 +93,12 @@
         </div>
 
         <div v-if="suggestion" class="flex flex-col gap-1 border-t border-gray-700 pt-1">
-          <div class="flex gap-2 text-xs text-gray-300">
+          <div class="flex flex-wrap gap-x-2 text-xs text-gray-300">
             <span>{{ t(":target") }} <b class="text-gray-100">{{ suggestion.targetPower }}</b></span>
             <span class="text-gray-500">({{ t(":margin", { m: config.margin }) }})</span>
+            <span v-if="suggestion.power < suggestion.targetPower" class="text-red-400">{{
+              t(":short", { n: suggestion.power })
+            }}</span>
             <span v-if="suggestion.unknownShare > 0" class="text-yellow-400">{{
               t(":unknown_share", { p: Math.round(suggestion.unknownShare * 100) })
             }}</span>
@@ -84,6 +120,7 @@
               </span>
             </div>
           </div>
+          <div v-if="!available" class="text-xs text-yellow-400">{{ t(":no_reserve") }}</div>
           <div class="text-xs text-gray-500">{{ t(":heuristic") }}</div>
         </div>
       </template>
@@ -110,8 +147,16 @@ import type { ArmyCheckWidget, WidgetManager } from "../overlay/interfaces";
 import { useI18nNs } from "@/web/i18n";
 import { MainProcess } from "@/web/background/IPC";
 import { loadConquerorsData, recruitable, type ConquerorsData, type Mission, type Troop } from "./data";
-import { gridCells, parseBattleWindow, type BattleWindow, type CountCell } from "./parse";
-import { addSample, matchMission, missionStacks, nearestTroop } from "./identify";
+import {
+  distinctLabels,
+  gridCells,
+  parseBattleWindow,
+  parseReserve,
+  type BattleWindow,
+  type CountCell,
+  type GridLabel,
+} from "./parse";
+import { addSample, artSamples, matchMission, missionStacks, nearestTroop } from "./identify";
 import { gridPower, suggestArmy, type EnemyStack, type Reason } from "./recommend";
 
 const ROWS = ["back", "front"] as const;
@@ -127,7 +172,7 @@ if (props.config.wmFlags[0] === "uninitialized") {
 }
 props.config.hotkey ??= null;
 props.config.margin ??= 1.25;
-props.config.owned ??= [];
+props.config.reserve ??= {};
 props.config.portraits ??= [];
 
 const data = shallowRef<ConquerorsData | null>(null);
@@ -137,18 +182,31 @@ loadConquerorsData().then(
   (e) => (status.value = t(":data_error", { e: String(e) })),
 );
 
-const battle = shallowRef<BattleWindow | null>(null);
-const mission = shallowRef<Mission | null>(null);
+/** what the last capture showed */
+const mode = shallowRef<"battle" | "reserve">("battle");
 const pressTime = shallowRef(0);
-const cells = shallowRef<CountCell[]>([]);
 /** game window width / height of the last capture */
 let aspect = 16 / 9;
+
+const battle = shallowRef<BattleWindow | null>(null);
+const mission = shallowRef<Mission | null>(null);
+const cells = shallowRef<CountCell[]>([]);
 /** user labels for this capture, by cell index */
 const overrides = shallowRef<Map<number, string>>(new Map());
 /** user-corrected counts for this capture, by cell index */
 const counts = shallowRef<Map<number, number>>(new Map());
 
+interface ReserveTile extends GridLabel {
+  count: number;
+  troop: string | null;
+}
+const reserveTiles = shallowRef<ReserveTile[]>([]);
+
 const byId = computed(() => new Map((data.value?.troops ?? []).map((tr) => [tr.id, tr])));
+
+/** the game's portraits, then the user's labels */
+const samples = computed(() => [...(data.value ? artSamples(data.value) : []), ...props.config.portraits]);
+const recognise = (feature: number[] | null) => nearestTroop(feature, samples.value)?.troop ?? null;
 
 const troopChoices = computed(() =>
   (data.value?.troops ?? [])
@@ -157,13 +215,12 @@ const troopChoices = computed(() =>
 );
 
 const stacks = computed<Array<EnemyStack & { index: number; votes: number }>>(() => {
-  const b = battle.value;
-  if (!b) return [];
+  if (!battle.value) return [];
   if (mission.value) {
     return missionStacks(cells.value, mission.value, byId.value).map((s, index) => ({ ...s, votes: 3, index }));
   }
   return cells.value.map((c, index) => {
-    const id = overrides.value.get(index) ?? nearestTroop(c.feature, props.config.portraits)?.troop;
+    const id = overrides.value.get(index) ?? recognise(c.feature);
     return {
       troop: (id && byId.value.get(id)) || null,
       count: counts.value.get(index) ?? c.count,
@@ -181,11 +238,16 @@ function cellAt(row: "front" | "back", column: number) {
 
 const checkedPower = computed(() => (stacks.value.length ? gridPower(stacks.value) : null));
 
+/** troop id -> count read from the reserve; null when none was read */
+const available = computed(() => {
+  const entries = Object.entries(props.config.reserve);
+  return entries.length ? new Map(entries) : null;
+});
+
 const pool = computed<Troop[]>(() => {
-  const all = recruitable(data.value?.troops ?? []);
-  if (!props.config.owned.length) return all;
-  const owned = new Set(props.config.owned);
-  return all.filter((tr) => owned.has(tr.id));
+  const troops = data.value?.troops ?? [];
+  const reserve = available.value;
+  return reserve ? troops.filter((tr) => reserve.has(tr.id)) : recruitable(troops);
 });
 
 const suggestion = computed(() => {
@@ -197,6 +259,7 @@ const suggestion = computed(() => {
     requiredPower: b.requiredPower,
     margin: props.config.margin,
     pool: pool.value,
+    available: available.value,
   });
 });
 
@@ -213,15 +276,16 @@ function reasonText(reasons: Reason[]) {
   return reasons.map((r) => t(`:reason.${r.code}`, { v: r.value ?? "" })).join(", ");
 }
 
+function learn(troopId: string, feature: number[] | null) {
+  if (feature) props.config.portraits = addSample(props.config.portraits, { troop: troopId, feature });
+}
+
 function label(index: number, troopId: string) {
   const next = new Map(overrides.value);
   if (troopId) next.set(index, troopId);
   else next.delete(index);
   overrides.value = next;
-  const feature = cells.value[index]?.feature;
-  if (troopId && feature) {
-    props.config.portraits = addSample(props.config.portraits, { troop: troopId, feature });
-  }
+  if (troopId) learn(troopId, cells.value[index]?.feature ?? null);
 }
 
 function recount(index: number, count: number) {
@@ -229,6 +293,19 @@ function recount(index: number, count: number) {
   if (Number.isFinite(count) && count > 0) next.set(index, Math.round(count));
   else next.delete(index);
   counts.value = next;
+}
+
+function addToReserve(tiles: Array<{ troop: string | null; count: number }>) {
+  const read = tiles.filter((tile) => tile.troop !== null).map((tile) => [tile.troop!, tile.count]);
+  if (read.length) props.config.reserve = { ...props.config.reserve, ...Object.fromEntries(read) };
+}
+
+function labelReserve(index: number, troopId: string) {
+  if (!troopId) return;
+  const tile = reserveTiles.value[index];
+  learn(troopId, tile.feature);
+  reserveTiles.value = reserveTiles.value.map((x, i) => (i === index ? { ...x, troop: troopId } : x));
+  addToReserve([{ troop: troopId, count: tile.count }]);
 }
 
 function close() {
@@ -239,52 +316,62 @@ function close() {
 const captureListener = MainProcess.onEvent("MAIN->CLIENT::army-capture", (e) => {
   if (e.error) {
     battle.value = null;
+    mode.value = "battle";
     status.value = t(":ocr_error", { e: e.error });
     wm.show(props.config.wmId);
     return;
   }
   const found = parseBattleWindow(e.lines, e.cursor, e.aspect);
-  if (!found) {
-    // A press away from any battle window closes the widget.
+  const reserve = found ? null : parseReserve(e.lines, e.aspect);
+  if (!found && !reserve) {
+    // A press away from a battle window or the reserve closes the widget.
     wm.hide(props.config.wmId);
     return;
   }
   status.value = t(":reading");
-  battle.value = found;
   pressTime.value = e.pressTime;
   aspect = e.aspect;
-  cells.value = [];
-  overrides.value = new Map();
-  counts.value = new Map();
-  mission.value = null;
+  mode.value = found ? "battle" : "reserve";
+  if (found) {
+    battle.value = found;
+    cells.value = [];
+    overrides.value = new Map();
+    counts.value = new Map();
+    mission.value = null;
+  } else {
+    reserveTiles.value = [];
+  }
   wm.show(props.config.wmId);
+  const area = (found ?? reserve)!;
   MainProcess.sendEvent({
     name: "CLIENT->MAIN::army-grid",
-    payload: { pressTime: e.pressTime, zone: found.zone, unit: found.unit },
+    payload: { pressTime: e.pressTime, zone: area.zone, unit: area.unit },
   });
 });
 
-const gridListener = MainProcess.onEvent("MAIN->CLIENT::army-grid", (e) => {
-  const b = battle.value;
-  if (e.pressTime !== pressTime.value || !b) return;
-  cells.value = gridCells(b, e.labels, aspect);
-  status.value = e.error
-    ? t(":ocr_error", { e: e.error })
-    : !cells.value.length
-      ? t(":no_counts")
-      : data.value
-        ? ""
-        : t(":loading");
-  mission.value = data.value ? matchMission(cells.value, data.value.missions) : null;
-  // A fixed battle names every troop: keep their portraits for endgame.
-  if (mission.value) {
-    let portraits = props.config.portraits;
-    stacks.value.forEach((s) => {
-      const feature = cells.value[s.index]?.feature;
-      if (s.troop && feature) portraits = addSample(portraits, { troop: s.troop.id, feature });
-    });
-    if (portraits !== props.config.portraits) props.config.portraits = portraits;
+const gridListener = MainProcess.onEvent("MAIN->CLIENT::army-grid", async (e) => {
+  if (e.pressTime !== pressTime.value) return;
+  let d: ConquerorsData;
+  try {
+    d = data.value ?? (await loadConquerorsData());
+  } catch (err) {
+    status.value = t(":data_error", { e: String(err) });
+    return;
   }
+  data.value = d;
+  const labels = distinctLabels(e.labels, (l) => recognise(l.feature) !== null);
+  status.value = e.error ? t(":ocr_error", { e: e.error }) : labels.length ? "" : t(":no_counts");
+
+  if (mode.value === "reserve") {
+    reserveTiles.value = labels.map((l) => ({ ...l, count: l.count!, troop: recognise(l.feature) }));
+    addToReserve(reserveTiles.value);
+    return;
+  }
+
+  const b = battle.value;
+  if (!b) return;
+  cells.value = gridCells(b, labels, aspect);
+  mission.value = matchMission(cells.value, d.missions);
 });
 
 onUnmounted(() => {

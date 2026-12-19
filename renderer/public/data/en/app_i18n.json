@@ -599,16 +599,14 @@
     "loading": "Loading troop data…",
     "data_error": "Troop data not loaded: {e}",
     "reading": "Reading troop counts…",
-    "no_counts": "No troop count found in the battle window",
+    "no_counts": "No troop count read",
     "count_unsure": "Read once out of three: check it against the game",
     "ocr_error": "Could not read the screen: {e}",
-    "hotkey": "Read battle window",
-    "hotkey_notice": "Hover the battle icon on the map so its window shows, then press the key. Press it away from a battle window to close the widget.",
+    "hotkey": "Read battle window or reserve",
+    "hotkey_notice": "Hover the battle icon on the map so its window shows, then press the key. On the army screen, press it over Reserve Troops to read your troops. Press it elsewhere to close the widget.",
     "margin_label": "Army power to aim for (x Enemy Power)",
     "portraits": "Known portraits: {n}",
     "portraits_reset": "Forget",
-    "owned": "Troops I can field",
-    "owned_notice": "None ticked = every recruitable troop.",
     "reason": {
       "effective": "vs {v}",
       "vulnerable": "{v} vs weak",
@@ -617,6 +615,13 @@
       "countered": "countered ({v})",
       "blocked": "shots blocked",
       "back_line": "hits back row"
-    }
+    },
+    "reserve": "Reserve troops",
+    "reserve_total": "{n} troop types in reserve",
+    "reserve_clear": "Clear",
+    "reserve_scroll": "Scroll the reserve and press the key again to add the rest. Suggestions use these troops and counts.",
+    "reserve_notice": "Read with the army key over Reserve Troops on the army screen. Each read updates the troops it shows.",
+    "no_reserve": "No reserve read: suggestions use every recruitable troop. Press the key over Reserve Troops on the army screen.",
+    "short": "reserve short: {n}"
   }
 }

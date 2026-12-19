@@ -149,12 +149,12 @@ export interface MarketPricesWidget extends Widget {
 
 export interface ArmyCheckWidget extends Widget {
   anchor: Anchor;
-  /** Reads the Conquerors battle window under the cursor. */
+  /** Reads the Conquerors battle window under the cursor, or the reserve panel. */
   hotkey: string | null;
   /** Army power to aim for, as a multiple of the enemy power. */
   margin: number;
-  /** Troop ids the player can field; empty means every recruitable troop. */
-  owned: string[];
+  /** Troop id -> count, read from the reserve panel; empty = no limit. */
+  reserve: Record<string, number>;
   /** Portraits labelled by the user or learned from campaign battles. */
   portraits: Array<{ troop: string; feature: number[] }>;
 }

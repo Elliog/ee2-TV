@@ -45,6 +45,8 @@ export interface Mission {
 export interface ConquerorsData {
   troops: Troop[];
   missions: Mission[];
+  /** portrait path -> feature of the game's art (main/src/vision/army-portrait.ts) */
+  portraits: Record<string, number[]>;
 }
 
 let pending: Promise<ConquerorsData> | null = null;

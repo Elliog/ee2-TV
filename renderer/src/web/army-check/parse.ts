@@ -58,9 +58,12 @@ const ENEMY_POWER = /enemy\s*power/i;
 // letters only, loosely.
 const REQUIRED = /r.?quir/i;
 const BIOME = /^biome\b/i;
+const RESERVE = /reserve\s*troops/i;
 
 /** unit / Enemy Power line height, for when "Required" is not read */
 const UNIT_PER_LINE = 11.6;
+/** reserve panel unit / "Reserve Troops" title height (no descenders) */
+const RESERVE_UNIT_PER_LINE = 16.6;
 /** count labels lie this far below the Enemy Power line top, in units */
 const ZONE_TOP = 0.1;
 const ZONE_BOTTOM = 1;
@@ -178,4 +181,40 @@ export function gridCells(battle: BattleWindow, labels: GridLabel[], aspect = 16
     if (!seen || l.votes > seen.votes) cells.set(key, { ...l, count: l.count, row, column });
   }
   return [...cells.values()].sort((a, b) => Number(a.row === "front") - Number(b.row === "front") || a.column - b.column);
+}
+
+/** Where the reserve tiles are: under the "Reserve Troops" title to the window bottom. */
+export interface ReservePanel {
+  unit: number;
+  zone: Box;
+}
+
+/**
+ * The reserve panel of the Conquerors army screen. It scrolls and grows with
+ * the number of commanders, so only its title is relied on; whatever tiles
+ * show below it are read.
+ */
+export function parseReserve(lines: OcrLine[], aspect = 16 / 9): ReservePanel | null {
+  const title = lines.find((l) => RESERVE.test(l.text));
+  if (!title) return null;
+  const box = lineBox(title);
+  const unit = box.height * RESERVE_UNIT_PER_LINE;
+  const halfWidth = (unit * ZONE_HALF_WIDTH) / aspect;
+  const top = box.y + box.height;
+  return { unit, zone: { x: cx(box) - halfWidth, y: top, width: halfWidth * 2, height: 1 - top } };
+}
+
+const overlaps = (a: Box, b: Box) =>
+  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+
+/**
+ * Read labels, without the ones overlapping a better one (a dark patch beside
+ * a label can read its digits too). Better: recognised, then more votes.
+ */
+export function distinctLabels<T extends GridLabel>(labels: T[], recognised: (l: T) => boolean): T[] {
+  const rank = (l: T) => Number(recognised(l)) * 10 + l.votes;
+  const read = labels.filter((l) => l.count !== null).sort((a, b) => rank(b) - rank(a));
+  const kept: T[] = [];
+  for (const l of read) if (!kept.some((k) => overlaps(k.label, l.label))) kept.push(l);
+  return kept.sort((a, b) => a.label.y - b.label.y || a.label.x - b.label.x);
 }

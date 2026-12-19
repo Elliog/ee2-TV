@@ -23,18 +23,17 @@
     </div>
 
     <div>
-      <div class="mb-1">{{ t("army_check.owned") }}</div>
-      <div class="mb-1 text-xs text-gray-400">{{ t("army_check.owned_notice") }}</div>
-      <div v-for="g in groups" :key="g.faction" class="mb-2">
-        <div class="text-xs text-gray-500">{{ g.faction }}</div>
-        <div class="grid grid-cols-2 gap-x-2">
-          <ui-checkbox
-            v-for="tr in g.troops"
-            :key="tr.id"
-            :model-value="owned.has(tr.id)"
-            @update:model-value="toggle(tr.id, $event)"
-            >{{ tr.name }} <span class="text-gray-500">{{ tr.power }}</span></ui-checkbox
-          >
+      <div class="mb-1 flex items-center gap-2">
+        <span>{{ t("army_check.reserve_total", { n: reserve.length }) }}</span>
+        <button type="button" class="rounded bg-gray-700 px-2 hover:bg-gray-600" @click="props.configWidget.reserve = {}">
+          {{ t("army_check.reserve_clear") }}
+        </button>
+      </div>
+      <div class="mb-1 text-xs text-gray-400">{{ t("army_check.reserve_notice") }}</div>
+      <div class="grid grid-cols-2 gap-x-2">
+        <div v-for="r in reserve" :key="r.id" class="flex gap-1.5">
+          <span class="w-10 shrink-0 text-right">{{ r.count }}</span>
+          <span class="truncate">{{ r.name }}</span>
         </div>
       </div>
     </div>
@@ -53,8 +52,7 @@ import { useI18n } from "vue-i18n";
 import { configProp, _configModelValue } from "../settings/utils.js";
 import type { ArmyCheckWidget } from "@/web/overlay/interfaces";
 import HotkeysGeneric, { HotkeySchema } from "../settings/HotkeysGeneric.vue";
-import UiCheckbox from "@/web/ui/UiCheckbox.vue";
-import { loadConquerorsData, recruitable, type Troop } from "./data";
+import { loadConquerorsData, type Troop } from "./data";
 
 const props = defineProps(configProp<ArmyCheckWidget>());
 const { t } = useI18n();
@@ -75,27 +73,14 @@ const margin = computed({
 
 const troops = shallowRef<Troop[]>([]);
 loadConquerorsData().then(
-  (d) => (troops.value = recruitable(d.troops)),
+  (d) => (troops.value = d.troops),
   () => {},
 );
 
-const groups = computed(() => {
-  const by = new Map<string, Troop[]>();
-  for (const tr of troops.value) {
-    by.set(tr.faction, [...(by.get(tr.faction) ?? []), tr]);
-  }
-  return [...by.entries()].map(([faction, list]) => ({
-    faction,
-    troops: list.sort((a, b) => a.power - b.power || a.name.localeCompare(b.name)),
-  }));
+const reserve = computed(() => {
+  const names = new Map(troops.value.map((tr) => [tr.id, tr.name]));
+  return Object.entries(props.configWidget.reserve)
+    .map(([id, count]) => ({ id, count, name: names.get(id) ?? id }))
+    .sort((a, b) => a.name.localeCompare(b.name));
 });
-
-const owned = computed(() => new Set(props.configWidget.owned));
-
-function toggle(id: string, on: boolean) {
-  const next = new Set(props.configWidget.owned);
-  if (on) next.add(id);
-  else next.delete(id);
-  props.configWidget.owned = [...next];
-}
 </script>

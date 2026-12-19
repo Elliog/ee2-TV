@@ -27,6 +27,8 @@ export interface Pick {
 
 export interface Suggestion {
   targetPower: number;
+  /** power of the suggested army; below targetPower when the reserve is short */
+  power: number;
   front: Pick[];
   back: Pick[];
   /** share of the enemy power that comes from unrecognised stacks (0..1) */
@@ -127,22 +129,34 @@ function pickRow(
   candidates: Troop[],
   enemies: EnemyStack[],
   power: number,
+  available: Map<string, number> | null,
 ): Pick[] {
+  const left = (t: Troop) => available?.get(t.id) ?? Infinity;
   const scored = candidates
+    .filter((t) => left(t) > 0)
     .map((troop) => ({ troop, ...scoreTroop(troop, enemies) }))
     .sort((a, b) => b.score - a.score || b.troop.power - a.troop.power)
     .slice(0, PICKS_PER_ROW);
   if (!scored.length) return [];
 
-  // Better matchups get a larger share of the row's power.
+  // Better matchups get a larger share of the row's power, within what is
+  // available; a short pick's power then goes to the next best ones.
   const weights = scored.map((s) => Math.max(s.score, 0) + 0.25);
   const sum = weights.reduce((a, b) => a + b, 0);
-  return scored.map((s, i) => ({
+  const picks = scored.map((s, i) => ({
     troop: s.troop,
     score: s.score,
     reasons: s.reasons,
-    count: Math.max(1, Math.ceil((power * weights[i]) / sum / s.troop.power)),
+    count: Math.min(left(s.troop), Math.max(1, Math.ceil((power * weights[i]) / sum / s.troop.power))),
   }));
+  let missing = power - picks.reduce((a, p) => a + p.count * p.troop.power, 0);
+  for (const p of picks) {
+    if (missing <= 0) break;
+    const add = Math.min(left(p.troop) - p.count, Math.ceil(missing / p.troop.power));
+    p.count += add;
+    missing -= add * p.troop.power;
+  }
+  return picks;
 }
 
 export function suggestArmy(opts: {
@@ -152,6 +166,8 @@ export function suggestArmy(opts: {
   margin: number;
   /** troops the player may field */
   pool: Troop[];
+  /** troop id -> count in the reserve; null = no limit */
+  available?: Map<string, number> | null;
 }): Suggestion {
   const target = targetPower(opts.enemyPower, opts.requiredPower, opts.margin);
   const all = opts.enemies.filter((e) => e.count > 0);
@@ -161,10 +177,14 @@ export function suggestArmy(opts: {
 
   const front = opts.pool.filter(isFrontline);
   const back = opts.pool.filter((t) => !isFrontline(t));
+  const available = opts.available ?? null;
+  const frontPicks = pickRow(front, all, target * (back.length ? FRONT_SHARE : 1), available);
+  const backPicks = pickRow(back, all, target * (front.length ? 1 - FRONT_SHARE : 1), available);
   return {
     targetPower: target,
-    front: pickRow(front, all, target * (back.length ? FRONT_SHARE : 1)),
-    back: pickRow(back, all, target * (front.length ? 1 - FRONT_SHARE : 1)),
+    power: [...frontPicks, ...backPicks].reduce((a, p) => a + p.count * p.troop.power, 0),
+    front: frontPicks,
+    back: backPicks,
     unknownShare: Math.round(Math.min(1, unknownShare) * 100) / 100,
   };
 }
