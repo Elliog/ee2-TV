@@ -6,7 +6,7 @@ import type { FractionRect, ImageData } from "./utils";
 import * as WindowsOcr from "./WindowsOcr";
 import { app } from "electron";
 import path from "path";
-import { resolveOpenCvDir } from "./opencv-path";
+import { resolveOpenCvDir } from "./asset-paths";
 
 export class OcrWorker {
   private cvDir = resolveOpenCvDir({

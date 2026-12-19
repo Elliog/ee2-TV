@@ -1,16 +1,14 @@
 // Tests for main-process code, run by the renderer's vitest so main needs no
 // test dependency of its own (a lockfile change there conflicts with upstream).
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { normalizeQuantityPrefix } from "../../../main/src/vision/ocr-text-repair";
 import { escapeControlChars } from "../../../main/src/vision/ocr-json";
-import { resolveOpenCvDir } from "../../../main/src/vision/opencv-path";
+import { resolveOcrScriptPath, resolveOpenCvDir } from "../../../main/src/vision/asset-paths";
 import { ocrErrorMessage } from "../../../main/src/shortcuts/ocr-error";
 import { portraitFeature, PORTRAIT_GRID } from "../../../main/src/vision/army-portrait";
-import { resolveOcrScriptPath } from "../../../main/src/vision/WindowsOcr";
 import path from "path";
 
-vi.mock("electron", () => ({ nativeImage: {} }));
 
 describe("OCR text", () => {
   it("repairs a quantity prefix read as letters", () => {

@@ -22,3 +22,17 @@ export function resolveOpenCvDir(input: OpenCvDirInput): string {
   if (input.isPackaged) return path.join(input.resourcesPath, "opencv");
   return path.resolve(input.mainDir, "../vendor/opencv");
 }
+
+// Packaged builds: __dirname is inside app.asar, which Electron's patched fs can
+// read but a spawned powershell.exe cannot, and electron-builder.yml used to pack
+// only main.js and vision.js, so the script wasn't in installed builds at all. The
+// price check worked in dev and failed in every installed build (found by the
+// 2026-12-10 docs audit, not yet reproduced in an installed build). The script is
+// now asarUnpack'd into app.asar.unpacked/, and this maps the asar path onto it.
+// Only a whole path segment named "app.asar" is replaced: a folder such as
+// "my-app.asar-stuff" must stay as it is.
+export function resolveOcrScriptPath(dir: string): string {
+  const unpacked = dir.replace(/([\\/])app\.asar(?=[\\/]|$)/, "$1app.asar.unpacked");
+  return path.join(unpacked, "windows-ocr-recognize.ps1");
+}
+
