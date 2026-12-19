@@ -61,9 +61,9 @@
           >
           <span
             v-if="hovered === row.name"
-            class="flex min-w-0 flex-1 items-center justify-end gap-2 text-sm text-gray-300"
+            class="flex min-w-0 flex-1 items-center justify-end gap-1.5 whitespace-nowrap text-sm text-gray-300"
           >
-            <span v-for="c in otherPrices(row.value)" :key="c.img" class="flex items-center gap-0.5">
+            <span v-for="c in otherPrices(row.value)" :key="c.img" class="flex shrink-0 items-center gap-0.5">
               {{ c.text }}<img :src="c.img" class="h-4 w-4" />
             </span>
           </span>
