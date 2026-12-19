@@ -39,6 +39,7 @@ import {
   PriceCheckWidget,
   DelveGridWidget,
   MarketPricesWidget,
+  ExpeditionWidget,
 } from "@/web/overlay/interfaces";
 import { ItemCheckWidget } from "../item-check/widget.js";
 
@@ -94,6 +95,13 @@ const hotkeys = computed<HotkeySchema[]>(() => {
       translationKey: "settings.delve_grid",
       config: _configModelValue(delveGridWidget, "toggleKey"),
     },
+    // One row per Expedition widget: its scan key (hotkey mode).
+    ...props.config.widgets
+      .filter((w): w is ExpeditionWidget => w.wmType === "expedition-check")
+      .map((w) => ({
+        translationKey: "expedition_check.name",
+        config: _configModelValue(w, "hotkey"),
+      })),
     // One row per Market prices widget; the same key is also in that
     // widget's own settings.
     ...props.config.widgets
