@@ -175,12 +175,13 @@ describe("rune display", () => {
     tier: "none" as const,
   });
 
-  it("highlights gilded S+/S runes first, else the most urgent one dimmed", () => {
+  it("names every gilded rune, best tier first, else the best one dimmed", () => {
     const op = r("opulent", "S+", "great", true);
+    const moon = r("moon", "C", "neutral", true);
     const bond = r("bond", "S", "good", false);
-    expect(rowHighlights([r("moon", "C", "neutral", true), bond, op])).toEqual([op]);
-    expect(rowHighlights([r("moon", "C", "neutral", true), bond])).toEqual([bond]);
-    expect(rowHighlights([r("moon", "C", "neutral", true)])).toEqual([]);
+    expect(rowHighlights([moon, bond, op])).toEqual([op, moon]);
+    expect(rowHighlights([r("moon", "C", "neutral", false), bond])).toEqual([bond]);
+    expect(rowHighlights([r("bait", null, "unrated", true)])).toEqual([]);
     expect(markerClass(bond)).toContain("opacity-60");
   });
 

@@ -569,7 +569,7 @@
     "track_runes": "Track runes",
     "track_runes_notice": "Names each row's runes and flags the ones that carry forward. Prices are unaffected.",
     "rune_display": "Show",
-    "rune_display_summary": "Worth reacting to",
+    "rune_display_summary": "Tier of the gilded runes",
     "rune_display_summary_sub": "one line",
     "rune_display_caged": "Gilded runes",
     "rune_display_caged_sub": "two lines",

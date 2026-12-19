@@ -88,22 +88,21 @@ export function runesToShow(runes: ResolvedRune[], mode: RuneDisplayMode): Resol
 }
 
 /**
- * The runes named inline on the row's own line.
+ * The runes named inline on the row's own line, each with its tier.
  *
- * Prefers gilded ones - plural, since a row may have several - because only
- * those change what taking the row does to the rest of the chain. With nothing
- * gilded and notable, falls back to the single most urgent notable rune, shown
- * dimmed. Returns an empty array for a row with nothing worth saying, which is
- * what keeps a busy panel quiet.
+ * The gilded ones - plural, since a row may have several - because only those
+ * change what taking the row does to the rest of the chain. With none gilded
+ * (or gilding not read), the row's best-tier rune, shown dimmed. Empty only
+ * when no rune of the row is in the tier list.
  */
 export function rowHighlights(runes: ResolvedRune[]): ResolvedRune[] {
-  const notable = runes.filter(isNotable);
-  if (notable.length === 0) return [];
-  const gilded = notable.filter((r) => r.carriesForward);
+  const graded = runes.filter((r) => r.grade);
+  if (graded.length === 0) return [];
+  const gilded = graded.filter((r) => r.carriesForward);
   if (gilded.length > 0) {
     return [...gilded].sort((a, b) => (moreUrgent(a.rating, b.rating) ? -1 : 1));
   }
-  return [notable.reduce((worst, r) => (moreUrgent(r.rating, worst.rating) ? r : worst))];
+  return [graded.reduce((best, r) => (moreUrgent(r.rating, best.rating) ? r : best))];
 }
 
 /**
