@@ -44,3 +44,21 @@ describe("cooldown", () => {
     expect(cooldownLeft()).toBe(0);
   });
 });
+
+describe("panel title rejection", async () => {
+  const { parseLine } = await import("@/web/expedition-check/parsing");
+  it.each([
+    "Runeshape Combinations",
+    "Rune shape Combinatlons",
+    "Runeshdpe Comblnations",
+    "Runeshape",
+  ])("rejects %s", (t) => {
+    expect(parseLine(t)).toBeNull();
+  });
+  it.each(["Verisium Pile", "1x Craiceann's Rune of Recovery", "Skill: Repulsion"])(
+    "keeps %s",
+    (t) => {
+      expect(parseLine(t)).not.toBeNull();
+    },
+  );
+});

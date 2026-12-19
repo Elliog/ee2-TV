@@ -64,7 +64,6 @@ export type ManualState =
 
 const cache = new Map<string, ManualState>();
 let lastRequestAt = 0;
-let inFlight = false;
 
 function cacheKey(t: ManualTarget, league: string): string {
   return `${league}|${t.type.toLowerCase()}|${t.gemLevel ?? ""}`;
@@ -79,57 +78,62 @@ export function cachedManual(t: ManualTarget, league: string): ManualState | und
   return hit;
 }
 
-/** Milliseconds left before another manual lookup is allowed (0 = ready). */
+/** Milliseconds left before another manual lookup may hit the API (0 = ready). */
 export function cooldownLeft(now = Date.now()): number {
-  if (inFlight) return MANUAL_COOLDOWN_MS;
   return Math.max(0, lastRequestAt + MANUAL_COOLDOWN_MS - now);
 }
 
-/** Returns false when refused (cooldown / already running / cached). */
-export async function runManual(
+// Clicks are queued, never dropped: the row shows its spinner at once, and the
+// queue spaces the actual requests MANUAL_COOLDOWN_MS apart, one at a time.
+let queue: Promise<void> = Promise.resolve();
+
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/** Returns false when there is nothing to do (already cached or queued). */
+export function runManual(
   t: ManualTarget,
   league: string,
   onUpdate: () => void,
-): Promise<boolean> {
+): boolean {
   const key = cacheKey(t, league);
   const hit = cachedManual(t, league);
   if (hit && hit.kind !== "error") return false;
-  if (cooldownLeft() > 0) return false;
 
-  inFlight = true;
-  lastRequestAt = Date.now();
   cache.set(key, { kind: "loading" });
   onUpdate();
-  try {
-    const search = await requestTradeResultList(manualQuery(t), league);
-    if (!search.result.length) {
-      cache.set(key, { kind: "done", text: "0 listing", at: Date.now() });
-    } else {
-      const results = await requestResults(
-        search.id,
-        search.result.slice(0, FETCH_COUNT),
-        { accountName: "" },
-      );
-      const priced = results.filter((r) => r.priceAmount > 0);
-      const pick = priced[Math.min(PICK_NTH, priced.length) - 1];
-      cache.set(
-        key,
-        pick
-          ? {
-              kind: "done",
-              text: `~${displayRounding(pick.priceAmount)} ${pick.priceCurrency}`,
-              at: Date.now(),
-            }
-          : { kind: "done", text: "0 listing", at: Date.now() },
-      );
+  queue = queue.then(async () => {
+    const wait = cooldownLeft();
+    if (wait > 0) await sleep(wait);
+    try {
+      cache.set(key, await lookup(t, league));
+    } catch (e) {
+      console.warn(e);
+      cache.set(key, { kind: "error", text: "err", at: Date.now() });
+    } finally {
+      lastRequestAt = Date.now();
+      onUpdate();
     }
-  } catch (e) {
-    console.warn(e);
-    cache.set(key, { kind: "error", text: "err", at: Date.now() });
-  } finally {
-    inFlight = false;
-    lastRequestAt = Date.now();
-    onUpdate();
-  }
+  });
   return true;
+}
+
+async function lookup(t: ManualTarget, league: string): Promise<ManualState> {
+  lastRequestAt = Date.now();
+  const search = await requestTradeResultList(manualQuery(t), league);
+  if (!search.result.length) {
+    return { kind: "done", text: "0 listing", at: Date.now() };
+  }
+  const results = await requestResults(
+    search.id,
+    search.result.slice(0, FETCH_COUNT),
+    { accountName: "" },
+  );
+  const priced = results.filter((r) => r.priceAmount > 0);
+  const pick = priced[Math.min(PICK_NTH, priced.length) - 1];
+  if (!pick) return { kind: "done", text: "0 listing", at: Date.now() };
+  return {
+    kind: "done",
+    text: `~${displayRounding(pick.priceAmount)} ${pick.priceCurrency}`,
+    at: Date.now(),
+  };
 }

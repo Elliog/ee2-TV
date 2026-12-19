@@ -36,6 +36,35 @@ function stripTrailingStackCount(raw: string): string {
   return s.replace(TRAILING_BARE_STACK_COUNT, "").trimEnd();
 }
 
+// The title is drawn in a stylized font, so OCR does not always read it
+// cleanly ("Rune shape Combinatlons", "Runeshape Comblnations"...). Compared
+// with spaces removed, by edit distance, so a mangled title is still rejected.
+const TITLE = "runeshapecombinations";
+
+function editDistance(a: string, b: string): number {
+  const prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    let diag = prev[0];
+    prev[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const tmp = prev[j];
+      prev[j] = Math.min(
+        prev[j] + 1,
+        prev[j - 1] + 1,
+        diag + (a[i - 1] === b[j - 1] ? 0 : 1),
+      );
+      diag = tmp;
+    }
+  }
+  return prev[b.length];
+}
+
+export function looksLikeTitle(normalizedName: string): boolean {
+  const compact = normalizedName.replace(/[^a-z]/g, "");
+  if (compact.includes("runeshape") || compact.includes("combination")) return true;
+  return compact.length >= 12 && editDistance(compact, TITLE) <= 6;
+}
+
 export interface ParsedRow {
   quantity: number;
   /** normalized, ready to feed into price-match.ts */
@@ -57,7 +86,7 @@ export function parseLine(raw: string): ParsedRow | null {
 
   // The panel's own title ("Runeshape Combinations") OCRs cleanly enough to otherwise
   // pass as a (unpriced) row - reject it explicitly, matching the reference app.
-  if (name.includes("runeshape")) return null;
+  if (looksLikeTitle(name)) return null;
 
   if (name.length < MIN_NAME_LENGTH) return null;
   const wordRun = new RegExp(`\\p{L}{${MIN_WORD_LENGTH},}`, "u");

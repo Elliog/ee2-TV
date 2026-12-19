@@ -12,11 +12,18 @@
     <button
       v-if="row.clickable"
       type="button"
-      class="shrink-0 text-lg font-semibold underline decoration-dotted cursor-pointer"
+      class="shrink-0 -mx-1.5 px-1.5 rounded text-lg font-semibold cursor-pointer border border-dashed border-gray-500 hover:border-blue-400 hover:bg-gray-700 active:bg-gray-600 disabled:cursor-wait"
       :class="priceClass"
+      :disabled="row.loading"
       title="Trade search"
       @click.stop="emit('price-click')"
-    >{{ row.priceText }}</button>
+    >
+      <span
+        v-if="row.loading"
+        class="inline-block w-4 h-4 align-middle rounded-full border-2 border-gray-500 border-t-blue-400 animate-spin"
+      />
+      <template v-else>{{ row.priceText }}</template>
+    </button>
     <span v-else class="shrink-0 text-lg font-semibold" :class="priceClass">{{ row.priceText }}</span>
     <!-- Off by default (reward-names.ts): only needed to spot a misread. "short"
          and "full" share this markup; the widget's width is what differs. -->

@@ -702,6 +702,7 @@ interface DisplayRow {
    * (manual-trade.ts). Its result, once known, replaces priceText. */
   manual: ManualTarget | null;
   clickable: boolean;
+  loading: boolean;
 }
 
 // Bumped by manual lookups so `rows` recomputes with their cached result.
@@ -713,7 +714,7 @@ function onPriceClick(row: DisplayRow): void {
   if (!row.manual || !league) return;
   runManual(row.manual, league, () => {
     manualTick.value++;
-  }).catch(console.warn);
+  });
 }
 
 // Every line that parses as a plausible reward row (parseLine already rejects the
@@ -778,12 +779,14 @@ function buildRows(sourceRows: RawRow[]): DisplayRow[] {
     const runes = runesForTextRow(raw, strips[i] ?? null);
     let manual: ManualTarget | null = null;
     let clickable = false;
+    let loading = false;
     if (totalValue === null) {
       manual = manualTarget(raw.text);
       const league = leagues.selectedId.value;
       const state = manual && league ? cachedManual(manual, league) : undefined;
-      if (state) priceText = state.kind === "loading" ? "..." : state.text;
-      clickable = manual !== null && state?.kind !== "loading" && state?.kind !== "done";
+      if (state && state.kind !== "loading") priceText = state.text;
+      loading = state?.kind === "loading";
+      clickable = manual !== null && state?.kind !== "done";
     }
     out.push({
       quantity: parsed.quantity,
@@ -796,6 +799,7 @@ function buildRows(sourceRows: RawRow[]): DisplayRow[] {
       runes,
       manual,
       clickable,
+      loading,
     });
   }
 

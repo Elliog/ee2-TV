@@ -142,4 +142,6 @@ export interface ExpeditionRowData {
   runes: ResolvedRune[];
   /** Price is a button that triggers a manual trade lookup. */
   clickable?: boolean;
+  /** A manual lookup for this row is queued or running. */
+  loading?: boolean;
 }
