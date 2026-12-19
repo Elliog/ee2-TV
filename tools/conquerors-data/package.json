@@ -1,0 +1,15 @@
+{
+  "name": "conquerors-data",
+  "private": true,
+  "type": "module",
+  "description": "Extracts Conquerors of Wraeclast troop and mission data from the PoE2 game files.",
+  "scripts": {
+    "extract": "node extract.mjs"
+  },
+  "dependencies": {
+    "pathofexile-dat": "16.1.1"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

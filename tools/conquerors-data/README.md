@@ -1,0 +1,52 @@
+# Conquerors data extraction
+
+Builds `renderer/public/data/conquerors/conquerors.json` (troops, missions,
+troop advantages) from the Path of Exile 2 game files, for the army widget.
+
+```bash
+cd tools/conquerors-data
+npm ci
+node extract.mjs --steam "/path/to/steamapps/common/Path of Exile 2"   # local install, read-only
+node extract.mjs --patch <poe2 patch version>                          # GGG patch CDN, cached in .cache/
+```
+
+Reading uses [pathofexile-dat](https://github.com/SnosMe/poe-dat-viewer) (MIT)
+and the community [dat-schema](https://github.com/poe-tool-dev/dat-schema) (MIT),
+the same pipeline Exiled Exchange 2 uses for its item data. Game data belongs to
+Grinding Gear Games.
+
+## Column mapping
+
+Most numeric columns of the Conquerors tables have no name in dat-schema yet,
+so `extract.mjs` reads them by position. Every position below is checked
+against known in-game values at the end of each run; a patch that moves a
+column makes the run fail instead of writing wrong numbers.
+
+| Table | Column (position) | Meaning | Checked against |
+|---|---|---|---|
+| ConquerorsTroopTypes | 1 | faction (row in ConquerorsFactions) | |
+| | 6 | properties (rows in ConquerorsTroopProperties) | Ezomyte Soldier has BlocksRanged |
+| | 8 | Army Power | Ezomyte Soldier = 4 |
+| | 23 | rank (row in ConquerorsTroopVeterancy: Regular / Veteran / Elite) | `…GiantElite` = Elite |
+| | 24 | Bastion recruit cost, Gold (0 = not recruitable there) | Ezomyte Soldier = 38 |
+| ConquerorsUnitTypes | 3, 4 | Life, Damage | Ezomyte Soldier = 512, 26 |
+| ConquerorsAtlasRecruits | 4 | Atlas recruit cost, Gold | Azak Spearfighter = 175 |
+| ConquerorsMissions | 5, 6 | required Army Power, Supplies | Forest Outpost = 42, 10 |
+| ConquerorsMissionEnemyTroops | 4 | troop count | Forest Outpost = 7, 8, 9 |
+| | byte 16 | 1 = front row, 0 = back row (observed) | melee front, ranged back |
+| | byte 17 | column 0–3 (observed) | |
+
+Cross-checks done on 1.0.0c data: enemy Power computed as Σ count × troop Power
+gives 96 (Forest Outpost) and 158 (Corrupted Hamlet), the values community
+guides read from the mission screen; values match poe2db.tw.
+
+## Not known yet
+
+- `ConquerorsTroopAdvantages` (26 rows, troop → troop, plus a flag): exported
+  as `strong` / `weak` / `flag`, but which side is the advantaged one and what
+  the flag means are not verified.
+- Veteran and Elite rows carry the same base Power as the Regular troop; the
+  +50 % / +100 % Army Power from patch 1.0.0c is applied by the game, not stored
+  here.
+- `ConquerorsBalancePerMapTier` / `ConquerorsBalancePerLevel` (endgame scaling)
+  are not exported until their columns are identified.

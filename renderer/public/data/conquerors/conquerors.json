@@ -1,0 +1,5222 @@
+{
+ "source": "steam",
+ "note": "Extracted from Path of Exile 2 game files. Game data belongs to Grinding Gear Games.",
+ "troops": [
+  {
+   "id": "Factionless/VaalSavageSpearThrower",
+   "name": "Azak Spearfighter",
+   "faction": "None",
+   "rank": "Regular",
+   "power": 7,
+   "life": 611,
+   "damage": 57,
+   "tags": [
+    "Human",
+    "Melee"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "EffectiveGargantuan",
+     "name": "Effective against Gargantuan",
+     "description": "Deals 100% more Damage to Gargantuan"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 175,
+   "description": "Savage melee fighter. Trained to take down large enemies.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitSavageSpear"
+  },
+  {
+   "id": "Factionless/VaalSavageSpearThrowerVeteran",
+   "name": "Azak Spearfighter",
+   "faction": "None",
+   "rank": "Veteran",
+   "power": 7,
+   "life": 611,
+   "damage": 57,
+   "tags": [
+    "Human",
+    "Melee"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "EffectiveGargantuan",
+     "name": "Effective against Gargantuan",
+     "description": "Deals 100% more Damage to Gargantuan"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 175,
+   "description": "Savage melee fighter. Trained to take down large enemies.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitSavageSpear"
+  },
+  {
+   "id": "Factionless/VaalSavageSpearThrowerElite",
+   "name": "Azak Spearfighter",
+   "faction": "None",
+   "rank": "Elite",
+   "power": 7,
+   "life": 611,
+   "damage": 57,
+   "tags": [
+    "Human",
+    "Melee"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "EffectiveGargantuan",
+     "name": "Effective against Gargantuan",
+     "description": "Deals 100% more Damage to Gargantuan"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 175,
+   "description": "Savage melee fighter. Trained to take down large enemies.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitSavageSpear"
+  },
+  {
+   "id": "Factionless/VaalSavageDagger",
+   "name": "Azak Throatcutter",
+   "faction": "None",
+   "rank": "Regular",
+   "power": 3,
+   "life": 336,
+   "damage": 27,
+   "tags": [
+    "Human",
+    "Melee"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [],
+   "bastionGold": null,
+   "atlasGold": 75,
+   "description": "Basic warrior. Effective in melee combat.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitSavageDagger"
+  },
+  {
+   "id": "Factionless/VaalSavageDaggerVeteran",
+   "name": "Azak Throatcutter",
+   "faction": "None",
+   "rank": "Veteran",
+   "power": 3,
+   "life": 336,
+   "damage": 27,
+   "tags": [
+    "Human",
+    "Melee"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [],
+   "bastionGold": null,
+   "atlasGold": 75,
+   "description": "Basic warrior. Effective in melee combat.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitSavageDagger"
+  },
+  {
+   "id": "Factionless/VaalSavageDaggerElite",
+   "name": "Azak Throatcutter",
+   "faction": "None",
+   "rank": "Elite",
+   "power": 3,
+   "life": 336,
+   "damage": 27,
+   "tags": [
+    "Human",
+    "Melee"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [],
+   "bastionGold": null,
+   "atlasGold": 75,
+   "description": "Basic warrior. Effective in melee combat.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitSavageDagger"
+  },
+  {
+   "id": "Factionless/VaalSavageGiant",
+   "name": "Azak Mauler",
+   "faction": "None",
+   "rank": "Regular",
+   "power": 11,
+   "life": 1360,
+   "damage": 95,
+   "tags": [
+    "Human",
+    "Gargantuan",
+    "Melee"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [],
+   "bastionGold": null,
+   "atlasGold": 275,
+   "description": "Dauntless giant. A formidable addition to your front line.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitSavageGiant"
+  },
+  {
+   "id": "Factionless/VaalSavageGiantVeteran",
+   "name": "Azak Mauler",
+   "faction": "None",
+   "rank": "Veteran",
+   "power": 11,
+   "life": 1360,
+   "damage": 95,
+   "tags": [
+    "Human",
+    "Gargantuan",
+    "Melee"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [],
+   "bastionGold": null,
+   "atlasGold": 275,
+   "description": "Dauntless giant. A formidable addition to your front line.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitSavageGiant"
+  },
+  {
+   "id": "Factionless/VaalSavageGiantElite",
+   "name": "Azak Mauler",
+   "faction": "None",
+   "rank": "Elite",
+   "power": 11,
+   "life": 1360,
+   "damage": 95,
+   "tags": [
+    "Human",
+    "Gargantuan",
+    "Melee"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [],
+   "bastionGold": null,
+   "atlasGold": 275,
+   "description": "Dauntless giant. A formidable addition to your front line.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitSavageGiant"
+  },
+  {
+   "id": "Factionless/VaalSavageShaman",
+   "name": "Azak Shaman",
+   "faction": "None",
+   "rank": "Regular",
+   "power": 7,
+   "life": 184,
+   "damage": 21,
+   "tags": [
+    "Human",
+    "Ranged"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "EmpowersMeleeWithFire",
+     "name": "Melee Fire Empowerment",
+     "description": "Empowers [ConquerorsAdjacent|Adjacent] Melee Troops with [ConquerorsDamageFire|Fire Damage]"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 175,
+   "description": "Fiery support caster. Empowers adjacent melee allies with fire magic.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitSavageShaman"
+  },
+  {
+   "id": "Factionless/VaalSavageShamanVeteran",
+   "name": "Azak Shaman",
+   "faction": "None",
+   "rank": "Veteran",
+   "power": 7,
+   "life": 184,
+   "damage": 21,
+   "tags": [
+    "Human",
+    "Ranged"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "EmpowersMeleeWithFire",
+     "name": "Melee Fire Empowerment",
+     "description": "Empowers [ConquerorsAdjacent|Adjacent] Melee Troops with [ConquerorsDamageFire|Fire Damage]"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 175,
+   "description": "Fiery support caster. Empowers adjacent melee allies with fire magic.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitSavageShaman"
+  },
+  {
+   "id": "Factionless/VaalSavageShamanElite",
+   "name": "Azak Shaman",
+   "faction": "None",
+   "rank": "Elite",
+   "power": 7,
+   "life": 184,
+   "damage": 21,
+   "tags": [
+    "Human",
+    "Ranged"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "EmpowersMeleeWithFire",
+     "name": "Melee Fire Empowerment",
+     "description": "Empowers [ConquerorsAdjacent|Adjacent] Melee Troops with [ConquerorsDamageFire|Fire Damage]"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 175,
+   "description": "Fiery support caster. Empowers adjacent melee allies with fire magic.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitSavageShaman"
+  },
+  {
+   "id": "Factionless/ElephantRhino",
+   "name": "Elephant Tortoise",
+   "faction": "None",
+   "rank": "Regular",
+   "power": 32,
+   "life": 3392,
+   "damage": 120,
+   "tags": [
+    "Beast",
+    "Gargantuan",
+    "Melee"
+   ],
+   "resistances": [
+    "LightningVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "EffectiveLightweight",
+     "name": "Effective against Lightweight",
+     "description": "Deals 100% more Damage to Lightweight"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 800,
+   "description": "Immense creature. Difficult to fell and effective against small enemies.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitRhino"
+  },
+  {
+   "id": "Factionless/ElephantRhinoVeteran",
+   "name": "Elephant Tortoise",
+   "faction": "None",
+   "rank": "Veteran",
+   "power": 32,
+   "life": 3392,
+   "damage": 120,
+   "tags": [
+    "Beast",
+    "Gargantuan",
+    "Melee"
+   ],
+   "resistances": [
+    "LightningVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "EffectiveLightweight",
+     "name": "Effective against Lightweight",
+     "description": "Deals 100% more Damage to Lightweight"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 800,
+   "description": "Immense creature. Difficult to fell and effective against small enemies.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitRhino"
+  },
+  {
+   "id": "Factionless/ElephantRhinoElite",
+   "name": "Elephant Tortoise",
+   "faction": "None",
+   "rank": "Elite",
+   "power": 32,
+   "life": 3392,
+   "damage": 120,
+   "tags": [
+    "Beast",
+    "Gargantuan",
+    "Melee"
+   ],
+   "resistances": [
+    "LightningVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "EffectiveLightweight",
+     "name": "Effective against Lightweight",
+     "description": "Deals 100% more Damage to Lightweight"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 800,
+   "description": "Immense creature. Difficult to fell and effective against small enemies.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitRhino"
+  },
+  {
+   "id": "Factionless/Quadrilla",
+   "name": "Quadrilla",
+   "faction": "None",
+   "rank": "Regular",
+   "power": 10,
+   "life": 816,
+   "damage": 87,
+   "tags": [
+    "Beast",
+    "Melee"
+   ],
+   "resistances": [
+    "LightningVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "ArmourBreaking",
+     "name": "Breaks Shields",
+     "description": "[ConquerorsAdjacent|Adjacent] Enemy Troops cannot Block Damage"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 250,
+   "description": "Deadly melee Beast. Its powerful attacks can break enemy shields.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitQuadrilla"
+  },
+  {
+   "id": "Factionless/QuadrillaVeteran",
+   "name": "Quadrilla",
+   "faction": "None",
+   "rank": "Veteran",
+   "power": 10,
+   "life": 816,
+   "damage": 87,
+   "tags": [
+    "Beast",
+    "Melee"
+   ],
+   "resistances": [
+    "LightningVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "ArmourBreaking",
+     "name": "Breaks Shields",
+     "description": "[ConquerorsAdjacent|Adjacent] Enemy Troops cannot Block Damage"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 250,
+   "description": "Deadly melee Beast. Its powerful attacks can break enemy shields.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitQuadrilla"
+  },
+  {
+   "id": "Factionless/QuadrillaElite",
+   "name": "Quadrilla",
+   "faction": "None",
+   "rank": "Elite",
+   "power": 10,
+   "life": 816,
+   "damage": 87,
+   "tags": [
+    "Beast",
+    "Melee"
+   ],
+   "resistances": [
+    "LightningVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "ArmourBreaking",
+     "name": "Breaks Shields",
+     "description": "[ConquerorsAdjacent|Adjacent] Enemy Troops cannot Block Damage"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 250,
+   "description": "Deadly melee Beast. Its powerful attacks can break enemy shields.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitQuadrilla"
+  },
+  {
+   "id": "Factionless/BoneCultistShield",
+   "name": "Lost Men Brute",
+   "faction": "None",
+   "rank": "Regular",
+   "power": 6,
+   "life": 789,
+   "damage": 38,
+   "tags": [
+    "Human",
+    "Melee"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "BlocksRanged",
+     "name": "Blocks Ranged Attacks",
+     "description": "75% less Damage taken from Enemy Ranged Damage"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 150,
+   "description": "Tough warrior. Their large shields are effective at resisting ranged attacks.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitBoneCultistShield"
+  },
+  {
+   "id": "Factionless/BoneCultistShieldVeteran",
+   "name": "Lost Men Brute",
+   "faction": "None",
+   "rank": "Veteran",
+   "power": 6,
+   "life": 789,
+   "damage": 38,
+   "tags": [
+    "Human",
+    "Melee"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "BlocksRanged",
+     "name": "Blocks Ranged Attacks",
+     "description": "75% less Damage taken from Enemy Ranged Damage"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 150,
+   "description": "Tough warrior. Their large shields are effective at resisting ranged attacks.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitBoneCultistShield"
+  },
+  {
+   "id": "Factionless/BoneCultistShieldElite",
+   "name": "Lost Men Brute",
+   "faction": "None",
+   "rank": "Elite",
+   "power": 6,
+   "life": 789,
+   "damage": 38,
+   "tags": [
+    "Human",
+    "Melee"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "BlocksRanged",
+     "name": "Blocks Ranged Attacks",
+     "description": "75% less Damage taken from Enemy Ranged Damage"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 150,
+   "description": "Tough warrior. Their large shields are effective at resisting ranged attacks.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitBoneCultistShield"
+  },
+  {
+   "id": "Factionless/BoneCultistZealot",
+   "name": "Lost Men Zealot",
+   "faction": "None",
+   "rank": "Regular",
+   "power": 7,
+   "life": 184,
+   "damage": 14,
+   "tags": [
+    "Human",
+    "Ranged"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "UnholyMagic",
+     "name": "Unholy Magic",
+     "description": "Uses Unholy Magic"
+    },
+    {
+     "id": "EmpowersWithLightning",
+     "name": "Melee Lightning Empowerment",
+     "description": "Empowers [ConquerorsAdjacent|Adjacent] Melee Troops with [ConquerorsDamageLightning|Lightning Damage]"
+    },
+    {
+     "id": "DamageLightning",
+     "name": "Lightning Damage",
+     "description": "Deals 100% more Damage to Troops Vulnerable to Lightning.\nDeals 50% less Damage to Troops Resistant to Lightning"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 175,
+   "description": "Unholy, lightning-imbued caster. Infuses adjacent melee allies with lightning.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitBoneCultistZealot"
+  },
+  {
+   "id": "Factionless/BoneCultistZealotVeteran",
+   "name": "Lost Men Zealot",
+   "faction": "None",
+   "rank": "Veteran",
+   "power": 7,
+   "life": 184,
+   "damage": 14,
+   "tags": [
+    "Human",
+    "Ranged"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "UnholyMagic",
+     "name": "Unholy Magic",
+     "description": "Uses Unholy Magic"
+    },
+    {
+     "id": "EmpowersWithLightning",
+     "name": "Melee Lightning Empowerment",
+     "description": "Empowers [ConquerorsAdjacent|Adjacent] Melee Troops with [ConquerorsDamageLightning|Lightning Damage]"
+    },
+    {
+     "id": "DamageLightning",
+     "name": "Lightning Damage",
+     "description": "Deals 100% more Damage to Troops Vulnerable to Lightning.\nDeals 50% less Damage to Troops Resistant to Lightning"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 175,
+   "description": "Unholy, lightning-imbued caster. Infuses adjacent melee allies with lightning.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitBoneCultistZealot"
+  },
+  {
+   "id": "Factionless/BoneCultistZealotElite",
+   "name": "Lost Men Zealot",
+   "faction": "None",
+   "rank": "Elite",
+   "power": 7,
+   "life": 184,
+   "damage": 14,
+   "tags": [
+    "Human",
+    "Ranged"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "UnholyMagic",
+     "name": "Unholy Magic",
+     "description": "Uses Unholy Magic"
+    },
+    {
+     "id": "EmpowersWithLightning",
+     "name": "Melee Lightning Empowerment",
+     "description": "Empowers [ConquerorsAdjacent|Adjacent] Melee Troops with [ConquerorsDamageLightning|Lightning Damage]"
+    },
+    {
+     "id": "DamageLightning",
+     "name": "Lightning Damage",
+     "description": "Deals 100% more Damage to Troops Vulnerable to Lightning.\nDeals 50% less Damage to Troops Resistant to Lightning"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 175,
+   "description": "Unholy, lightning-imbued caster. Infuses adjacent melee allies with lightning.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitBoneCultistZealot"
+  },
+  {
+   "id": "Factionless/BoneCultistBeast",
+   "name": "Drudge Osseodon",
+   "faction": "None",
+   "rank": "Regular",
+   "power": 12,
+   "life": 2368,
+   "damage": 76,
+   "tags": [
+    "Beast",
+    "Gargantuan",
+    "Melee"
+   ],
+   "resistances": [
+    "LightningVulnerable"
+   ],
+   "properties": [],
+   "bastionGold": null,
+   "atlasGold": 300,
+   "description": "Colossal Beast. Resilient and strong.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitBoneCultistBeast"
+  },
+  {
+   "id": "Factionless/BoneCultistBeastVeteran",
+   "name": "Drudge Osseodon",
+   "faction": "None",
+   "rank": "Veteran",
+   "power": 12,
+   "life": 2368,
+   "damage": 76,
+   "tags": [
+    "Beast",
+    "Gargantuan",
+    "Melee"
+   ],
+   "resistances": [
+    "LightningVulnerable"
+   ],
+   "properties": [],
+   "bastionGold": null,
+   "atlasGold": 300,
+   "description": "Colossal Beast. Resilient and strong.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitBoneCultistBeast"
+  },
+  {
+   "id": "Factionless/BoneCultistBeastElite",
+   "name": "Drudge Osseodon",
+   "faction": "None",
+   "rank": "Elite",
+   "power": 12,
+   "life": 2368,
+   "damage": 76,
+   "tags": [
+    "Beast",
+    "Gargantuan",
+    "Melee"
+   ],
+   "resistances": [
+    "LightningVulnerable"
+   ],
+   "properties": [],
+   "bastionGold": null,
+   "atlasGold": 300,
+   "description": "Colossal Beast. Resilient and strong.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitBoneCultistBeast"
+  },
+  {
+   "id": "Factionless/GoblinDrummerConqueors",
+   "name": "Wardrum Kin",
+   "faction": "None",
+   "rank": "Regular",
+   "power": 9,
+   "life": 144,
+   "damage": 8,
+   "tags": [
+    "Lightweight",
+    "Melee"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "MotivatingPercent",
+     "name": "Inspiring",
+     "description": "[ConquerorsAligned|Aligned] Allied Troops are [ConquerorsInspired|Inspired]"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 225,
+   "description": "Lightweight support troop. Boosts the damage of aligned allies.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitGoblinDrummer"
+  },
+  {
+   "id": "Factionless/GoblinDrummerConqueorsVeteran",
+   "name": "Wardrum Kin",
+   "faction": "None",
+   "rank": "Veteran",
+   "power": 9,
+   "life": 144,
+   "damage": 8,
+   "tags": [
+    "Lightweight",
+    "Melee"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "MotivatingPercent",
+     "name": "Inspiring",
+     "description": "[ConquerorsAligned|Aligned] Allied Troops are [ConquerorsInspired|Inspired]"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 225,
+   "description": "Lightweight support troop. Boosts the damage of aligned allies.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitGoblinDrummer"
+  },
+  {
+   "id": "Factionless/GoblinDrummerConqueorsElite",
+   "name": "Wardrum Kin",
+   "faction": "None",
+   "rank": "Elite",
+   "power": 9,
+   "life": 144,
+   "damage": 8,
+   "tags": [
+    "Lightweight",
+    "Melee"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "MotivatingPercent",
+     "name": "Inspiring",
+     "description": "[ConquerorsAligned|Aligned] Allied Troops are [ConquerorsInspired|Inspired]"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 225,
+   "description": "Lightweight support troop. Boosts the damage of aligned allies.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitGoblinDrummer"
+  },
+  {
+   "id": "Factionless/GoblinShaman",
+   "name": "Shaman Kin",
+   "faction": "None",
+   "rank": "Regular",
+   "power": 5,
+   "life": 128,
+   "damage": 13,
+   "tags": [
+    "Lightweight",
+    "Ranged"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "DamageLightning",
+     "name": "Lightning Damage",
+     "description": "Deals 100% more Damage to Troops Vulnerable to Lightning.\nDeals 50% less Damage to Troops Resistant to Lightning"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 125,
+   "description": "Small, ranged caster. Hurls lightning bolts at enemies.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitGoblinShaman"
+  },
+  {
+   "id": "Factionless/GoblinShamanVeteran",
+   "name": "Shaman Kin",
+   "faction": "None",
+   "rank": "Veteran",
+   "power": 5,
+   "life": 128,
+   "damage": 13,
+   "tags": [
+    "Lightweight",
+    "Ranged"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "DamageLightning",
+     "name": "Lightning Damage",
+     "description": "Deals 100% more Damage to Troops Vulnerable to Lightning.\nDeals 50% less Damage to Troops Resistant to Lightning"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 125,
+   "description": "Small, ranged caster. Hurls lightning bolts at enemies.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitGoblinShaman"
+  },
+  {
+   "id": "Factionless/GoblinShamanElite",
+   "name": "Shaman Kin",
+   "faction": "None",
+   "rank": "Elite",
+   "power": 5,
+   "life": 128,
+   "damage": 13,
+   "tags": [
+    "Lightweight",
+    "Ranged"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "DamageLightning",
+     "name": "Lightning Damage",
+     "description": "Deals 100% more Damage to Troops Vulnerable to Lightning.\nDeals 50% less Damage to Troops Resistant to Lightning"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 125,
+   "description": "Small, ranged caster. Hurls lightning bolts at enemies.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitGoblinShaman"
+  },
+  {
+   "id": "Factionless/GoblinStabberNoSkullRider",
+   "name": "Feral Kin",
+   "faction": "None",
+   "rank": "Regular",
+   "power": 2,
+   "life": 288,
+   "damage": 8,
+   "tags": [
+    "Lightweight",
+    "Melee"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "HitsTwice",
+     "name": "Hits Twice",
+     "description": "Deals Damage twice"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 50,
+   "description": "Small, nimble melee warrior. Makes up for its size in attack speed.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitGoblinStabber3"
+  },
+  {
+   "id": "Factionless/GoblinStabberNoSkullRiderVeteran",
+   "name": "Feral Kin",
+   "faction": "None",
+   "rank": "Veteran",
+   "power": 2,
+   "life": 288,
+   "damage": 8,
+   "tags": [
+    "Lightweight",
+    "Melee"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "HitsTwice",
+     "name": "Hits Twice",
+     "description": "Deals Damage twice"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 50,
+   "description": "Small, nimble melee warrior. Makes up for its size in attack speed.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitGoblinStabber3"
+  },
+  {
+   "id": "Factionless/GoblinStabberNoSkullRiderElite",
+   "name": "Feral Kin",
+   "faction": "None",
+   "rank": "Elite",
+   "power": 2,
+   "life": 288,
+   "damage": 8,
+   "tags": [
+    "Lightweight",
+    "Melee"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "HitsTwice",
+     "name": "Hits Twice",
+     "description": "Deals Damage twice"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 50,
+   "description": "Small, nimble melee warrior. Makes up for its size in attack speed.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitGoblinStabber3"
+  },
+  {
+   "id": "Factionless/GoblinTamedBeast",
+   "name": "Subdued Behemoth",
+   "faction": "None",
+   "rank": "Regular",
+   "power": 18,
+   "life": 1216,
+   "damage": 37,
+   "tags": [
+    "Beast",
+    "Gargantuan",
+    "Melee"
+   ],
+   "resistances": [
+    "LightningVulnerable"
+   ],
+   "properties": [],
+   "bastionGold": null,
+   "atlasGold": 450,
+   "description": "Colossal tamed Beast. Steered by Kin Stabbers.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitGoblinBeast"
+  },
+  {
+   "id": "Factionless/GoblinTamedBeastVeteran",
+   "name": "Subdued Behemoth",
+   "faction": "None",
+   "rank": "Veteran",
+   "power": 18,
+   "life": 1216,
+   "damage": 37,
+   "tags": [
+    "Beast",
+    "Gargantuan",
+    "Melee"
+   ],
+   "resistances": [
+    "LightningVulnerable"
+   ],
+   "properties": [],
+   "bastionGold": null,
+   "atlasGold": 450,
+   "description": "Colossal tamed Beast. Steered by Kin Stabbers.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitGoblinBeast"
+  },
+  {
+   "id": "Factionless/GoblinTamedBeastElite",
+   "name": "Subdued Behemoth",
+   "faction": "None",
+   "rank": "Elite",
+   "power": 18,
+   "life": 1216,
+   "damage": 37,
+   "tags": [
+    "Beast",
+    "Gargantuan",
+    "Melee"
+   ],
+   "resistances": [
+    "LightningVulnerable"
+   ],
+   "properties": [],
+   "bastionGold": null,
+   "atlasGold": 450,
+   "description": "Colossal tamed Beast. Steered by Kin Stabbers.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitGoblinBeast"
+  },
+  {
+   "id": "Factionless/GargoyleGolem",
+   "name": "Gargoyle Demon",
+   "faction": "None",
+   "rank": "Regular",
+   "power": 8,
+   "life": 825,
+   "damage": 42,
+   "tags": [
+    "Melee"
+   ],
+   "resistances": [
+    "PhysicalResistant"
+   ],
+   "properties": [
+    {
+     "id": "Sturdy",
+     "name": "Sturdy",
+     "description": "50% less Physical Damage Taken"
+    },
+    {
+     "id": "BlocksRanged",
+     "name": "Blocks Ranged Attacks",
+     "description": "75% less Damage taken from Enemy Ranged Damage"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 200,
+   "description": "Resilient melee monster. Withstands most physical attacks but is weak against elemental forces.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitGargoyle"
+  },
+  {
+   "id": "Factionless/GargoyleGolemVeteran",
+   "name": "Gargoyle Demon",
+   "faction": "None",
+   "rank": "Veteran",
+   "power": 8,
+   "life": 825,
+   "damage": 42,
+   "tags": [
+    "Melee"
+   ],
+   "resistances": [
+    "PhysicalResistant"
+   ],
+   "properties": [
+    {
+     "id": "Sturdy",
+     "name": "Sturdy",
+     "description": "50% less Physical Damage Taken"
+    },
+    {
+     "id": "BlocksRanged",
+     "name": "Blocks Ranged Attacks",
+     "description": "75% less Damage taken from Enemy Ranged Damage"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 200,
+   "description": "Resilient melee monster. Withstands most physical attacks but is weak against elemental forces.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitGargoyle"
+  },
+  {
+   "id": "Factionless/GargoyleGolemElite",
+   "name": "Gargoyle Demon",
+   "faction": "None",
+   "rank": "Elite",
+   "power": 8,
+   "life": 825,
+   "damage": 42,
+   "tags": [
+    "Melee"
+   ],
+   "resistances": [
+    "PhysicalResistant"
+   ],
+   "properties": [
+    {
+     "id": "Sturdy",
+     "name": "Sturdy",
+     "description": "50% less Physical Damage Taken"
+    },
+    {
+     "id": "BlocksRanged",
+     "name": "Blocks Ranged Attacks",
+     "description": "75% less Damage taken from Enemy Ranged Damage"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 200,
+   "description": "Resilient melee monster. Withstands most physical attacks but is weak against elemental forces.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitGargoyle"
+  },
+  {
+   "id": "Factionless/SpinedNecromancer",
+   "name": "Spined Necromancer",
+   "faction": "None",
+   "rank": "Regular",
+   "power": 6,
+   "life": 672,
+   "damage": 54,
+   "tags": [
+    "Melee"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "UnholyMagic",
+     "name": "Unholy Magic",
+     "description": "Uses Unholy Magic"
+    }
+   ],
+   "bastionGold": 78,
+   "atlasGold": 150,
+   "description": "Unholy caster. Resurrects enemy corpses as loyal minions.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitSpinedNecromancer"
+  },
+  {
+   "id": "Factionless/SpinedNecromancerVeteran",
+   "name": "Spined Necromancer",
+   "faction": "None",
+   "rank": "Veteran",
+   "power": 6,
+   "life": 672,
+   "damage": 54,
+   "tags": [
+    "Melee"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "UnholyMagic",
+     "name": "Unholy Magic",
+     "description": "Uses Unholy Magic"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 150,
+   "description": "Unholy caster. Resurrects enemy corpses as loyal minions.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitSpinedNecromancer"
+  },
+  {
+   "id": "Factionless/SpinedNecromancerElite",
+   "name": "Spined Necromancer",
+   "faction": "None",
+   "rank": "Elite",
+   "power": 6,
+   "life": 672,
+   "damage": 54,
+   "tags": [
+    "Melee"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "UnholyMagic",
+     "name": "Unholy Magic",
+     "description": "Uses Unholy Magic"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 150,
+   "description": "Unholy caster. Resurrects enemy corpses as loyal minions.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitSpinedNecromancer"
+  },
+  {
+   "id": "Factionless/GemlingSniper",
+   "name": "Gemling Sniper",
+   "faction": "None",
+   "rank": "Regular",
+   "power": 9,
+   "life": 144,
+   "damage": 18,
+   "tags": [
+    "Human",
+    "Ranged"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [],
+   "bastionGold": null,
+   "atlasGold": 225,
+   "description": "Long-ranged soldier. Targets enemy back lines.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitGemlingArcher"
+  },
+  {
+   "id": "Factionless/GemlingSniperVeteran",
+   "name": "Gemling Sniper",
+   "faction": "None",
+   "rank": "Veteran",
+   "power": 9,
+   "life": 144,
+   "damage": 18,
+   "tags": [
+    "Human",
+    "Ranged"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [],
+   "bastionGold": null,
+   "atlasGold": 225,
+   "description": "Long-ranged soldier. Targets enemy back lines.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitGemlingArcher"
+  },
+  {
+   "id": "Factionless/GemlingSniperElite",
+   "name": "Gemling Sniper",
+   "faction": "None",
+   "rank": "Elite",
+   "power": 9,
+   "life": 144,
+   "damage": 18,
+   "tags": [
+    "Human",
+    "Ranged"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [],
+   "bastionGold": null,
+   "atlasGold": 225,
+   "description": "Long-ranged soldier. Targets enemy back lines.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitGemlingArcher"
+  },
+  {
+   "id": "Factionless/GemlingShieldbearer",
+   "name": "Gemling Shieldbearer",
+   "faction": "None",
+   "rank": "Regular",
+   "power": 11,
+   "life": 2038,
+   "damage": 42,
+   "tags": [
+    "Human",
+    "Melee"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "BlocksRanged",
+     "name": "Blocks Ranged Attacks",
+     "description": "75% less Damage taken from Enemy Ranged Damage"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 275,
+   "description": "Highly resilient soldier. Their shields repel most ranged attacks.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitGemlingShield"
+  },
+  {
+   "id": "Factionless/GemlingShieldbearerVeteran",
+   "name": "Gemling Shieldbearer",
+   "faction": "None",
+   "rank": "Veteran",
+   "power": 11,
+   "life": 2038,
+   "damage": 42,
+   "tags": [
+    "Human",
+    "Melee"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "BlocksRanged",
+     "name": "Blocks Ranged Attacks",
+     "description": "75% less Damage taken from Enemy Ranged Damage"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 275,
+   "description": "Highly resilient soldier. Their shields repel most ranged attacks.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitGemlingShield"
+  },
+  {
+   "id": "Factionless/GemlingShieldbearerElite",
+   "name": "Gemling Shieldbearer",
+   "faction": "None",
+   "rank": "Elite",
+   "power": 11,
+   "life": 2038,
+   "damage": 42,
+   "tags": [
+    "Human",
+    "Melee"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "BlocksRanged",
+     "name": "Blocks Ranged Attacks",
+     "description": "75% less Damage taken from Enemy Ranged Damage"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 275,
+   "description": "Highly resilient soldier. Their shields repel most ranged attacks.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitGemlingShield"
+  },
+  {
+   "id": "Factionless/StigmataArcher",
+   "name": "Faithful Archer",
+   "faction": "None",
+   "rank": "Regular",
+   "power": 9,
+   "life": 144,
+   "damage": 24,
+   "tags": [
+    "Human",
+    "Ranged"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "DamageFire",
+     "name": "Fire Damage",
+     "description": "Deals 100% more Damage to Troops Vulnerable to Fire.\nDeals 50% less Damage to Troops Resistant to Fire"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": null,
+   "description": "Basic ranged soldier. Fires volleys of flaming arrows.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/TwilightOrder/MediumPortraitArcher"
+  },
+  {
+   "id": "Factionless/SitgmataAxe",
+   "name": "Righteous Axewielder",
+   "faction": "None",
+   "rank": "Regular",
+   "power": 9,
+   "life": 672,
+   "damage": 61,
+   "tags": [
+    "Human",
+    "Melee"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "DamageFire",
+     "name": "Fire Damage",
+     "description": "Deals 100% more Damage to Troops Vulnerable to Fire.\nDeals 50% less Damage to Troops Resistant to Fire"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": null,
+   "description": "Fire-imbued melee warrior. Can summon righteous fire to empower their attacks.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/TwilightOrder/MediumPortraitAxe"
+  },
+  {
+   "id": "Factionless/TwilightOrderCleric",
+   "name": "Twilight Order Priest",
+   "faction": "None",
+   "rank": "Regular",
+   "power": 7,
+   "life": 1168,
+   "damage": 17,
+   "tags": [
+    "Human",
+    "Ranged"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [],
+   "bastionGold": null,
+   "atlasGold": null,
+   "description": "Healing caster. Regenerates the life of adjacent allies.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/TwilightOrder/MediumPortraitCleric"
+  },
+  {
+   "id": "Factionless/TwilightOrderOfficer",
+   "name": "Twilight Order Officer",
+   "faction": "None",
+   "rank": "Regular",
+   "power": 8,
+   "life": 736,
+   "damage": 52,
+   "tags": [
+    "Human",
+    "Melee"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "BuffAlliedLife",
+     "name": "Enduring",
+     "description": "[ConquerorsAdjacent|Adjacent] Allied Troops have [ConquerorsEndurance|Endurance]"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": null,
+   "description": "Basic soldier. Effective in melee combat.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/TwilightOrder/MediumPortraitOfficer"
+  },
+  {
+   "id": "Factionless/TwilightOrderZealot",
+   "name": "Twilight Order Soldier",
+   "faction": "None",
+   "rank": "Regular",
+   "power": 6,
+   "life": 533,
+   "damage": 50,
+   "tags": [
+    "Human",
+    "Melee"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "BlocksRanged",
+     "name": "Blocks Ranged Attacks",
+     "description": "75% less Damage taken from Enemy Ranged Damage"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": null,
+   "description": "Basic frontline soldier. Highly effective at handling ranged fire.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/TwilightOrder/MediumPortraitSoldier"
+  },
+  {
+   "id": "Ezomyte/CourtGuards/CourtGuard",
+   "name": "Ezomyte Soldier",
+   "faction": "Ezomyte",
+   "rank": "Regular",
+   "power": 4,
+   "life": 512,
+   "damage": 26,
+   "tags": [
+    "Human",
+    "Melee"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "BlocksRanged",
+     "name": "Blocks Ranged Attacks",
+     "description": "75% less Damage taken from Enemy Ranged Damage"
+    }
+   ],
+   "bastionGold": 38,
+   "atlasGold": 100,
+   "description": "Basic frontline soldier. Highly effective at handling ranged fire.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Ezomyte/MediumPortraitGuardSword"
+  },
+  {
+   "id": "Ezomyte/CourtGuards/CourtGuardUpgraded",
+   "name": "Ezomyte Champion",
+   "faction": "Ezomyte",
+   "rank": "Regular",
+   "power": 8,
+   "life": 1024,
+   "damage": 52,
+   "tags": [
+    "Human",
+    "Melee"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "BlocksRanged",
+     "name": "Blocks Ranged Attacks",
+     "description": "75% less Damage taken from Enemy Ranged Damage"
+    }
+   ],
+   "bastionGold": 44,
+   "atlasGold": null,
+   "description": "Well trained frontline soldier. Highly effective at handling ranged fire.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Ezomyte/MediumPortraitGuardSwordUpgrade"
+  },
+  {
+   "id": "Ezomyte/CourtGuardArcher",
+   "name": "Ezomyte Sharpshooter",
+   "faction": "Ezomyte",
+   "rank": "Regular",
+   "power": 4,
+   "life": 160,
+   "damage": 10,
+   "tags": [
+    "Human",
+    "Ranged"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "DamageFire",
+     "name": "Fire Damage",
+     "description": "Deals 100% more Damage to Troops Vulnerable to Fire.\nDeals 50% less Damage to Troops Resistant to Fire"
+    }
+   ],
+   "bastionGold": 41,
+   "atlasGold": 100,
+   "description": "Basic ranged soldier. Fires burning arrows at very long range.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Ezomyte/MediumPortraitGuardArcher"
+  },
+  {
+   "id": "Ezomyte/CourtGuardKnight",
+   "name": "Hedge Knight",
+   "faction": "Ezomyte",
+   "rank": "Regular",
+   "power": 8,
+   "life": 608,
+   "damage": 54,
+   "tags": [
+    "Human",
+    "Melee"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "EffectiveUndead",
+     "name": "Effective against Undead",
+     "description": "Deals 100% more Damage to Undead"
+    }
+   ],
+   "bastionGold": 78,
+   "atlasGold": 200,
+   "description": "Elite soldier. Particularly effective against Undead but suited to all melee combat.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Ezomyte/MediumPortraitKnight"
+  },
+  {
+   "id": "Ezomyte/CourtGuardKnightUpgraded",
+   "name": "Royal Knight",
+   "faction": "Ezomyte",
+   "rank": "Regular",
+   "power": 12,
+   "life": 912,
+   "damage": 73,
+   "tags": [
+    "Human",
+    "Melee"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "EffectiveUndead",
+     "name": "Effective against Undead",
+     "description": "Deals 100% more Damage to Undead"
+    },
+    {
+     "id": "ImmunityUndeadMagic",
+     "name": "Immunity to Unholy Magic",
+     "description": "Takes no damage from Unholy Magic"
+    }
+   ],
+   "bastionGold": 45,
+   "atlasGold": null,
+   "description": "Elite soldier. Effective against Undead and immune to their magic.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Ezomyte/MediumPortraitKnightUpgrade"
+  },
+  {
+   "id": "Ezomyte/CourtGuardArcherLongRange",
+   "name": "Ezomyte Longbowman",
+   "faction": "Ezomyte",
+   "rank": "Regular",
+   "power": 9,
+   "life": 144,
+   "damage": 12,
+   "tags": [
+    "Human",
+    "Melee"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "DamageFire",
+     "name": "Fire Damage",
+     "description": "Deals 100% more Damage to Troops Vulnerable to Fire.\nDeals 50% less Damage to Troops Resistant to Fire"
+    },
+    {
+     "id": "TargetsBackLine",
+     "name": "Targets Back Line",
+     "description": "Targets distant Enemy Troops"
+    }
+   ],
+   "bastionGold": 50,
+   "atlasGold": null,
+   "description": "Elite ranged soldier. Fires burning arrows at enemies furthest away on the battlefield.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Ezomyte/MediumPortraitGuardArcherUpgrade"
+  },
+  {
+   "id": "Ezomyte/PictFemaleBow",
+   "name": "Cultist Archer",
+   "faction": "Ezomyte",
+   "rank": "Regular",
+   "power": 7,
+   "life": 64,
+   "damage": 19,
+   "tags": [
+    "Human",
+    "Lightweight",
+    "Ranged"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "EffectiveBeasts",
+     "name": "Effective against Beasts",
+     "description": "Deals 100% more Damage to Beasts"
+    }
+   ],
+   "bastionGold": 67,
+   "atlasGold": 175,
+   "description": "Ranged poisoner. Excellent at taking down Beasts.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Ezomyte/MediumPortraitPictBow"
+  },
+  {
+   "id": "Ezomyte/PictFemaleBowVeteran",
+   "name": "Cultist Archer",
+   "faction": "Ezomyte",
+   "rank": "Veteran",
+   "power": 7,
+   "life": 64,
+   "damage": 19,
+   "tags": [
+    "Human",
+    "Lightweight",
+    "Ranged"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "EffectiveBeasts",
+     "name": "Effective against Beasts",
+     "description": "Deals 100% more Damage to Beasts"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 175,
+   "description": "Ranged poisoner. Excellent at taking down Beasts.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Ezomyte/MediumPortraitPictBow"
+  },
+  {
+   "id": "Ezomyte/PictFemaleBowElite",
+   "name": "Cultist Archer",
+   "faction": "Ezomyte",
+   "rank": "Elite",
+   "power": 7,
+   "life": 64,
+   "damage": 19,
+   "tags": [
+    "Human",
+    "Lightweight",
+    "Ranged"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "EffectiveBeasts",
+     "name": "Effective against Beasts",
+     "description": "Deals 100% more Damage to Beasts"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 175,
+   "description": "Ranged poisoner. Excellent at taking down Beasts.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Ezomyte/MediumPortraitPictBow"
+  },
+  {
+   "id": "Ezomyte/LivingMercenary",
+   "name": "Ezomyte Cleaver",
+   "faction": "Ezomyte",
+   "rank": "Regular",
+   "power": 6,
+   "life": 736,
+   "damage": 52,
+   "tags": [
+    "Human",
+    "Melee"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [],
+   "bastionGold": 57,
+   "atlasGold": 150,
+   "description": "Basic soldier. Effective in melee combat.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Ezomyte/MediumPortraitMercenaryAxe"
+  },
+  {
+   "id": "Ezomyte/LivingMercenaryUpgraded",
+   "name": "Adventurer",
+   "faction": "Ezomyte",
+   "rank": "Regular",
+   "power": 9,
+   "life": 1208,
+   "damage": 56,
+   "tags": [
+    "Human",
+    "Melee"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "BuffAlliedLife",
+     "name": "Enduring",
+     "description": "[ConquerorsAdjacent|Adjacent] Allied Troops have [ConquerorsEndurance|Endurance]"
+    }
+   ],
+   "bastionGold": 34,
+   "atlasGold": null,
+   "description": "Seasoned adventurer. Inspires allied troops in battle.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Ezomyte/MediumPortraitMercenaryAxeUpgrade"
+  },
+  {
+   "id": "Ezomyte/CorruptedEliteGuard",
+   "name": "Iron Thaumaturgist",
+   "faction": "Ezomyte",
+   "rank": "Regular",
+   "power": 8,
+   "life": 176,
+   "damage": 21,
+   "tags": [
+    "Human",
+    "Ranged"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "DamageFire",
+     "name": "Fire Damage",
+     "description": "Deals 100% more Damage to Troops Vulnerable to Fire.\nDeals 50% less Damage to Troops Resistant to Fire"
+    }
+   ],
+   "bastionGold": 83,
+   "atlasGold": 200,
+   "description": "Basic ranged caster. Their fire magic is particularly effective against Humans.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Ezomyte/MediumPortraitFireMage"
+  },
+  {
+   "id": "Ezomyte/CorruptedEliteGuardUpgraded",
+   "name": "Iron Pyromancer",
+   "faction": "Ezomyte",
+   "rank": "Regular",
+   "power": 13,
+   "life": 298,
+   "damage": 33,
+   "tags": [
+    "Human",
+    "Ranged"
+   ],
+   "resistances": [
+    "FireResistant"
+   ],
+   "properties": [
+    {
+     "id": "DamageFire",
+     "name": "Fire Damage",
+     "description": "Deals 100% more Damage to Troops Vulnerable to Fire.\nDeals 50% less Damage to Troops Resistant to Fire"
+    }
+   ],
+   "bastionGold": 46,
+   "atlasGold": null,
+   "description": "Powerful ranged fire caster. Has resistance to enemy fire damage.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Ezomyte/MediumPortraitFireMageUpgrade"
+  },
+  {
+   "id": "Ezomyte/CountessDreamAngel",
+   "name": "Seraph of Blind Devotion",
+   "faction": "Ezomyte",
+   "rank": "Regular",
+   "power": 40,
+   "life": 9000,
+   "damage": 200,
+   "tags": [
+    "Melee"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "BuffAlliedLife",
+     "name": "Enduring",
+     "description": "[ConquerorsAdjacent|Adjacent] Allied Troops have [ConquerorsEndurance|Endurance]"
+    }
+   ],
+   "bastionGold": 389,
+   "atlasGold": 1000,
+   "description": "The pride of the Ezomyte Church. Adjacent allied troops will be reborn.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Ezomyte/MediumPortraitAngel"
+  },
+  {
+   "id": "Ezomyte/CountessDreamAngelVeteran",
+   "name": "Seraph of Blind Devotion",
+   "faction": "Ezomyte",
+   "rank": "Veteran",
+   "power": 40,
+   "life": 9000,
+   "damage": 200,
+   "tags": [
+    "Melee"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "BuffAlliedLife",
+     "name": "Enduring",
+     "description": "[ConquerorsAdjacent|Adjacent] Allied Troops have [ConquerorsEndurance|Endurance]"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 1000,
+   "description": "The pride of the Ezomyte Church. Adjacent allied troops will be reborn.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Ezomyte/MediumPortraitAngel"
+  },
+  {
+   "id": "Ezomyte/CountessDreamAngelElite",
+   "name": "Seraph of Blind Devotion",
+   "faction": "Ezomyte",
+   "rank": "Elite",
+   "power": 40,
+   "life": 9000,
+   "damage": 200,
+   "tags": [
+    "Melee"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "BuffAlliedLife",
+     "name": "Enduring",
+     "description": "[ConquerorsAdjacent|Adjacent] Allied Troops have [ConquerorsEndurance|Endurance]"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 1000,
+   "description": "The pride of the Ezomyte Church. Adjacent allied troops will be reborn.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Ezomyte/MediumPortraitAngel"
+  },
+  {
+   "id": "Ezomyte/TwigMonsterCaster",
+   "name": "Skeleton Spriggan",
+   "faction": "Ezomyte",
+   "rank": "Regular",
+   "power": 6,
+   "life": 192,
+   "damage": 23,
+   "tags": [
+    "Ranged"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [],
+   "bastionGold": 62,
+   "atlasGold": 150,
+   "description": "Basic healing caster. Heals adjacent allies but is vulnerable to fire attacks.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Ezomyte/MediumPortraitTwigMonster"
+  },
+  {
+   "id": "Ezomyte/TwigMonsterCasterUpgraded",
+   "name": "Druidic Spriggans",
+   "faction": "Ezomyte",
+   "rank": "Regular",
+   "power": 9,
+   "life": 192,
+   "damage": 35,
+   "tags": [
+    "Ranged"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [],
+   "bastionGold": 29,
+   "atlasGold": null,
+   "description": "Healing caster. Empowered by a Druid. Heals adjacent allies but is vulnerable to fire.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Ezomyte/MediumPortraitSeidrOracle"
+  },
+  {
+   "id": "Ezomyte/PictFemaleStaff",
+   "name": "Cultist Witch",
+   "faction": "Ezomyte",
+   "rank": "Regular",
+   "power": 6,
+   "life": 96,
+   "damage": 24,
+   "tags": [
+    "Human",
+    "Ranged"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [],
+   "bastionGold": 63,
+   "atlasGold": 150,
+   "description": "Chaotic caster. Explodes enemy corpses when they are killed.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Ezomyte/MediumPortraitPictShaman"
+  },
+  {
+   "id": "Ezomyte/PictFemaleStaffUpgraded",
+   "name": "Cultist Soothsayer",
+   "faction": "Ezomyte",
+   "rank": "Regular",
+   "power": 10,
+   "life": 128,
+   "damage": 32,
+   "tags": [
+    "Human",
+    "Ranged"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "BuffsAllies",
+     "name": "Invigorating",
+     "description": "Allied Troops in front are [ConquerorsInvigorated|Invigorated]"
+    }
+   ],
+   "bastionGold": 37,
+   "atlasGold": null,
+   "description": "Supportive chaos caster. Explodes corpses and empowers allies.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Ezomyte/MediumPortraitPictShamanUpgrade"
+  },
+  {
+   "id": "Maraketh/MutewindWomanSpear",
+   "name": "Faridun Spearwoman",
+   "faction": "Maraketh",
+   "rank": "Regular",
+   "power": 5,
+   "life": 464,
+   "damage": 32,
+   "tags": [
+    "Human",
+    "Lightweight",
+    "Melee"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "EffectiveBeasts",
+     "name": "Effective against Beasts",
+     "description": "Deals 100% more Damage to Beasts"
+    }
+   ],
+   "bastionGold": 49,
+   "atlasGold": 125,
+   "description": "Lightweight, agile soldier. Effective against Beasts.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Maraketh/MediumPortraitFaridunSpearwoman"
+  },
+  {
+   "id": "Maraketh/MutewindWomanJavelin",
+   "name": "Faridun Javelineer",
+   "faction": "Maraketh",
+   "rank": "Regular",
+   "power": 5,
+   "life": 464,
+   "damage": 24,
+   "tags": [
+    "Human",
+    "Melee"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "ThrownWeapon",
+     "name": "Thrown Weapon",
+     "description": "Limited range but counts as Melee"
+    }
+   ],
+   "bastionGold": 54,
+   "atlasGold": 125,
+   "description": "Mid-ranged melee fighter. Can throw weapon a limited distance.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Maraketh/MediumPortraitFaridunJavelineer"
+  },
+  {
+   "id": "Maraketh/MutewindWomanSpearElite",
+   "name": "Faridun Impaler",
+   "faction": "Maraketh",
+   "rank": "Regular",
+   "power": 11,
+   "life": 752,
+   "damage": 76,
+   "tags": [
+    "Human",
+    "Melee"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "DamageLightning",
+     "name": "Lightning Damage",
+     "description": "Deals 100% more Damage to Troops Vulnerable to Lightning.\nDeals 50% less Damage to Troops Resistant to Lightning"
+    }
+   ],
+   "bastionGold": 62,
+   "atlasGold": null,
+   "description": "Powerful lightning-infused soldier. Very effective in melee combat.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Maraketh/MediumPortraitFaridunImpaler"
+  },
+  {
+   "id": "Maraketh/MutewindManSpearShield",
+   "name": "Faridun Heavy Infantry",
+   "faction": "Maraketh",
+   "rank": "Regular",
+   "power": 7,
+   "life": 1163,
+   "damage": 33,
+   "tags": [
+    "Human",
+    "Melee"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "BlocksRanged",
+     "name": "Blocks Ranged Attacks",
+     "description": "75% less Damage taken from Enemy Ranged Damage"
+    }
+   ],
+   "bastionGold": 22,
+   "atlasGold": null,
+   "description": "Elite frontline soldier. Highly effective at handling ranged fire.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Maraketh/MediumPortraitFaridunHeavyInfantry"
+  },
+  {
+   "id": "Maraketh/MutewindManDualSword",
+   "name": "Faridun Swordsman",
+   "faction": "Maraketh",
+   "rank": "Regular",
+   "power": 6,
+   "life": 352,
+   "damage": 32,
+   "tags": [
+    "Human",
+    "Melee"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "HitsTwice",
+     "name": "Hits Twice",
+     "description": "Deals Damage twice"
+    }
+   ],
+   "bastionGold": 61,
+   "atlasGold": 150,
+   "description": "Swift close-quarters troop. Performs rapid strikes against enemies.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Maraketh/MediumPortraitFaridunSwordsman"
+  },
+  {
+   "id": "Maraketh/MutewindBanditExecutioner",
+   "name": "Faridun Butcher",
+   "faction": "Maraketh",
+   "rank": "Regular",
+   "power": 13,
+   "life": 400,
+   "damage": 100,
+   "tags": [
+    "Human",
+    "Melee"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "EffectiveHumans",
+     "name": "Effective against Humans",
+     "description": "Deals 100% more Damage to Humans"
+    }
+   ],
+   "bastionGold": 69,
+   "atlasGold": null,
+   "description": "Offence-focused elite soldier. Cuts down foes in melee but has little staying power.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Maraketh/MediumPortraitFaridunButcher"
+  },
+  {
+   "id": "Maraketh/FarudinCorpseStrider",
+   "name": "Faridun Corpse Strider",
+   "faction": "Maraketh",
+   "rank": "Regular",
+   "power": 21,
+   "life": 2448,
+   "damage": 62,
+   "tags": [
+    "Undead",
+    "Melee"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "DamageLightning",
+     "name": "Lightning Damage",
+     "description": "Deals 100% more Damage to Troops Vulnerable to Lightning.\nDeals 50% less Damage to Troops Resistant to Lightning"
+    },
+    {
+     "id": "ThrownWeapon",
+     "name": "Thrown Weapon",
+     "description": "Limited range but counts as Melee"
+    }
+   ],
+   "bastionGold": 167,
+   "atlasGold": null,
+   "description": "Grotesque Undead creature. Delivers piercing lightning attacks.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Maraketh/MediumPortraitFaridunCorpseStrider"
+  },
+  {
+   "id": "Maraketh/FarudinLocustWarlock",
+   "name": "Faridun Tormentor",
+   "faction": "Maraketh",
+   "rank": "Regular",
+   "power": 7,
+   "life": 80,
+   "damage": 10,
+   "tags": [
+    "Undead",
+    "Ranged"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "DazeRanged",
+     "name": "Stupefying Swarms",
+     "description": "Dazes distant Enemy Troops, preventing them from taking actions"
+    },
+    {
+     "id": "UnholyMagic",
+     "name": "Unholy Magic",
+     "description": "Uses Unholy Magic"
+    }
+   ],
+   "bastionGold": 70,
+   "atlasGold": 175,
+   "description": "Specialised long-range caster. Dazes enemy ranged units, preventing them from fighting back.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Maraketh/MediumPortraitFaridunPlaguebringer"
+  },
+  {
+   "id": "Maraketh/FarudinLocustWarlockUpgraded",
+   "name": "Faridun Plaguebringer",
+   "faction": "Maraketh",
+   "rank": "Regular",
+   "power": 11,
+   "life": 144,
+   "damage": 18,
+   "tags": [
+    "Undead",
+    "Ranged"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "DazeRanged",
+     "name": "Stupefying Swarms",
+     "description": "Dazes distant Enemy Troops, preventing them from taking actions"
+    },
+    {
+     "id": "UnholyMagic",
+     "name": "Unholy Magic",
+     "description": "Uses Unholy Magic"
+    }
+   ],
+   "bastionGold": 36,
+   "atlasGold": null,
+   "description": "Specialised long-range caster. Dazes enemy ranged units. Creates locusts from corpses.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Maraketh/MediumPortraitFaridunPlaguebringerUpgrade"
+  },
+  {
+   "id": "Maraketh/SerpentClan",
+   "name": "Serpent Clan",
+   "faction": "Maraketh",
+   "rank": "Regular",
+   "power": 6,
+   "life": 704,
+   "damage": 28,
+   "tags": [
+    "Beast",
+    "Melee"
+   ],
+   "resistances": [
+    "LightningVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "DazesFrontline",
+     "name": "Noxious Poisons",
+     "description": "Dazes close Enemy Troops, preventing them from taking actions"
+    }
+   ],
+   "bastionGold": 57,
+   "atlasGold": 150,
+   "description": "Durable front-line Beast. Dazes enemy melee units, preventing them from fighting back.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Maraketh/MediumPortraitSerpentClan"
+  },
+  {
+   "id": "Maraketh/SerpentClanElite",
+   "name": "Bewitching Serpent",
+   "faction": "Maraketh",
+   "rank": "Regular",
+   "power": 11,
+   "life": 1360,
+   "damage": 70,
+   "tags": [
+    "Beast",
+    "Melee"
+   ],
+   "resistances": [
+    "LightningVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "DazesFrontline",
+     "name": "Noxious Poisons",
+     "description": "Dazes close Enemy Troops, preventing them from taking actions"
+    }
+   ],
+   "bastionGold": 53,
+   "atlasGold": null,
+   "description": "Durable front-line Beast. Dazes enemy melee units.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Maraketh/MediumPortraitBewitchingSerpent"
+  },
+  {
+   "id": "Maraketh/ChimeraCreature",
+   "name": "Chained Chimera",
+   "faction": "Maraketh",
+   "rank": "Regular",
+   "power": 31,
+   "life": 4912,
+   "damage": 78,
+   "tags": [
+    "Beast",
+    "Gargantuan",
+    "Melee"
+   ],
+   "resistances": [
+    "LightningVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "DamageFire",
+     "name": "Fire Damage",
+     "description": "Deals 100% more Damage to Troops Vulnerable to Fire.\nDeals 50% less Damage to Troops Resistant to Fire"
+    },
+    {
+     "id": "HitsTwice",
+     "name": "Hits Twice",
+     "description": "Deals Damage twice"
+    }
+   ],
+   "bastionGold": 310,
+   "atlasGold": 775,
+   "description": "Devastation on the battlefield. Both durable and able to rip through enemies at close range.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Maraketh/MediumPortraitChainedChimera"
+  },
+  {
+   "id": "Maraketh/ChimeraCreatureVeteran",
+   "name": "Chained Chimera",
+   "faction": "Maraketh",
+   "rank": "Veteran",
+   "power": 31,
+   "life": 4912,
+   "damage": 78,
+   "tags": [
+    "Beast",
+    "Gargantuan",
+    "Melee"
+   ],
+   "resistances": [
+    "LightningVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "DamageFire",
+     "name": "Fire Damage",
+     "description": "Deals 100% more Damage to Troops Vulnerable to Fire.\nDeals 50% less Damage to Troops Resistant to Fire"
+    },
+    {
+     "id": "HitsTwice",
+     "name": "Hits Twice",
+     "description": "Deals Damage twice"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 775,
+   "description": "Devastation on the battlefield. Both durable and able to rip through enemies at close range.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Maraketh/MediumPortraitChainedChimera"
+  },
+  {
+   "id": "Maraketh/ChimeraCreatureElite",
+   "name": "Chained Chimera",
+   "faction": "Maraketh",
+   "rank": "Elite",
+   "power": 31,
+   "life": 4912,
+   "damage": 78,
+   "tags": [
+    "Beast",
+    "Gargantuan",
+    "Melee"
+   ],
+   "resistances": [
+    "LightningVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "DamageFire",
+     "name": "Fire Damage",
+     "description": "Deals 100% more Damage to Troops Vulnerable to Fire.\nDeals 50% less Damage to Troops Resistant to Fire"
+    },
+    {
+     "id": "HitsTwice",
+     "name": "Hits Twice",
+     "description": "Deals Damage twice"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 775,
+   "description": "Devastation on the battlefield. Both durable and able to rip through enemies at close range.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Maraketh/MediumPortraitChainedChimera"
+  },
+  {
+   "id": "Karui/KaruiTrawler",
+   "name": "Tasalio Trawler",
+   "faction": "Karui",
+   "rank": "Regular",
+   "power": 7,
+   "life": 592,
+   "damage": 46,
+   "tags": [
+    "Human",
+    "Melee"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "DamageCold",
+     "name": "Cold Damage",
+     "description": "Deals 100% more Damage to Troops Vulnerable to Cold.\nDeals 50% less Damage to Troops Resistant to Cold"
+    },
+    {
+     "id": "EffectiveBeasts",
+     "name": "Effective against Beasts",
+     "description": "Deals 100% more Damage to Beasts"
+    }
+   ],
+   "bastionGold": 69,
+   "atlasGold": 175,
+   "description": "Karui melee warrior. Wields ice magic of particular effectiveness against Beasts.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Karui/MediumPortraitTasalioTrawler"
+  },
+  {
+   "id": "Karui/JadeWomanHalberd",
+   "name": "Honoured Warmaster",
+   "faction": "Karui",
+   "rank": "Regular",
+   "power": 13,
+   "life": 1568,
+   "damage": 89,
+   "tags": [
+    "Melee"
+   ],
+   "resistances": [
+    "LightningResistant"
+   ],
+   "properties": [
+    {
+     "id": "Grounded",
+     "name": "Grounded",
+     "description": "Resistant to Lightning"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": null,
+   "description": "Jade fighter. Has resistance to lightning damage.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Karui/MediumPortraitHonouredWarmaster"
+  },
+  {
+   "id": "Karui/KaruiSpearfisher",
+   "name": "Spearfisher",
+   "faction": "Karui",
+   "rank": "Regular",
+   "power": 7,
+   "life": 304,
+   "damage": 26,
+   "tags": [
+    "Human",
+    "Melee"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "EffectiveBeasts",
+     "name": "Effective against Beasts",
+     "description": "Deals 100% more Damage to Beasts"
+    },
+    {
+     "id": "ThrownWeapon",
+     "name": "Thrown Weapon",
+     "description": "Limited range but counts as Melee"
+    }
+   ],
+   "bastionGold": 71,
+   "atlasGold": 175,
+   "description": "Mid-ranged troop. Adept at hunting Beasts. Can throw weapon a limited distance.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Karui/MediumPortraitSpearfisher"
+  },
+  {
+   "id": "Karui/KaruiJadeSpearSpiritFemale",
+   "name": "Jade Spearwoman",
+   "faction": "Karui",
+   "rank": "Regular",
+   "power": 15,
+   "life": 587,
+   "damage": 80,
+   "tags": [
+    "Melee"
+   ],
+   "resistances": [
+    "LightningResistant"
+   ],
+   "properties": [
+    {
+     "id": "Grounded",
+     "name": "Grounded",
+     "description": "Resistant to Lightning"
+    },
+    {
+     "id": "ThrownWeapon",
+     "name": "Thrown Weapon",
+     "description": "Limited range but counts as Melee"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": null,
+   "description": "Aggressive mid-ranged warrioress. Has resistance to lightning damage.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Karui/MediumPortraitJadeSpearwoman"
+  },
+  {
+   "id": "Karui/LivingKaruiOneHandMace",
+   "name": "Karui Warrior",
+   "faction": "Karui",
+   "rank": "Regular",
+   "power": 6,
+   "life": 1376,
+   "damage": 32,
+   "tags": [
+    "Human",
+    "Melee"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [],
+   "bastionGold": 60,
+   "atlasGold": 150,
+   "description": "Tanky melee warrior.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Karui/MediumPortraitKaruiWarrior"
+  },
+  {
+   "id": "Karui/KaruiAxeSpirit",
+   "name": "Jade Warrior",
+   "faction": "Karui",
+   "rank": "Regular",
+   "power": 11,
+   "life": 1995,
+   "damage": 44,
+   "tags": [
+    "Melee"
+   ],
+   "resistances": [
+    "LightningResistant"
+   ],
+   "properties": [
+    {
+     "id": "Grounded",
+     "name": "Grounded",
+     "description": "Resistant to Lightning"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": null,
+   "description": "Durable ancestral warrior. Has resistance to lightning damage.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Karui/MediumPortraitJadeSpearman"
+  },
+  {
+   "id": "Karui/KaruiWarriorHorn",
+   "name": "Ancestral Hornbearer",
+   "faction": "Karui",
+   "rank": "Regular",
+   "power": 7,
+   "life": 720,
+   "damage": 40,
+   "tags": [
+    "Human",
+    "Melee"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "MotivatingPercent",
+     "name": "Inspiring",
+     "description": "[ConquerorsAligned|Aligned] Allied Troops are [ConquerorsInspired|Inspired]"
+    }
+   ],
+   "bastionGold": 72,
+   "atlasGold": 175,
+   "description": "Supportive melee warrior. Boosts the damage of aligned allies.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Karui/MediumPortraitAncestralHornbearer"
+  },
+  {
+   "id": "Karui/KaruiWarriorHornVeteran",
+   "name": "Ancestral Hornbearer",
+   "faction": "Karui",
+   "rank": "Veteran",
+   "power": 7,
+   "life": 720,
+   "damage": 40,
+   "tags": [
+    "Human",
+    "Melee"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "MotivatingPercent",
+     "name": "Inspiring",
+     "description": "[ConquerorsAligned|Aligned] Allied Troops are [ConquerorsInspired|Inspired]"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 175,
+   "description": "Supportive melee warrior. Boosts the damage of aligned allies.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Karui/MediumPortraitAncestralHornbearer"
+  },
+  {
+   "id": "Karui/KaruiWarriorHornElite",
+   "name": "Ancestral Hornbearer",
+   "faction": "Karui",
+   "rank": "Elite",
+   "power": 7,
+   "life": 720,
+   "damage": 40,
+   "tags": [
+    "Human",
+    "Melee"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "MotivatingPercent",
+     "name": "Inspiring",
+     "description": "[ConquerorsAligned|Aligned] Allied Troops are [ConquerorsInspired|Inspired]"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 175,
+   "description": "Supportive melee warrior. Boosts the damage of aligned allies.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Karui/MediumPortraitAncestralHornbearer"
+  },
+  {
+   "id": "Karui/KaruiTwoHandAxe",
+   "name": "Ancestral Warrior",
+   "faction": "Karui",
+   "rank": "Regular",
+   "power": 9,
+   "life": 1760,
+   "damage": 45,
+   "tags": [
+    "Human",
+    "Melee"
+   ],
+   "resistances": [
+    "FireVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "ArmourBreaking",
+     "name": "Breaks Shields",
+     "description": "[ConquerorsAdjacent|Adjacent] Enemy Troops cannot Block Damage"
+    }
+   ],
+   "bastionGold": 91,
+   "atlasGold": 225,
+   "description": "Disruptive warrior. Breaks through enemy shields.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Karui/MediumPortraitAncestralWarrior"
+  },
+  {
+   "id": "Karui/KaruiDemolisher",
+   "name": "Blackbark Demolisher",
+   "faction": "Karui",
+   "rank": "Regular",
+   "power": 16,
+   "life": 2928,
+   "damage": 64,
+   "tags": [
+    "Melee"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "ArmourBreaking",
+     "name": "Breaks Shields",
+     "description": "[ConquerorsAdjacent|Adjacent] Enemy Troops cannot Block Damage"
+    },
+    {
+     "id": "DamageFire",
+     "name": "Fire Damage",
+     "description": "Deals 100% more Damage to Troops Vulnerable to Fire.\nDeals 50% less Damage to Troops Resistant to Fire"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": null,
+   "description": "Disruptive molten warrior. Breaks through shields and inflicts fire damage.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Karui/MediumPortraitBlackbarkDemolisher"
+  },
+  {
+   "id": "Karui/KaruiSoulCaster",
+   "name": "Ancestral Channeler",
+   "faction": "Karui",
+   "rank": "Regular",
+   "power": 8,
+   "life": 224,
+   "damage": 31,
+   "tags": [
+    "Ranged"
+   ],
+   "resistances": [
+    "FireVulnerable",
+    "ColdVulnerable",
+    "LightningVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "Intangible",
+     "name": "Intangible",
+     "description": "90% less Physical Damage Taken"
+    },
+    {
+     "id": "DamageCold",
+     "name": "Cold Damage",
+     "description": "Deals 100% more Damage to Troops Vulnerable to Cold.\nDeals 50% less Damage to Troops Resistant to Cold"
+    }
+   ],
+   "bastionGold": 82,
+   "atlasGold": 200,
+   "description": "Spirit frost-caster. Enemy physical attacks have little effect, but is susceptible to elemental damage.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Karui/MediumPortraitAncestralChanneler"
+  },
+  {
+   "id": "Karui/KaruiSoulCasterUpgraded",
+   "name": "Ancestral Guide",
+   "faction": "Karui",
+   "rank": "Regular",
+   "power": 14,
+   "life": 480,
+   "damage": 45,
+   "tags": [
+    "Ranged"
+   ],
+   "resistances": [
+    "FireVulnerable",
+    "ColdVulnerable",
+    "LightningVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "Intangible",
+     "name": "Intangible",
+     "description": "90% less Physical Damage Taken"
+    },
+    {
+     "id": "DamageCold",
+     "name": "Cold Damage",
+     "description": "Deals 100% more Damage to Troops Vulnerable to Cold.\nDeals 50% less Damage to Troops Resistant to Cold"
+    },
+    {
+     "id": "AlliesIntangible",
+     "name": "Spirit Guide",
+     "description": "Allied Troops in front are Intangible"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": null,
+   "description": "Spirit frost-caster. Guides allies in front to the spirit realm, making them intangible.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Karui/MediumPortraitAncestralChannelerUpgrade"
+  },
+  {
+   "id": "Karui/KaruiHulk",
+   "name": "Primal Spirit",
+   "faction": "Karui",
+   "rank": "Regular",
+   "power": 10,
+   "life": 1560,
+   "damage": 70,
+   "tags": [
+    "Beast",
+    "Melee"
+   ],
+   "resistances": [
+    "LightningVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "Unstoppable",
+     "name": "Unstoppable",
+     "description": "Cannot be Dazed"
+    }
+   ],
+   "bastionGold": 99,
+   "atlasGold": 250,
+   "description": "Indomitable Beast. Cannot be halted by enemy daze abilities.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Karui/MediumPortraitPrimalSpirit"
+  },
+  {
+   "id": "Karui/KaruiCalderaRavager",
+   "name": "Ngamahu Ravager",
+   "faction": "Karui",
+   "rank": "Regular",
+   "power": 16,
+   "life": 1880,
+   "damage": 90,
+   "tags": [
+    "Beast",
+    "Melee"
+   ],
+   "resistances": [
+    "LightningVulnerable"
+   ],
+   "properties": [
+    {
+     "id": "Unstoppable",
+     "name": "Unstoppable",
+     "description": "Cannot be Dazed"
+    },
+    {
+     "id": "DamageFire",
+     "name": "Fire Damage",
+     "description": "Deals 100% more Damage to Troops Vulnerable to Fire.\nDeals 50% less Damage to Troops Resistant to Fire"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": null,
+   "description": "Mighty Karui War-Beast. Deals devastating fire-infused slams and is immune to being dazed.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Karui/MediumPortraitNgamahuRavager"
+  },
+  {
+   "id": "Karui/KaruiCalderaRavagerUpgraded",
+   "name": "Ngamahu Devastator",
+   "faction": "Karui",
+   "rank": "Regular",
+   "power": 26,
+   "life": 1936,
+   "damage": 152,
+   "tags": [
+    "Beast",
+    "Melee"
+   ],
+   "resistances": [
+    "LightningVulnerable",
+    "FireResistant"
+   ],
+   "properties": [
+    {
+     "id": "Unstoppable",
+     "name": "Unstoppable",
+     "description": "Cannot be Dazed"
+    },
+    {
+     "id": "DamageFire",
+     "name": "Fire Damage",
+     "description": "Deals 100% more Damage to Troops Vulnerable to Fire.\nDeals 50% less Damage to Troops Resistant to Fire"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": null,
+   "description": "Mighty Karui War-Beast. Deals devastating fire-infused slams and is immune to being dazed.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Karui/MediumPortraitNgamahuRavagerUpgrade"
+  },
+  {
+   "id": "Vampire/Ghoul",
+   "name": "Skulking Ghoul",
+   "faction": "None",
+   "rank": "Regular",
+   "power": 1,
+   "life": 144,
+   "damage": 8,
+   "tags": [
+    "Undead",
+    "Melee"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "Vampiric",
+     "name": "Vampiric",
+     "description": "20% more Damage and Life for each other Vampiric army placement"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 25,
+   "description": "Weak Undead monster. Easy to amass.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitGhoul"
+  },
+  {
+   "id": "Vampire/GhoulVeteran",
+   "name": "Skulking Ghoul",
+   "faction": "None",
+   "rank": "Veteran",
+   "power": 1,
+   "life": 144,
+   "damage": 8,
+   "tags": [
+    "Undead",
+    "Melee"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "Vampiric",
+     "name": "Vampiric",
+     "description": "20% more Damage and Life for each other Vampiric army placement"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 25,
+   "description": "Weak Undead monster. Easy to amass.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitGhoul"
+  },
+  {
+   "id": "Vampire/GhoulElite",
+   "name": "Skulking Ghoul",
+   "faction": "None",
+   "rank": "Elite",
+   "power": 1,
+   "life": 144,
+   "damage": 8,
+   "tags": [
+    "Undead",
+    "Melee"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "Vampiric",
+     "name": "Vampiric",
+     "description": "20% more Damage and Life for each other Vampiric army placement"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 25,
+   "description": "Weak Undead monster. Easy to amass.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Neutral/MediumPortraitGhoul"
+  },
+  {
+   "id": "Vampire/WingedCreature",
+   "name": "Winged Horror",
+   "faction": "Vampire",
+   "rank": "Regular",
+   "power": 4,
+   "life": 64,
+   "damage": 16,
+   "tags": [
+    "Undead",
+    "Ranged"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "Vampiric",
+     "name": "Vampiric",
+     "description": "20% more Damage and Life for each other Vampiric army placement"
+    },
+    {
+     "id": "DamageLightning",
+     "name": "Lightning Damage",
+     "description": "Deals 100% more Damage to Troops Vulnerable to Lightning.\nDeals 50% less Damage to Troops Resistant to Lightning"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 100,
+   "description": "Undead ranged creature. Inflicts lightning damage.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Vampires/MediumPortraitWinged"
+  },
+  {
+   "id": "Vampire/WingedCreatureVeteran",
+   "name": "Winged Horror",
+   "faction": "Vampire",
+   "rank": "Veteran",
+   "power": 4,
+   "life": 64,
+   "damage": 16,
+   "tags": [
+    "Undead",
+    "Ranged"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "Vampiric",
+     "name": "Vampiric",
+     "description": "20% more Damage and Life for each other Vampiric army placement"
+    },
+    {
+     "id": "DamageLightning",
+     "name": "Lightning Damage",
+     "description": "Deals 100% more Damage to Troops Vulnerable to Lightning.\nDeals 50% less Damage to Troops Resistant to Lightning"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 100,
+   "description": "Undead ranged creature. Inflicts lightning damage.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Vampires/MediumPortraitWinged"
+  },
+  {
+   "id": "Vampire/WingedCreatureElite",
+   "name": "Winged Horror",
+   "faction": "Vampire",
+   "rank": "Elite",
+   "power": 4,
+   "life": 64,
+   "damage": 16,
+   "tags": [
+    "Undead",
+    "Ranged"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "Vampiric",
+     "name": "Vampiric",
+     "description": "20% more Damage and Life for each other Vampiric army placement"
+    },
+    {
+     "id": "DamageLightning",
+     "name": "Lightning Damage",
+     "description": "Deals 100% more Damage to Troops Vulnerable to Lightning.\nDeals 50% less Damage to Troops Resistant to Lightning"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 100,
+   "description": "Undead ranged creature. Inflicts lightning damage.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Vampires/MediumPortraitWinged"
+  },
+  {
+   "id": "Vampire/BloodHorde",
+   "name": "Blood Horde",
+   "faction": "Vampire",
+   "rank": "Regular",
+   "power": 7,
+   "life": 1392,
+   "damage": 44,
+   "tags": [
+    "Undead",
+    "Melee"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "Vampiric",
+     "name": "Vampiric",
+     "description": "20% more Damage and Life for each other Vampiric army placement"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 175,
+   "description": "An unruly horde, thirsty for blood.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Vampires/MediumPortraitCretin"
+  },
+  {
+   "id": "Vampire/BloodHordeUpgraded",
+   "name": "Blood Army",
+   "faction": "Vampire",
+   "rank": "Regular",
+   "power": 14,
+   "life": 2304,
+   "damage": 103,
+   "tags": [
+    "Undead",
+    "Melee"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "Vampiric",
+     "name": "Vampiric",
+     "description": "20% more Damage and Life for each other Vampiric army placement"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 350,
+   "description": "Commanded by a Courtesan, their bloodlust is deadly when well directed.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Vampires/MediumPortraitCourtesanUpgrade"
+  },
+  {
+   "id": "Vampire/ChimeraElite",
+   "name": "Sanguar Chimera",
+   "faction": "Vampire",
+   "rank": "Regular",
+   "power": 36,
+   "life": 3600,
+   "damage": 125,
+   "tags": [
+    "Undead",
+    "Melee"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "Vampiric",
+     "name": "Vampiric",
+     "description": "20% more Damage and Life for each other Vampiric army placement"
+    },
+    {
+     "id": "Unleashed",
+     "name": "Unleashed",
+     "description": "100% more Damage and Life if there are no [ConquerorsAdjacent|Adjacent] Allied Troops"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 900,
+   "description": "An undead monstrosity. When it has room to run rampant it shows no mercy.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Vampires/MediumPortraitChimera"
+  },
+  {
+   "id": "Vampire/ChimeraEliteVeteran",
+   "name": "Sanguar Chimera",
+   "faction": "Vampire",
+   "rank": "Veteran",
+   "power": 36,
+   "life": 3600,
+   "damage": 125,
+   "tags": [
+    "Undead",
+    "Melee"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "Vampiric",
+     "name": "Vampiric",
+     "description": "20% more Damage and Life for each other Vampiric army placement"
+    },
+    {
+     "id": "Unleashed",
+     "name": "Unleashed",
+     "description": "100% more Damage and Life if there are no [ConquerorsAdjacent|Adjacent] Allied Troops"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 900,
+   "description": "An undead monstrosity. When it has room to run rampant it shows no mercy.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Vampires/MediumPortraitChimera"
+  },
+  {
+   "id": "Vampire/ChimeraEliteElite",
+   "name": "Sanguar Chimera",
+   "faction": "Vampire",
+   "rank": "Elite",
+   "power": 36,
+   "life": 3600,
+   "damage": 125,
+   "tags": [
+    "Undead",
+    "Melee"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "Vampiric",
+     "name": "Vampiric",
+     "description": "20% more Damage and Life for each other Vampiric army placement"
+    },
+    {
+     "id": "Unleashed",
+     "name": "Unleashed",
+     "description": "100% more Damage and Life if there are no [ConquerorsAdjacent|Adjacent] Allied Troops"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 900,
+   "description": "An undead monstrosity. When it has room to run rampant it shows no mercy.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Vampires/MediumPortraitChimera"
+  },
+  {
+   "id": "Vampire/StigmataArcher",
+   "name": "Bloodbound Archer",
+   "faction": "Vampire",
+   "rank": "Regular",
+   "power": 13,
+   "life": 160,
+   "damage": 40,
+   "tags": [
+    "Undead",
+    "Ranged"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "Vampiric",
+     "name": "Vampiric",
+     "description": "20% more Damage and Life for each other Vampiric army placement"
+    },
+    {
+     "id": "SiphoningShot",
+     "name": "Siphoning Shot",
+     "description": "[ConquerorsAligned|Aligned] Enemy Troops are [ConquerorsSiphoned|Siphoned]"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 325,
+   "description": "Deadly archer. Drains the life force of opposing foes, weakening them before the battle starts.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Vampires/MediumPortraitArcher"
+  },
+  {
+   "id": "Vampire/StigmataArcherVeteran",
+   "name": "Bloodbound Archer",
+   "faction": "Vampire",
+   "rank": "Veteran",
+   "power": 13,
+   "life": 160,
+   "damage": 40,
+   "tags": [
+    "Undead",
+    "Ranged"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "Vampiric",
+     "name": "Vampiric",
+     "description": "20% more Damage and Life for each other Vampiric army placement"
+    },
+    {
+     "id": "SiphoningShot",
+     "name": "Siphoning Shot",
+     "description": "[ConquerorsAligned|Aligned] Enemy Troops are [ConquerorsSiphoned|Siphoned]"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 325,
+   "description": "Deadly archer. Drains the life force of opposing foes, weakening them before the battle starts.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Vampires/MediumPortraitArcher"
+  },
+  {
+   "id": "Vampire/StigmataArcherElite",
+   "name": "Bloodbound Archer",
+   "faction": "Vampire",
+   "rank": "Elite",
+   "power": 13,
+   "life": 160,
+   "damage": 40,
+   "tags": [
+    "Undead",
+    "Ranged"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "Vampiric",
+     "name": "Vampiric",
+     "description": "20% more Damage and Life for each other Vampiric army placement"
+    },
+    {
+     "id": "SiphoningShot",
+     "name": "Siphoning Shot",
+     "description": "[ConquerorsAligned|Aligned] Enemy Troops are [ConquerorsSiphoned|Siphoned]"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 325,
+   "description": "Deadly archer. Drains the life force of opposing foes, weakening them before the battle starts.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Vampires/MediumPortraitArcher"
+  },
+  {
+   "id": "Vampire/ExecratusSpear",
+   "name": "Execratus Poleaxe",
+   "faction": "Vampire",
+   "rank": "Regular",
+   "power": 7,
+   "life": 328,
+   "damage": 21,
+   "tags": [
+    "Undead",
+    "Melee"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "Vampiric",
+     "name": "Vampiric",
+     "description": "20% more Damage and Life for each other Vampiric army placement"
+    },
+    {
+     "id": "NeverRemoved",
+     "name": "Undying",
+     "description": "Not removed from army on death"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 175,
+   "description": "The true form of undead. You may remove their head and burn their bodies, but they always return.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Vampires/MediumPortraitSpearwoman"
+  },
+  {
+   "id": "Vampire/ExecratusSpearVeteran",
+   "name": "Execratus Poleaxe",
+   "faction": "Vampire",
+   "rank": "Veteran",
+   "power": 7,
+   "life": 328,
+   "damage": 21,
+   "tags": [
+    "Undead",
+    "Melee"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "Vampiric",
+     "name": "Vampiric",
+     "description": "20% more Damage and Life for each other Vampiric army placement"
+    },
+    {
+     "id": "NeverRemoved",
+     "name": "Undying",
+     "description": "Not removed from army on death"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 175,
+   "description": "The true form of undead. You may remove their head and burn their bodies, but they always return.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Vampires/MediumPortraitSpearwoman"
+  },
+  {
+   "id": "Vampire/ExecratusSpearElite",
+   "name": "Execratus Poleaxe",
+   "faction": "Vampire",
+   "rank": "Elite",
+   "power": 7,
+   "life": 328,
+   "damage": 21,
+   "tags": [
+    "Undead",
+    "Melee"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "Vampiric",
+     "name": "Vampiric",
+     "description": "20% more Damage and Life for each other Vampiric army placement"
+    },
+    {
+     "id": "NeverRemoved",
+     "name": "Undying",
+     "description": "Not removed from army on death"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 175,
+   "description": "The true form of undead. You may remove their head and burn their bodies, but they always return.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Vampires/MediumPortraitSpearwoman"
+  },
+  {
+   "id": "Vampire/StigmataAxe",
+   "name": "Bloodbound Axewielder",
+   "faction": "Vampire",
+   "rank": "Regular",
+   "power": 13,
+   "life": 1616,
+   "damage": 280,
+   "tags": [
+    "Undead",
+    "Melee"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "Vampiric",
+     "name": "Vampiric",
+     "description": "20% more Damage and Life for each other Vampiric army placement"
+    },
+    {
+     "id": "AlwaysRemoved",
+     "name": "Martyr",
+     "description": "Dies at the end of battle"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 325,
+   "description": "Explosive warriors. Their very life force is consumed as they fight, leaving empty husks after the battle.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Vampires/MediumPortraitAxe"
+  },
+  {
+   "id": "Vampire/StigmataAxeVeteran",
+   "name": "Bloodbound Axewielder",
+   "faction": "Vampire",
+   "rank": "Veteran",
+   "power": 13,
+   "life": 1616,
+   "damage": 280,
+   "tags": [
+    "Undead",
+    "Melee"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "Vampiric",
+     "name": "Vampiric",
+     "description": "20% more Damage and Life for each other Vampiric army placement"
+    },
+    {
+     "id": "AlwaysRemoved",
+     "name": "Martyr",
+     "description": "Dies at the end of battle"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 325,
+   "description": "Explosive warriors. Their very life force is consumed as they fight, leaving empty husks after the battle.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Vampires/MediumPortraitAxe"
+  },
+  {
+   "id": "Vampire/StigmataAxeElite",
+   "name": "Bloodbound Axewielder",
+   "faction": "Vampire",
+   "rank": "Elite",
+   "power": 13,
+   "life": 1616,
+   "damage": 280,
+   "tags": [
+    "Undead",
+    "Melee"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "Vampiric",
+     "name": "Vampiric",
+     "description": "20% more Damage and Life for each other Vampiric army placement"
+    },
+    {
+     "id": "AlwaysRemoved",
+     "name": "Martyr",
+     "description": "Dies at the end of battle"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 325,
+   "description": "Explosive warriors. Their very life force is consumed as they fight, leaving empty husks after the battle.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Vampires/MediumPortraitAxe"
+  },
+  {
+   "id": "Vampire/Cleric",
+   "name": "Bloodbound Priest",
+   "faction": "Vampire",
+   "rank": "Regular",
+   "power": 15,
+   "life": 2160,
+   "damage": 40,
+   "tags": [
+    "Undead",
+    "Ranged"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "Vampiric",
+     "name": "Vampiric",
+     "description": "20% more Damage and Life for each other Vampiric army placement"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 375,
+   "description": "Supportive caster.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Vampires/MediumPortraitCleric"
+  },
+  {
+   "id": "Vampire/ClericVeteran",
+   "name": "Bloodbound Priest",
+   "faction": "Vampire",
+   "rank": "Veteran",
+   "power": 15,
+   "life": 2160,
+   "damage": 40,
+   "tags": [
+    "Undead",
+    "Ranged"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "Vampiric",
+     "name": "Vampiric",
+     "description": "20% more Damage and Life for each other Vampiric army placement"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 375,
+   "description": "Supportive caster.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Vampires/MediumPortraitCleric"
+  },
+  {
+   "id": "Vampire/ClericElite",
+   "name": "Bloodbound Priest",
+   "faction": "Vampire",
+   "rank": "Elite",
+   "power": 15,
+   "life": 2160,
+   "damage": 40,
+   "tags": [
+    "Undead",
+    "Ranged"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "Vampiric",
+     "name": "Vampiric",
+     "description": "20% more Damage and Life for each other Vampiric army placement"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 375,
+   "description": "Supportive caster.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Vampires/MediumPortraitCleric"
+  },
+  {
+   "id": "Vampire/Officer",
+   "name": "Bloodbound Officer",
+   "faction": "Vampire",
+   "rank": "Regular",
+   "power": 10,
+   "life": 1664,
+   "damage": 48,
+   "tags": [
+    "Undead",
+    "Melee"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "Vampiric",
+     "name": "Vampiric",
+     "description": "20% more Damage and Life for each other Vampiric army placement"
+    },
+    {
+     "id": "BuffAlliedLife",
+     "name": "Enduring",
+     "description": "[ConquerorsAdjacent|Adjacent] Allied Troops have [ConquerorsEndurance|Endurance]"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 250,
+   "description": "Inspiring leaders. Their words strengthen the flesh of their allies.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Vampires/MediumPortraitOfficer"
+  },
+  {
+   "id": "Vampire/OfficerUpgraded",
+   "name": "Bloodbound Retinue",
+   "faction": "Vampire",
+   "rank": "Regular",
+   "power": 15,
+   "life": 2800,
+   "damage": 100,
+   "tags": [
+    "Undead",
+    "Melee"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "Vampiric",
+     "name": "Vampiric",
+     "description": "20% more Damage and Life for each other Vampiric army placement"
+    },
+    {
+     "id": "BuffAlliedLife",
+     "name": "Enduring",
+     "description": "[ConquerorsAdjacent|Adjacent] Allied Troops have [ConquerorsEndurance|Endurance]"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 375,
+   "description": "Led by a Blood Knight. Inspiring leaders become formidable combatants in their own right.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Vampires/MediumPortraitKnightUpgrade"
+  },
+  {
+   "id": "Vampire/Zealot",
+   "name": "Bloodbound Soldier",
+   "faction": "Vampire",
+   "rank": "Regular",
+   "power": 6,
+   "life": 918,
+   "damage": 32,
+   "tags": [
+    "Undead",
+    "Melee"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "Vampiric",
+     "name": "Vampiric",
+     "description": "20% more Damage and Life for each other Vampiric army placement"
+    },
+    {
+     "id": "BlocksRanged",
+     "name": "Blocks Ranged Attacks",
+     "description": "75% less Damage taken from Enemy Ranged Damage"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 150,
+   "description": "A disposable front line. The weakest vampires are given shields and used to soak enemy fire.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Vampires/MediumPortraitSoldier"
+  },
+  {
+   "id": "Vampire/ZealotVeteran",
+   "name": "Bloodbound Soldier",
+   "faction": "Vampire",
+   "rank": "Veteran",
+   "power": 6,
+   "life": 918,
+   "damage": 32,
+   "tags": [
+    "Undead",
+    "Melee"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "Vampiric",
+     "name": "Vampiric",
+     "description": "20% more Damage and Life for each other Vampiric army placement"
+    },
+    {
+     "id": "BlocksRanged",
+     "name": "Blocks Ranged Attacks",
+     "description": "75% less Damage taken from Enemy Ranged Damage"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 150,
+   "description": "A disposable front line. The weakest vampires are given shields and used to soak enemy fire.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Vampires/MediumPortraitSoldier"
+  },
+  {
+   "id": "Vampire/ZealotElite",
+   "name": "Bloodbound Soldier",
+   "faction": "Vampire",
+   "rank": "Elite",
+   "power": 6,
+   "life": 918,
+   "damage": 32,
+   "tags": [
+    "Undead",
+    "Melee"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "Vampiric",
+     "name": "Vampiric",
+     "description": "20% more Damage and Life for each other Vampiric army placement"
+    },
+    {
+     "id": "BlocksRanged",
+     "name": "Blocks Ranged Attacks",
+     "description": "75% less Damage taken from Enemy Ranged Damage"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 150,
+   "description": "A disposable front line. The weakest vampires are given shields and used to soak enemy fire.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Vampires/MediumPortraitSoldier"
+  },
+  {
+   "id": "Vampire/WereWyvern",
+   "name": "Wyvern Bat",
+   "faction": "Vampire",
+   "rank": "Regular",
+   "power": 25,
+   "life": 2816,
+   "damage": 87,
+   "tags": [
+    "Undead",
+    "Melee"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "Vampiric",
+     "name": "Vampiric",
+     "description": "20% more Damage and Life for each other Vampiric army placement"
+    },
+    {
+     "id": "DazesFrontline",
+     "name": "Noxious Poisons",
+     "description": "Dazes close Enemy Troops, preventing them from taking actions"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 625,
+   "description": "Unnerving creatures. An overwhelming screech dazes enemies in front of them.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Vampires/MediumPortraitBat"
+  },
+  {
+   "id": "Vampire/WereWyvernVeteran",
+   "name": "Wyvern Bat",
+   "faction": "Vampire",
+   "rank": "Veteran",
+   "power": 25,
+   "life": 2816,
+   "damage": 87,
+   "tags": [
+    "Undead",
+    "Melee"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "Vampiric",
+     "name": "Vampiric",
+     "description": "20% more Damage and Life for each other Vampiric army placement"
+    },
+    {
+     "id": "DazesFrontline",
+     "name": "Noxious Poisons",
+     "description": "Dazes close Enemy Troops, preventing them from taking actions"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 625,
+   "description": "Unnerving creatures. An overwhelming screech dazes enemies in front of them.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Vampires/MediumPortraitBat"
+  },
+  {
+   "id": "Vampire/WereWyvernElite",
+   "name": "Wyvern Bat",
+   "faction": "Vampire",
+   "rank": "Elite",
+   "power": 25,
+   "life": 2816,
+   "damage": 87,
+   "tags": [
+    "Undead",
+    "Melee"
+   ],
+   "resistances": [],
+   "properties": [
+    {
+     "id": "Vampiric",
+     "name": "Vampiric",
+     "description": "20% more Damage and Life for each other Vampiric army placement"
+    },
+    {
+     "id": "DazesFrontline",
+     "name": "Noxious Poisons",
+     "description": "Dazes close Enemy Troops, preventing them from taking actions"
+    }
+   ],
+   "bastionGold": null,
+   "atlasGold": 625,
+   "description": "Unnerving creatures. An overwhelming screech dazes enemies in front of them.",
+   "portrait": "Art/2DArt/UIImages/InGame/Conquerors/Portraits/Vampires/MediumPortraitBat"
+  }
+ ],
+ "missions": [
+  {
+   "id": "Conquerors_G1Q1_ForestOutpost",
+   "name": "Forest Outpost",
+   "act": 1,
+   "kind": "campaign",
+   "requiredPower": 42,
+   "supplies": 10,
+   "enemies": [
+    {
+     "troop": "Ezomyte/CourtGuards/CourtGuard",
+     "count": 7,
+     "row": "front",
+     "column": 0
+    },
+    {
+     "troop": "Ezomyte/CourtGuardArcher",
+     "count": 8,
+     "row": "back",
+     "column": 0
+    },
+    {
+     "troop": "Ezomyte/CourtGuards/CourtGuard",
+     "count": 9,
+     "row": "front",
+     "column": 1
+    }
+   ]
+  },
+  {
+   "id": "Conquerors_G1Q2_OppressedVillage",
+   "name": "Corrupted Hamlet",
+   "act": 1,
+   "kind": "campaign",
+   "requiredPower": 80,
+   "supplies": 35,
+   "enemies": [
+    {
+     "troop": "Ezomyte/CourtGuards/CourtGuard",
+     "count": 10,
+     "row": "front",
+     "column": 0
+    },
+    {
+     "troop": "Ezomyte/CourtGuardArcher",
+     "count": 10,
+     "row": "back",
+     "column": 0
+    },
+    {
+     "troop": "Ezomyte/LivingMercenary",
+     "count": 13,
+     "row": "front",
+     "column": 1
+    }
+   ]
+  },
+  {
+   "id": "Conquerors_G1Q3_ThreatenedVillage",
+   "name": "Threatened Village",
+   "act": 1,
+   "kind": "campaign",
+   "requiredPower": 114,
+   "supplies": 55,
+   "enemies": [
+    {
+     "troop": "Ezomyte/CourtGuards/CourtGuard",
+     "count": 12,
+     "row": "front",
+     "column": 1
+    },
+    {
+     "troop": "Ezomyte/CourtGuardArcher",
+     "count": 18,
+     "row": "back",
+     "column": 1
+    },
+    {
+     "troop": "Ezomyte/LivingMercenary",
+     "count": 15,
+     "row": "front",
+     "column": 0
+    },
+    {
+     "troop": "Ezomyte/CorruptedEliteGuard",
+     "count": 3,
+     "row": "back",
+     "column": 0
+    }
+   ]
+  },
+  {
+   "id": "Conquerors_G1Q4_CrimsonCemetary",
+   "name": "Crimson Cemetery",
+   "act": 1,
+   "kind": "campaign",
+   "requiredPower": 81,
+   "supplies": 40,
+   "enemies": [
+    {
+     "troop": "Factionless/GargoyleGolem",
+     "count": 6,
+     "row": "front",
+     "column": 1
+    },
+    {
+     "troop": "Vampire/Ghoul",
+     "count": 37,
+     "row": "front",
+     "column": 0
+    },
+    {
+     "troop": "Factionless/SpinedNecromancer",
+     "count": 9,
+     "row": "back",
+     "column": 1
+    },
+    {
+     "troop": "Vampire/Ghoul",
+     "count": 43,
+     "row": "back",
+     "column": 0
+    }
+   ]
+  },
+  {
+   "id": "Conquerors_G1Q5_OghamPrison",
+   "name": "Ogham Prison",
+   "act": 1,
+   "kind": "campaign",
+   "requiredPower": 220,
+   "supplies": 75,
+   "enemies": [
+    {
+     "troop": "Ezomyte/CourtGuards/CourtGuard",
+     "count": 28,
+     "row": "front",
+     "column": 0
+    },
+    {
+     "troop": "Ezomyte/CourtGuardArcher",
+     "count": 9,
+     "row": "back",
+     "column": 0
+    },
+    {
+     "troop": "Vampire/Ghoul",
+     "count": 67,
+     "row": "front",
+     "column": 2
+    },
+    {
+     "troop": "Vampire/Ghoul",
+     "count": 40,
+     "row": "back",
+     "column": 2
+    },
+    {
+     "troop": "Ezomyte/LivingMercenary",
+     "count": 9,
+     "row": "front",
+     "column": 1
+    },
+    {
+     "troop": "Ezomyte/CorruptedEliteGuard",
+     "count": 13,
+     "row": "back",
+     "column": 1
+    }
+   ]
+  },
+  {
+   "id": "EzomyteCastle",
+   "name": "",
+   "act": null,
+   "kind": "castle",
+   "requiredPower": 0,
+   "supplies": 0,
+   "enemies": []
+  },
+  {
+   "id": "MarakethCastle",
+   "name": "",
+   "act": null,
+   "kind": "castle",
+   "requiredPower": 0,
+   "supplies": 0,
+   "enemies": []
+  },
+  {
+   "id": "Conquerors_G2Q1_Caravan",
+   "name": "Bandit Caravan",
+   "act": 2,
+   "kind": "campaign",
+   "requiredPower": 157,
+   "supplies": 100,
+   "enemies": [
+    {
+     "troop": "Maraketh/MutewindBanditExecutioner",
+     "count": 4,
+     "row": "front",
+     "column": 0
+    },
+    {
+     "troop": "Maraketh/MutewindWomanJavelin",
+     "count": 19,
+     "row": "front",
+     "column": 2
+    },
+    {
+     "troop": "Maraketh/MutewindWomanSpear",
+     "count": 14,
+     "row": "back",
+     "column": 2
+    },
+    {
+     "troop": "Maraketh/MutewindManSpearShield",
+     "count": 12,
+     "row": "front",
+     "column": 1
+    },
+    {
+     "troop": "Maraketh/MutewindWomanJavelin",
+     "count": 9,
+     "row": "back",
+     "column": 1
+    }
+   ]
+  },
+  {
+   "id": "Conquerors_G2Q2_WaterTemple",
+   "name": "Sacred Temple",
+   "act": 2,
+   "kind": "campaign",
+   "requiredPower": 306,
+   "supplies": 150,
+   "enemies": [
+    {
+     "troop": "Maraketh/SerpentClanElite",
+     "count": 9,
+     "row": "front",
+     "column": 0
+    },
+    {
+     "troop": "Maraketh/FarudinLocustWarlock",
+     "count": 7,
+     "row": "back",
+     "column": 0
+    },
+    {
+     "troop": "Maraketh/MutewindWomanJavelin",
+     "count": 9,
+     "row": "front",
+     "column": 1
+    },
+    {
+     "troop": "Maraketh/FarudinLocustWarlock",
+     "count": 15,
+     "row": "back",
+     "column": 1
+    },
+    {
+     "troop": "Maraketh/MutewindManDualSword",
+     "count": 10,
+     "row": "front",
+     "column": 2
+    },
+    {
+     "troop": "Maraketh/MutewindWomanJavelin",
+     "count": 15,
+     "row": "back",
+     "column": 2
+    },
+    {
+     "troop": "Maraketh/SerpentClanElite",
+     "count": 9,
+     "row": "front",
+     "column": 3
+    }
+   ]
+  },
+  {
+   "id": "Conquerors_G2Q3_FaridunQimah",
+   "name": "Arid Reservoir",
+   "act": 2,
+   "kind": "campaign",
+   "requiredPower": 395,
+   "supplies": 200,
+   "enemies": [
+    {
+     "troop": "Maraketh/FarudinCorpseStrider",
+     "count": 6,
+     "row": "front",
+     "column": 0
+    },
+    {
+     "troop": "Maraketh/MutewindManSpearShield",
+     "count": 26,
+     "row": "front",
+     "column": 1
+    },
+    {
+     "troop": "Maraketh/MutewindWomanJavelin",
+     "count": 14,
+     "row": "back",
+     "column": 1
+    },
+    {
+     "troop": "Maraketh/MutewindManSpearShield",
+     "count": 19,
+     "row": "front",
+     "column": 2
+    },
+    {
+     "troop": "Maraketh/MutewindBanditExecutioner",
+     "count": 7,
+     "row": "back",
+     "column": 2
+    },
+    {
+     "troop": "Maraketh/FarudinCorpseStrider",
+     "count": 2,
+     "row": "back",
+     "column": 3
+    },
+    {
+     "troop": "Maraketh/MutewindWomanJavelin",
+     "count": 15,
+     "row": "front",
+     "column": 3
+    }
+   ]
+  },
+  {
+   "id": "Conquerors_G2Q4_SerpentClan",
+   "name": "Serpent Clan Stronghold",
+   "act": 2,
+   "kind": "campaign",
+   "requiredPower": 288,
+   "supplies": 125,
+   "enemies": [
+    {
+     "troop": "Factionless/BoneCultistShield",
+     "count": 11,
+     "row": "front",
+     "column": 0
+    },
+    {
+     "troop": "Maraketh/SerpentClanElite",
+     "count": 4,
+     "row": "back",
+     "column": 0
+    },
+    {
+     "troop": "Maraketh/SerpentClan",
+     "count": 10,
+     "row": "front",
+     "column": 1
+    },
+    {
+     "troop": "Maraketh/SerpentClanElite",
+     "count": 7,
+     "row": "back",
+     "column": 1
+    },
+    {
+     "troop": "Maraketh/SerpentClan",
+     "count": 15,
+     "row": "front",
+     "column": 2
+    },
+    {
+     "troop": "Maraketh/SerpentClanElite",
+     "count": 6,
+     "row": "back",
+     "column": 2
+    },
+    {
+     "troop": "Maraketh/SerpentClan",
+     "count": 14,
+     "row": "front",
+     "column": 3
+    },
+    {
+     "troop": "Maraketh/SerpentClanElite",
+     "count": 2,
+     "row": "back",
+     "column": 3
+    }
+   ]
+  },
+  {
+   "id": "Conquerors_G2Q5_FaridunGates",
+   "name": "Fortified Gate",
+   "act": 2,
+   "kind": "campaign",
+   "requiredPower": 261,
+   "supplies": 125,
+   "enemies": [
+    {
+     "troop": "Maraketh/MutewindWomanJavelin",
+     "count": 15,
+     "row": "front",
+     "column": 0
+    },
+    {
+     "troop": "Maraketh/FarudinLocustWarlock",
+     "count": 5,
+     "row": "back",
+     "column": 0
+    },
+    {
+     "troop": "Maraketh/MutewindWomanJavelin",
+     "count": 18,
+     "row": "back",
+     "column": 1
+    },
+    {
+     "troop": "Maraketh/MutewindWomanSpear",
+     "count": 10,
+     "row": "front",
+     "column": 2
+    },
+    {
+     "troop": "Maraketh/FarudinLocustWarlock",
+     "count": 7,
+     "row": "back",
+     "column": 2
+    },
+    {
+     "troop": "Maraketh/MutewindWomanSpear",
+     "count": 15,
+     "row": "front",
+     "column": 3
+    },
+    {
+     "troop": "Maraketh/MutewindWomanJavelin",
+     "count": 7,
+     "row": "back",
+     "column": 3
+    }
+   ]
+  },
+  {
+   "id": "Conquerors_G3Q1_Carver",
+   "name": "Azak Village",
+   "act": 3,
+   "kind": "campaign",
+   "requiredPower": 402,
+   "supplies": 275,
+   "enemies": [
+    {
+     "troop": "Factionless/VaalSavageDagger",
+     "count": 52,
+     "row": "front",
+     "column": 0
+    },
+    {
+     "troop": "Factionless/VaalSavageShaman",
+     "count": 9,
+     "row": "back",
+     "column": 0
+    },
+    {
+     "troop": "Factionless/VaalSavageGiant",
+     "count": 14,
+     "row": "front",
+     "column": 1
+    },
+    {
+     "troop": "Factionless/VaalSavageGiant",
+     "count": 9,
+     "row": "front",
+     "column": 2
+    },
+    {
+     "troop": "Factionless/VaalSavageShaman",
+     "count": 19,
+     "row": "back",
+     "column": 2
+    },
+    {
+     "troop": "Factionless/VaalSavageDagger",
+     "count": 29,
+     "row": "front",
+     "column": 3
+    },
+    {
+     "troop": "Factionless/VaalSavageSpearThrower",
+     "count": 20,
+     "row": "back",
+     "column": 3
+    }
+   ]
+  },
+  {
+   "id": "Conquerors_G3Q2_Ziggurat",
+   "name": "Imperilled Encampment",
+   "act": 3,
+   "kind": "campaign",
+   "requiredPower": 340,
+   "supplies": 225,
+   "enemies": [
+    {
+     "troop": "Factionless/VaalSavageSpearThrower",
+     "count": 23,
+     "row": "front",
+     "column": 0
+    },
+    {
+     "troop": "Factionless/VaalSavageShaman",
+     "count": 14,
+     "row": "back",
+     "column": 0
+    },
+    {
+     "troop": "Factionless/VaalSavageDagger",
+     "count": 10,
+     "row": "front",
+     "column": 1
+    },
+    {
+     "troop": "Factionless/VaalSavageShaman",
+     "count": 18,
+     "row": "back",
+     "column": 1
+    },
+    {
+     "troop": "Factionless/VaalSavageDagger",
+     "count": 18,
+     "row": "front",
+     "column": 2
+    },
+    {
+     "troop": "Factionless/VaalSavageSpearThrower",
+     "count": 21,
+     "row": "back",
+     "column": 2
+    },
+    {
+     "troop": "Factionless/VaalSavageDagger",
+     "count": 34,
+     "row": "front",
+     "column": 3
+    }
+   ]
+  },
+  {
+   "id": "Conquerors_G3Q3_PictsRitual",
+   "name": "Menacing Ritual Site",
+   "act": 3,
+   "kind": "campaign",
+   "requiredPower": 412,
+   "supplies": 325,
+   "enemies": [
+    {
+     "troop": "Factionless/Quadrilla",
+     "count": 15,
+     "row": "front",
+     "column": 0
+    },
+    {
+     "troop": "Ezomyte/PictFemaleBow",
+     "count": 8,
+     "row": "back",
+     "column": 0
+    },
+    {
+     "troop": "Factionless/Quadrilla",
+     "count": 8,
+     "row": "front",
+     "column": 1
+    },
+    {
+     "troop": "Ezomyte/TwigMonsterCaster",
+     "count": 28,
+     "row": "back",
+     "column": 1
+    },
+    {
+     "troop": "Factionless/Quadrilla",
+     "count": 18,
+     "row": "front",
+     "column": 2
+    },
+    {
+     "troop": "Ezomyte/PictFemaleStaff",
+     "count": 18,
+     "row": "back",
+     "column": 2
+    },
+    {
+     "troop": "Ezomyte/TwigMonsterCaster",
+     "count": 24,
+     "row": "front",
+     "column": 3
+    },
+    {
+     "troop": "Ezomyte/PictFemaleBow",
+     "count": 15,
+     "row": "back",
+     "column": 3
+    }
+   ]
+  },
+  {
+   "id": "Conquerors_G3Q4_PictsVillage1",
+   "name": "Foreboding Village",
+   "act": 3,
+   "kind": "campaign",
+   "requiredPower": 549,
+   "supplies": 375,
+   "enemies": [
+    {
+     "troop": "Factionless/Quadrilla",
+     "count": 21,
+     "row": "front",
+     "column": 0
+    },
+    {
+     "troop": "Ezomyte/TwigMonsterCaster",
+     "count": 33,
+     "row": "front",
+     "column": 1
+    },
+    {
+     "troop": "Ezomyte/PictFemaleBow",
+     "count": 34,
+     "row": "back",
+     "column": 1
+    },
+    {
+     "troop": "Ezomyte/PictFemaleStaff",
+     "count": 12,
+     "row": "front",
+     "column": 2
+    },
+    {
+     "troop": "Ezomyte/PictFemaleBow",
+     "count": 25,
+     "row": "back",
+     "column": 2
+    },
+    {
+     "troop": "Ezomyte/TwigMonsterCaster",
+     "count": 38,
+     "row": "front",
+     "column": 3
+    },
+    {
+     "troop": "Ezomyte/PictFemaleStaff",
+     "count": 14,
+     "row": "back",
+     "column": 3
+    }
+   ]
+  },
+  {
+   "id": "Conquerors_Village_Defence_Endgame",
+   "name": "",
+   "act": null,
+   "kind": "endgame",
+   "requiredPower": 0,
+   "supplies": 0,
+   "enemies": []
+  },
+  {
+   "id": "Conquerors_Village_Offense_Endgame",
+   "name": "",
+   "act": null,
+   "kind": "endgame",
+   "requiredPower": 0,
+   "supplies": 0,
+   "enemies": []
+  },
+  {
+   "id": "Conquerors_Village_Offense_Endgame_Story",
+   "name": "",
+   "act": null,
+   "kind": "endgame",
+   "requiredPower": 0,
+   "supplies": 0,
+   "enemies": []
+  },
+  {
+   "id": "Conquerors_NobleCemetery_Endgame",
+   "name": "",
+   "act": null,
+   "kind": "endgame",
+   "requiredPower": 0,
+   "supplies": 0,
+   "enemies": []
+  },
+  {
+   "id": "Conquerors_Prison_Endgame",
+   "name": "",
+   "act": null,
+   "kind": "endgame",
+   "requiredPower": 0,
+   "supplies": 0,
+   "enemies": []
+  },
+  {
+   "id": "Conquerors_ForestCamp_Endgame",
+   "name": "",
+   "act": null,
+   "kind": "endgame",
+   "requiredPower": 0,
+   "supplies": 0,
+   "enemies": []
+  },
+  {
+   "id": "Conquerors_Caravan_Endgame",
+   "name": "",
+   "act": null,
+   "kind": "endgame",
+   "requiredPower": 0,
+   "supplies": 0,
+   "enemies": []
+  },
+  {
+   "id": "Conquerors_WaterTemple_Endgame",
+   "name": "",
+   "act": null,
+   "kind": "endgame",
+   "requiredPower": 0,
+   "supplies": 0,
+   "enemies": []
+  },
+  {
+   "id": "Conquerors_FaridunQimah_Endgame",
+   "name": "",
+   "act": null,
+   "kind": "endgame",
+   "requiredPower": 0,
+   "supplies": 0,
+   "enemies": []
+  },
+  {
+   "id": "Conquerors_SerpentClan_Endgame",
+   "name": "",
+   "act": null,
+   "kind": "endgame",
+   "requiredPower": 0,
+   "supplies": 0,
+   "enemies": []
+  },
+  {
+   "id": "Conquerors_FaridunGates_Endgame",
+   "name": "",
+   "act": null,
+   "kind": "endgame",
+   "requiredPower": 0,
+   "supplies": 0,
+   "enemies": []
+  },
+  {
+   "id": "Conquerors_Carver_Endgame",
+   "name": "",
+   "act": null,
+   "kind": "endgame",
+   "requiredPower": 0,
+   "supplies": 0,
+   "enemies": []
+  },
+  {
+   "id": "Conquerors_Ziggurat_Endgame",
+   "name": "",
+   "act": null,
+   "kind": "endgame",
+   "requiredPower": 0,
+   "supplies": 0,
+   "enemies": []
+  },
+  {
+   "id": "Conquerors_Picts_Ritual_Endgame",
+   "name": "",
+   "act": null,
+   "kind": "endgame",
+   "requiredPower": 0,
+   "supplies": 0,
+   "enemies": []
+  },
+  {
+   "id": "Conquerors_Picts_Village_Endgame",
+   "name": "",
+   "act": null,
+   "kind": "endgame",
+   "requiredPower": 0,
+   "supplies": 0,
+   "enemies": []
+  },
+  {
+   "id": "Conquerors_GoblinCamp_Endgame",
+   "name": "",
+   "act": null,
+   "kind": "endgame",
+   "requiredPower": 0,
+   "supplies": 0,
+   "enemies": []
+  },
+  {
+   "id": "Conquerors_LostMen_Ritual_Endgame",
+   "name": "",
+   "act": null,
+   "kind": "endgame",
+   "requiredPower": 0,
+   "supplies": 0,
+   "enemies": []
+  },
+  {
+   "id": "Conquerors_Karui_Offence_Endgame",
+   "name": "",
+   "act": null,
+   "kind": "endgame",
+   "requiredPower": 0,
+   "supplies": 0,
+   "enemies": []
+  },
+  {
+   "id": "Conquerors_Karui_Defence_Endgame",
+   "name": "",
+   "act": null,
+   "kind": "endgame",
+   "requiredPower": 0,
+   "supplies": 0,
+   "enemies": []
+  },
+  {
+   "id": "Conquerors_EstateSiege_Endgame",
+   "name": "",
+   "act": null,
+   "kind": "endgame",
+   "requiredPower": 0,
+   "supplies": 0,
+   "enemies": []
+  },
+  {
+   "id": "Conquerors_Docks_Endgame",
+   "name": "",
+   "act": null,
+   "kind": "endgame",
+   "requiredPower": 0,
+   "supplies": 0,
+   "enemies": []
+  },
+  {
+   "id": "Conquerors_Lighthouse_Endgame",
+   "name": "",
+   "act": null,
+   "kind": "endgame",
+   "requiredPower": 0,
+   "supplies": 0,
+   "enemies": []
+  },
+  {
+   "id": "Conquerors_QuarryCamp_Endgame",
+   "name": "",
+   "act": null,
+   "kind": "endgame",
+   "requiredPower": 0,
+   "supplies": 0,
+   "enemies": []
+  },
+  {
+   "id": "Conquerors_Thaumaturgic_Endgame",
+   "name": "",
+   "act": null,
+   "kind": "endgame",
+   "requiredPower": 0,
+   "supplies": 0,
+   "enemies": []
+  },
+  {
+   "id": "Conquerors_Castle_Karui",
+   "name": "",
+   "act": null,
+   "kind": "castle",
+   "requiredPower": 0,
+   "supplies": 0,
+   "enemies": []
+  },
+  {
+   "id": "Conquerors_Castle_Vampire",
+   "name": "",
+   "act": null,
+   "kind": "castle",
+   "requiredPower": 0,
+   "supplies": 0,
+   "enemies": []
+  },
+  {
+   "id": "Conquerors_G4Q2_GoblinCamp",
+   "name": "Kinfolk Bestiary",
+   "act": 4,
+   "kind": "campaign",
+   "requiredPower": 769,
+   "supplies": 375,
+   "enemies": [
+    {
+     "troop": "Factionless/BoneCultistBeast",
+     "count": 8,
+     "row": "front",
+     "column": 0
+    },
+    {
+     "troop": "Factionless/GoblinDrummerConqueors",
+     "count": 23,
+     "row": "back",
+     "column": 0
+    },
+    {
+     "troop": "Factionless/GoblinTamedBeast",
+     "count": 11,
+     "row": "front",
+     "column": 1
+    },
+    {
+     "troop": "Factionless/GoblinShaman",
+     "count": 22,
+     "row": "back",
+     "column": 1
+    },
+    {
+     "troop": "Factionless/GoblinDrummerConqueors",
+     "count": 20,
+     "row": "front",
+     "column": 2
+    },
+    {
+     "troop": "Factionless/GoblinShaman",
+     "count": 28,
+     "row": "back",
+     "column": 2
+    },
+    {
+     "troop": "Factionless/ElephantRhino",
+     "count": 8,
+     "row": "front",
+     "column": 3
+    },
+    {
+     "troop": "Factionless/GoblinDrummerConqueors",
+     "count": 23,
+     "row": "back",
+     "column": 3
+    }
+   ]
+  },
+  {
+   "id": "Conquerors_G4Q3_LostMenRitual",
+   "name": "Lost Men Ritual Site",
+   "act": 4,
+   "kind": "campaign",
+   "requiredPower": 725,
+   "supplies": 375,
+   "enemies": [
+    {
+     "troop": "Factionless/BoneCultistShield",
+     "count": 28,
+     "row": "front",
+     "column": 0
+    },
+    {
+     "troop": "Maraketh/SerpentClanElite",
+     "count": 14,
+     "row": "back",
+     "column": 0
+    },
+    {
+     "troop": "Factionless/BoneCultistShield",
+     "count": 17,
+     "row": "front",
+     "column": 1
+    },
+    {
+     "troop": "Factionless/BoneCultistZealot",
+     "count": 22,
+     "row": "back",
+     "column": 1
+    },
+    {
+     "troop": "Factionless/BoneCultistBeast",
+     "count": 20,
+     "row": "front",
+     "column": 2
+    },
+    {
+     "troop": "Factionless/BoneCultistBeast",
+     "count": 15,
+     "row": "back",
+     "column": 2
+    },
+    {
+     "troop": "Factionless/BoneCultistBeast",
+     "count": 9,
+     "row": "front",
+     "column": 3
+    },
+    {
+     "troop": "Factionless/BoneCultistZealot",
+     "count": 26,
+     "row": "back",
+     "column": 3
+    }
+   ]
+  },
+  {
+   "id": "Conquerors_G4Q4_KaruiOffence",
+   "name": "Raider Village",
+   "act": 4,
+   "kind": "campaign",
+   "requiredPower": 801,
+   "supplies": 475,
+   "enemies": [
+    {
+     "troop": "Karui/KaruiDemolisher",
+     "count": 26,
+     "row": "front",
+     "column": 0
+    },
+    {
+     "troop": "Karui/LivingKaruiOneHandMace",
+     "count": 22,
+     "row": "front",
+     "column": 1
+    },
+    {
+     "troop": "Karui/KaruiSpearfisher",
+     "count": 37,
+     "row": "back",
+     "column": 1
+    },
+    {
+     "troop": "Karui/LivingKaruiOneHandMace",
+     "count": 41,
+     "row": "front",
+     "column": 2
+    },
+    {
+     "troop": "Karui/KaruiSoulCaster",
+     "count": 28,
+     "row": "back",
+     "column": 2
+    },
+    {
+     "troop": "Karui/KaruiHulk",
+     "count": 16,
+     "row": "front",
+     "column": 3
+    },
+    {
+     "troop": "Karui/KaruiSpearfisher",
+     "count": 37,
+     "row": "back",
+     "column": 3
+    }
+   ]
+  },
+  {
+   "id": "Conquerors_G4Q5_KaruiDefence",
+   "name": "Embattled Tribe",
+   "act": 4,
+   "kind": "campaign",
+   "requiredPower": 761,
+   "supplies": 375,
+   "enemies": [
+    {
+     "troop": "Karui/KaruiTrawler",
+     "count": 23,
+     "row": "front",
+     "column": 0
+    },
+    {
+     "troop": "Karui/KaruiSpearfisher",
+     "count": 32,
+     "row": "back",
+     "column": 0
+    },
+    {
+     "troop": "Karui/LivingKaruiOneHandMace",
+     "count": 37,
+     "row": "front",
+     "column": 1
+    },
+    {
+     "troop": "Karui/KaruiWarriorHorn",
+     "count": 13,
+     "row": "back",
+     "column": 1
+    },
+    {
+     "troop": "Karui/KaruiTwoHandAxe",
+     "count": 24,
+     "row": "front",
+     "column": 2
+    },
+    {
+     "troop": "Karui/KaruiSpearfisher",
+     "count": 14,
+     "row": "back",
+     "column": 2
+    },
+    {
+     "troop": "Karui/KaruiHulk",
+     "count": 23,
+     "row": "front",
+     "column": 3
+    },
+    {
+     "troop": "Karui/KaruiSoulCaster",
+     "count": 24,
+     "row": "back",
+     "column": 3
+    }
+   ]
+  },
+  {
+   "id": "Conquerors_G5Q1_EstateSiege",
+   "name": "Garrisoned Estate",
+   "act": 5,
+   "kind": "campaign",
+   "requiredPower": 873,
+   "supplies": 600,
+   "enemies": [
+    {
+     "troop": "Factionless/GemlingShieldbearer",
+     "count": 33,
+     "row": "front",
+     "column": 0
+    },
+    {
+     "troop": "Factionless/GemlingShieldbearer",
+     "count": 23,
+     "row": "front",
+     "column": 1
+    },
+    {
+     "troop": "Factionless/GemlingSniper",
+     "count": 21,
+     "row": "back",
+     "column": 1
+    },
+    {
+     "troop": "Factionless/GemlingShieldbearer",
+     "count": 33,
+     "row": "front",
+     "column": 2
+    },
+    {
+     "troop": "Factionless/GemlingSniper",
+     "count": 16,
+     "row": "back",
+     "column": 2
+    },
+    {
+     "troop": "Factionless/GemlingSniper",
+     "count": 39,
+     "row": "back",
+     "column": 3
+    }
+   ]
+  },
+  {
+   "id": "Conquerors_G5Q2_Docks",
+   "name": "Twilight Watchtower",
+   "act": 5,
+   "kind": "campaign",
+   "requiredPower": 932,
+   "supplies": 550,
+   "enemies": [
+    {
+     "troop": "Factionless/TwilightOrderZealot",
+     "count": 33,
+     "row": "front",
+     "column": 0
+    },
+    {
+     "troop": "Factionless/StigmataArcher",
+     "count": 29,
+     "row": "back",
+     "column": 0
+    },
+    {
+     "troop": "Factionless/TwilightOrderOfficer",
+     "count": 43,
+     "row": "front",
+     "column": 1
+    },
+    {
+     "troop": "Factionless/StigmataArcher",
+     "count": 26,
+     "row": "back",
+     "column": 1
+    },
+    {
+     "troop": "Factionless/TwilightOrderOfficer",
+     "count": 24,
+     "row": "front",
+     "column": 2
+    },
+    {
+     "troop": "Factionless/TwilightOrderCleric",
+     "count": 21,
+     "row": "back",
+     "column": 2
+    },
+    {
+     "troop": "Factionless/TwilightOrderZealot",
+     "count": 41,
+     "row": "front",
+     "column": 3
+    },
+    {
+     "troop": "Factionless/TwilightOrderCleric",
+     "count": 31,
+     "row": "back",
+     "column": 3
+    }
+   ]
+  },
+  {
+   "id": "Conquerors_G5Q3_QuarryCamp",
+   "name": "Enslavement Quarry",
+   "act": 5,
+   "kind": "campaign",
+   "requiredPower": 789,
+   "supplies": 500,
+   "enemies": [
+    {
+     "troop": "Factionless/StigmataArcher",
+     "count": 23,
+     "row": "front",
+     "column": 0
+    },
+    {
+     "troop": "Factionless/TwilightOrderZealot",
+     "count": 47,
+     "row": "back",
+     "column": 0
+    },
+    {
+     "troop": "Factionless/SitgmataAxe",
+     "count": 35,
+     "row": "back",
+     "column": 1
+    },
+    {
+     "troop": "Factionless/TwilightOrderZealot",
+     "count": 23,
+     "row": "front",
+     "column": 2
+    },
+    {
+     "troop": "Factionless/StigmataArcher",
+     "count": 16,
+     "row": "back",
+     "column": 2
+    },
+    {
+     "troop": "Factionless/SitgmataAxe",
+     "count": 23,
+     "row": "front",
+     "column": 3
+    },
+    {
+     "troop": "Factionless/StigmataArcher",
+     "count": 39,
+     "row": "back",
+     "column": 3
+    }
+   ]
+  },
+  {
+   "id": "Conquerors_G5Q4_Temples",
+   "name": "Heretical Temple",
+   "act": 5,
+   "kind": "campaign",
+   "requiredPower": 1231,
+   "supplies": 650,
+   "enemies": [
+    {
+     "troop": "Factionless/GemlingShieldbearer",
+     "count": 33,
+     "row": "front",
+     "column": 0
+    },
+    {
+     "troop": "Factionless/GemlingSniper",
+     "count": 37,
+     "row": "back",
+     "column": 0
+    },
+    {
+     "troop": "Factionless/GemlingShieldbearer",
+     "count": 24,
+     "row": "front",
+     "column": 1
+    },
+    {
+     "troop": "Factionless/GemlingSniper",
+     "count": 21,
+     "row": "back",
+     "column": 1
+    },
+    {
+     "troop": "Factionless/GemlingShieldbearer",
+     "count": 18,
+     "row": "front",
+     "column": 2
+    },
+    {
+     "troop": "Factionless/GemlingSniper",
+     "count": 21,
+     "row": "back",
+     "column": 2
+    },
+    {
+     "troop": "Factionless/GemlingShieldbearer",
+     "count": 29,
+     "row": "front",
+     "column": 3
+    },
+    {
+     "troop": "Factionless/GemlingSniper",
+     "count": 15,
+     "row": "back",
+     "column": 3
+    }
+   ]
+  },
+  {
+   "id": "Conquerors_Castle_EzomytePvP",
+   "name": "",
+   "act": null,
+   "kind": "castle",
+   "requiredPower": 0,
+   "supplies": 0,
+   "enemies": []
+  },
+  {
+   "id": "Conquerors_Castle_MarakethPvP",
+   "name": "",
+   "act": null,
+   "kind": "castle",
+   "requiredPower": 0,
+   "supplies": 0,
+   "enemies": []
+  },
+  {
+   "id": "Conquerors_Castle_KaruiPvP",
+   "name": "",
+   "act": null,
+   "kind": "castle",
+   "requiredPower": 0,
+   "supplies": 0,
+   "enemies": []
+  }
+ ],
+ "advantages": [
+  {
+   "strong": "Ezomyte/CorruptedEliteGuard",
+   "weak": "Ezomyte/LivingMercenary",
+   "flag": true
+  },
+  {
+   "strong": "Ezomyte/CorruptedEliteGuard",
+   "weak": "Ezomyte/CourtGuardArcher",
+   "flag": true
+  },
+  {
+   "strong": "Ezomyte/CorruptedEliteGuard",
+   "weak": "Maraketh/MutewindWomanSpear",
+   "flag": true
+  },
+  {
+   "strong": "Ezomyte/CorruptedEliteGuard",
+   "weak": "Maraketh/MutewindBanditExecutioner",
+   "flag": true
+  },
+  {
+   "strong": "Ezomyte/CorruptedEliteGuard",
+   "weak": "Maraketh/MutewindManSpearShield",
+   "flag": true
+  },
+  {
+   "strong": "Ezomyte/CourtGuards/CourtGuard",
+   "weak": "Ezomyte/CourtGuardArcher",
+   "flag": true
+  },
+  {
+   "strong": "Ezomyte/CourtGuards/CourtGuard",
+   "weak": "Ezomyte/CorruptedEliteGuard",
+   "flag": true
+  },
+  {
+   "strong": "Ezomyte/CourtGuardKnight",
+   "weak": "Vampire/Ghoul",
+   "flag": true
+  },
+  {
+   "strong": "Ezomyte/CourtGuardKnight",
+   "weak": "Maraketh/FarudinLocustWarlock",
+   "flag": true
+  },
+  {
+   "strong": "Maraketh/MutewindManSpearShield",
+   "weak": "Maraketh/SerpentClanElite",
+   "flag": true
+  },
+  {
+   "strong": "Maraketh/MutewindManSpearShield",
+   "weak": "Maraketh/FarudinLocustWarlock",
+   "flag": true
+  },
+  {
+   "strong": "Ezomyte/PictFemaleBow",
+   "weak": "Maraketh/SerpentClanElite",
+   "flag": true
+  },
+  {
+   "strong": "Maraketh/MutewindBanditExecutioner",
+   "weak": "Ezomyte/CourtGuards/CourtGuard",
+   "flag": true
+  },
+  {
+   "strong": "Maraketh/MutewindBanditExecutioner",
+   "weak": "Ezomyte/CourtGuardArcher",
+   "flag": true
+  },
+  {
+   "strong": "Maraketh/MutewindBanditExecutioner",
+   "weak": "Ezomyte/CorruptedEliteGuard",
+   "flag": true
+  },
+  {
+   "strong": "Maraketh/MutewindBanditExecutioner",
+   "weak": "Ezomyte/CourtGuardKnight",
+   "flag": true
+  },
+  {
+   "strong": "Maraketh/MutewindBanditExecutioner",
+   "weak": "Ezomyte/PictFemaleBow",
+   "flag": true
+  },
+  {
+   "strong": "Factionless/ElephantRhino",
+   "weak": "Maraketh/MutewindWomanSpear",
+   "flag": true
+  },
+  {
+   "strong": "Maraketh/ChimeraCreature",
+   "weak": "Ezomyte/LivingMercenary",
+   "flag": true
+  },
+  {
+   "strong": "Maraketh/ChimeraCreature",
+   "weak": "Ezomyte/CourtGuardArcher",
+   "flag": true
+  },
+  {
+   "strong": "Maraketh/ChimeraCreature",
+   "weak": "Maraketh/MutewindWomanSpear",
+   "flag": true
+  },
+  {
+   "strong": "Maraketh/ChimeraCreature",
+   "weak": "Maraketh/MutewindBanditExecutioner",
+   "flag": true
+  },
+  {
+   "strong": "Maraketh/ChimeraCreature",
+   "weak": "Maraketh/MutewindManSpearShield",
+   "flag": true
+  },
+  {
+   "strong": "Maraketh/FarudinLocustWarlock",
+   "weak": "Ezomyte/CourtGuardArcher",
+   "flag": true
+  },
+  {
+   "strong": "Maraketh/FarudinLocustWarlock",
+   "weak": "Ezomyte/PictFemaleBow",
+   "flag": true
+  },
+  {
+   "strong": "Maraketh/FarudinLocustWarlock",
+   "weak": "Ezomyte/CorruptedEliteGuard",
+   "flag": true
+  }
+ ]
+}
