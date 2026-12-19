@@ -1,9 +1,5 @@
-// Loading the two rune data files, and turning a rune id into a verdict.
-//
-// Both files live in `public/data/expedition/` and are fetched at runtime
-// rather than bundled - see that directory's README.md. For the ratings file
-// that placement is the point: it is opinion, explicitly meant to be edited,
-// and bundling it would put it out of the user's reach in an installed build.
+// Loading the two rune data files (public/data/expedition/, see its README.md),
+// and naming each rune of a reward row with its tier.
 
 import { slotsForStrip } from "./rune-slots";
 import {
@@ -12,52 +8,18 @@ import {
   type Combination,
 } from "./rune-identity";
 
-/**
- * How good a rune is to PROPAGATE. Note that "unrated" is its own state, not a
- * synonym for "neutral": neutral is a claim that the rune is harmless, unrated
- * means nobody has judged it and the UI should say so. Most runes are unrated
- * on purpose - see the ratings file's own notes.
- */
-export type RuneRating = "great" | "good" | "neutral" | "poor" | "trap" | "unrated";
-
 /** public/data/expedition/rune-tiers.json: tier -> rune ids. */
 export interface RuneTiersFile {
   tiers: Record<string, string[]>;
 }
 
-export interface RuneVerdict {
-  rating: RuneRating;
-  /** tier list grade ("S+", "S", ...), null when the rune is not in the list */
-  grade: string | null;
-}
-
-const RATING_OF_GRADE: Record<string, Exclude<RuneRating, "unrated">> = {
-  "S+": "great",
-  "S": "good",
-  "A": "good",
-};
-
-/** A rune's tier and the highlighting it gets; "unrated" when not in the list. */
-export function runeVerdict(tiers: RuneTiersFile | null, runeId: string | null): RuneVerdict {
-  if (!runeId || !tiers) return { rating: "unrated", grade: null };
+/** A rune's tier ("S+", "S", ...), null when it is not in the list. */
+export function runeGrade(tiers: RuneTiersFile | null, runeId: string | null): string | null {
+  if (!runeId || !tiers) return null;
   for (const [grade, ids] of Object.entries(tiers.tiers)) {
-    if (ids.includes(runeId)) return { rating: RATING_OF_GRADE[grade] ?? "neutral", grade };
+    if (ids.includes(runeId)) return grade;
   }
-  return { rating: "unrated", grade: null };
-}
-
-/** Ordering used to pick the most noteworthy rune in a row. Worst first is deliberate: a trap you are about to take matters more than a good rune you might miss. */
-const RATING_URGENCY: Record<RuneRating, number> = {
-  trap: 0,
-  great: 1,
-  poor: 2,
-  good: 3,
-  neutral: 4,
-  unrated: 5,
-};
-
-export function moreUrgent(a: RuneRating, b: RuneRating): boolean {
-  return RATING_URGENCY[a] < RATING_URGENCY[b];
+  return null;
 }
 
 let combinationsPromise: Promise<CombinationTable> | null = null;
@@ -100,20 +62,17 @@ export interface ResolvedRune {
    * runes at all (name-first), so null is not produced; the type keeps it for callers
    * that build a rune of their own. */
   runeId: string | null;
-  rating: RuneRating;
   /** tier list grade ("S+", "S", ...), null when unrated */
   grade: string | null;
   /** this slot propagates to every later encounter in the chain; null when
    * vision did not confirm it (no strip, or a strip that could not be read for
    * this recipe's slot count). Null is "unknown", never "not gilded". */
   carriesForward: boolean | null;
-  /** the rune's own frame colour, as detected - independent of the cage */
-  tier: "none" | "gold" | "purple" | "blue";
 }
 
 /** What resolveRowRunes needs of a detected strip: its cells' gilding and frame, and the gold profile. */
 export interface RowStrip {
-  cells: Array<{ carriesForward: boolean; tier: ResolvedRune["tier"]; x?: number }>;
+  cells: Array<{ carriesForward: boolean; x?: number }>;
   /** band height, fraction of the region's height */
   height?: number;
   /** gold column profile over the strip; see rune-slots.ts */
@@ -129,7 +88,7 @@ function detectedCellPitch(cells: RowStrip["cells"]): number | undefined {
 }
 
 /**
- * Names every rune of the recipe the reward text selects, and attaches its verdict.
+ * Names every rune of the recipe the reward text selects, with its tier.
  *
  * Name-first: the TEXT picks the recipe (resolveRecipe), so names show whenever
  * the text resolves, with or without vision. The strip only contributes (a) its
@@ -176,14 +135,11 @@ export function resolveRowRunes(
     return profileSlots?.[index].gilded === true ? true : cell;
   };
   return slots.map((runeId, index) => {
-    const verdict = runeVerdict(tiers, runeId);
     return {
       index,
       runeId,
-      rating: verdict.rating,
-      grade: verdict.grade,
+      grade: runeGrade(tiers, runeId),
       carriesForward: gilding(index),
-      tier: aligned ? cells[index].tier : "none",
     };
   });
 }

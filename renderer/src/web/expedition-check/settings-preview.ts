@@ -3,23 +3,13 @@ import type { ExpeditionRowData } from "./rune-display";
 
 // Sample rows for the settings previews. Built from real captures so the
 // previews show situations that actually occur, and chosen to cover the three
-// cases that are easy to confuse:
-//   1. a gilded S+ rune  -> loudest signal
-//   2. a row with TWO gilded runes (S and A): a row can have more than one
-//   3. an S+ rune that is NOT gilded -> dimmed, because it will not propagate
+// cases: a gilded S+ rune, a row with TWO gilded runes (a row can have more
+// than one), and an S+ rune that is NOT gilded.
 // The three prices differ, so By rank and Plain look different in their cards.
 // Only the data is fake; the rendering is the widget's own component.
-const RATING_OF: Record<string, ResolvedRune["rating"]> = {
-  "S+": "great",
-  "S": "good",
-  "A": "good",
-  "B": "neutral",
-  "C": "neutral",
-};
-
 // Grades as in public/data/expedition/rune-tiers.json.
 function rune(index: number, runeId: string, grade: string, carriesForward = false): ResolvedRune {
-  return { index, runeId, rating: RATING_OF[grade], grade, carriesForward, tier: "none" };
+  return { index, runeId, grade, carriesForward };
 }
 
 export const PREVIEW_ROWS: Array<{ row: ExpeditionRowData; priceClass: string }> = [

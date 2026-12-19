@@ -99,7 +99,6 @@
             >
               <ExpeditionRow
                 :row="noRunes(sample.row)"
-                mode="summary"
                 :names="asNames(value)"
                 :price-class="sample.priceClass"
               />
@@ -119,7 +118,6 @@
             >
               <ExpeditionRow
                 :row="noRunes(sample.row)"
-                mode="summary"
                 names="hidden"
                 :price-class="value ? sample.priceClass : 'text-gray-100'"
               />
@@ -164,30 +162,14 @@
       <div class="text-gray-300 text-xs pl-5">{{ t(":track_runes_notice") }}</div>
 
       <template v-if="trackRunes">
-        <div class="font-medium mt-1">{{ t(":rune_display") }}</div>
-        <PreviewPicker v-model="runeDisplay" :options="runeOptions" :columns="1">
-          <template #preview="{ value }">
-            <div
-              v-for="(sample, i) in PREVIEW_ROWS.slice(0, 2)"
-              :key="i"
-              class="widget-default-style px-2 py-1 whitespace-nowrap overflow-hidden"
-            >
-              <ExpeditionRow
-                :row="sample.row"
-                :mode="asMode(value)"
-                :names="rewardNames"
-                :price-class="sample.priceClass"
-              />
-            </div>
-          </template>
-        </PreviewPicker>
-
-        <div class="text-xs text-gray-300 flex flex-wrap gap-x-4 gap-y-1">
-          <span v-for="item in legend" :key="item.label">
-            <span :class="item.rune ? markerClass(item.rune) : ''">{{ item.rune ? markerText(item.rune) : "" }}</span>
-            {{ item.label }}
-          </span>
+        <div
+          v-for="(sample, i) in PREVIEW_ROWS"
+          :key="i"
+          class="widget-default-style px-2 py-1 whitespace-nowrap overflow-hidden"
+        >
+          <ExpeditionRow :row="sample.row" :names="rewardNames" :price-class="sample.priceClass" />
         </div>
+        <div class="text-xs text-gray-300">{{ t(":rune_chips_notice") }}</div>
       </template>
     </SettingsSection>
 
@@ -262,8 +244,7 @@ import ExpeditionRow from "./ExpeditionRow.vue";
 import SettingsSection from "./SettingsSection.vue";
 import PreviewPicker from "./PreviewPicker.vue";
 import { PREVIEW_ROWS } from "./settings-preview";
-import { markerClass, markerText } from "./rune-display";
-import type { ExpeditionRowData, RuneDisplayMode } from "./rune-display";
+import type { ExpeditionRowData } from "./rune-display";
 import type { RewardNames } from "./reward-names";
 
 const props = defineProps(configProp<ExpeditionWidget>());
@@ -346,7 +327,6 @@ const showRawOcr = configModelValue(() => props.configWidget, "showRawOcr");
 const colorCodeValues = configModelValue(() => props.configWidget, "colorCodeValues");
 const rewardNames = configModelValue(() => props.configWidget, "rewardNames");
 const trackRunes = configModelValue(() => props.configWidget, "trackRunes");
-const runeDisplay = configModelValue(() => props.configWidget, "runeDisplay");
 
 // The sample rows live in settings-preview.ts. The names and colour cards are
 // about the price line only, so they show the rows without runes.
@@ -355,7 +335,6 @@ const noRunes = (row: ExpeditionRowData): ExpeditionRowData => ({ ...row, runes:
 // PreviewPicker hands its slot a plain string | boolean; narrow it here rather
 // than casting inside the template.
 const asNames = (v: string | boolean) => v as RewardNames;
-const asMode = (v: string | boolean) => v as RuneDisplayMode;
 
 const nameOptions = computed(() => [
   { value: "hidden", label: t(":reward_names_hidden"), sub: t(":reward_names_hidden_sub") },
@@ -366,30 +345,6 @@ const colorOptions = computed(() => [
   { value: true, label: t(":colors_rank"), sub: t(":colors_rank_sub") },
   { value: false, label: t(":colors_plain"), sub: t(":colors_plain_sub") },
 ]);
-const runeOptions = computed(() => [
-  { value: "summary", label: t(":rune_display_summary"), sub: t(":rune_display_summary_sub") },
-  { value: "caged", label: t(":rune_display_caged"), sub: t(":rune_display_caged_sub") },
-  { value: "all", label: t(":rune_display_all"), sub: t(":rune_display_all_sub") },
-]);
-
-// The marker legend is drawn with the real marker classes, from the sample
-// runes, so it cannot disagree with the rows above it.
-const sampleRunes = PREVIEW_ROWS.flatMap((s) => s.row.runes);
-const legend = computed(() => [
-  {
-    label: t(":legend_great"),
-    rune: sampleRunes.find((r) => r.rating === "great" && r.carriesForward),
-  },
-  {
-    label: t(":legend_trap"),
-    rune: sampleRunes.find((r) => r.rating === "trap" && r.carriesForward),
-  },
-  {
-    label: t(":legend_dim"),
-    rune: sampleRunes.find((r) => r.rating === "great" && !r.carriesForward),
-  },
-]);
-
 // Back to the default box rather than a "place" step: the green box is already
 // on screen while this tab is open, so what is missing is a way back from a
 // bad drag.

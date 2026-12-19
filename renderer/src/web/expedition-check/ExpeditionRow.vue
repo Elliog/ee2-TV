@@ -35,35 +35,13 @@
       class="min-w-0 truncate text-sm text-gray-500"
       >{{ row.quantity }}x {{ row.displayName }}</span
     >
-    <!-- Named inline, on the price's own line, so this costs no extra height -
-         the thing that lets a panel with many choices stay legible. Sits beside
-         the price because that is the number it argues with: a gilded trap
-         means "this price is a lure". -->
-    <span
-      v-for="rune in highlights"
-      :key="rune.index"
-      class="shrink-0"
-      :class="markerClass(rune)"
-      :title="runeTitle(rune)"
-      >{{ markerText(rune) }}</span
-    >
-  </div>
-  <!-- Full rune list, second line - only in the detail modes. This is what
-       makes rows two lines tall, which is why "summary" omits it entirely
-       rather than trying to shrink it. Gilded runes are underlined in gold:
-       those are the slots that propagate, and they are what the whole feature
-       exists for. -->
-  <div
-    v-if="mode !== 'summary' && row.runes.length"
-    class="flex items-baseline gap-1.5 text-xs leading-tight"
-  >
-    <span
-      v-for="rune in listed"
-      :key="rune.index"
-      :class="runeClass(rune)"
-      :title="runeTitle(rune)"
-      >{{ runeLabel(rune) }}{{ gradeSuffix(rune) }}</span
-    >
+    <!-- One tier chip per rune, in the order of the game's rune icons, so each
+         chip sits opposite the icon it rates. Gold ring = gilded. -->
+    <span v-if="row.runes.length" class="flex shrink-0 gap-0.5 text-sm font-semibold">
+      <span v-for="rune in row.runes" :key="rune.index" :class="chipClass(rune)" :title="runeTitle(rune)">{{
+        chipText(rune)
+      }}</span>
+    </span>
   </div>
 </template>
 
@@ -71,24 +49,11 @@
 // One rendered reward row. Deliberately knows nothing about positioning - the
 // widget places it absolutely against the game's own rows, the settings preview
 // stacks a few of them normally - so both get identical markup from one source.
-import { computed } from "vue";
-import {
-  gradeSuffix,
-  markerClass,
-  markerText,
-  runeClass,
-  runeLabel,
-  runeTitle,
-  rowHighlights,
-  runesToShow,
-  type RuneDisplayMode,
-  type ExpeditionRowData,
-} from "./rune-display";
+import { chipClass, chipText, runeTitle, type ExpeditionRowData } from "./rune-display";
 import type { RewardNames } from "./reward-names";
 
-const props = defineProps<{
+defineProps<{
   row: ExpeditionRowData;
-  mode: RuneDisplayMode;
   names: RewardNames;
   /** Already-resolved colour for the price, so this component stays free of
    * ranking logic - the widget computes it from the live panel, the preview
@@ -97,7 +62,4 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{ (e: "price-click"): void }>();
-
-const highlights = computed(() => rowHighlights(props.row.runes));
-const listed = computed(() => runesToShow(props.row.runes, props.mode));
 </script>

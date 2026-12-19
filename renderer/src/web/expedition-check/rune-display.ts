@@ -1,140 +1,39 @@
-// How a row's runes are rendered. Extracted from WidgetExpedition.vue so the
-// settings panel can preview each display mode using the real markup and the
-// real rules, rather than a hand-drawn mock-up that drifts from what the widget
-// actually does.
+// How a row's runes are rendered: one tier chip per rune, in the recipe's order
+// (the order of the rune icons on the game's row), on the price's own line.
 //
-// Two facts about the mechanic drive all of it:
-//
-// 1. ONLY GILDED RUNES PROPAGATE. Picking a row grants the reward and seeds its
-//    gilded rune(s) onto every later encounter in the chain; the rest of the
-//    recipe does nothing beyond that one pick. A trap in a non-gilded slot is a
-//    curiosity, the same trap gilded is the reason not to take the row - so the
-//    two must not look alike.
-// 2. A row can carry MORE THAN ONE gilded rune. Nothing here may assume a
-//    single one; the detector reports gilding per cell and this respects that.
+// Only gilded runes propagate to later encounters, and a row may carry more
+// than one: gilded chips get a gold ring. The rune's name is in the tooltip.
 
-import type { ResolvedRune, RuneRating } from "./rune-value";
-import { moreUrgent } from "./rune-value";
+import type { ResolvedRune } from "./rune-value";
 
-export type RuneDisplayMode = "summary" | "caged" | "all";
-
-export const RATING_CLASS: Record<RuneRating, string> = {
-  great: "text-green-400",
-  good: "text-green-600",
-  neutral: "text-gray-400",
-  poor: "text-orange-400",
-  trap: "text-red-400",
-  unrated: "text-gray-600",
+/** Chip colour per tier; a rune outside the tier list is dimmed. */
+const TIER_CLASS: Record<string, string> = {
+  "S+": "text-orange-300",
+  "S": "text-green-400",
+  "A": "text-sky-400",
+  "B": "text-gray-300",
+  "C": "text-gray-500",
 };
+const UNGRADED_CLASS = "text-gray-600";
 
-export const RATING_MARK: Record<RuneRating, string> = {
-  great: "",
-  good: "",
-  neutral: "",
-  poor: "",
-  trap: "⚠",
-  unrated: "",
-};
-
-/** " S+" after a rune's name: its tier list grade, empty when unrated. */
-export function gradeSuffix(rune: ResolvedRune): string {
-  return rune.grade ? ` ${rune.grade}` : RATING_MARK[rune.rating];
+export function chipText(rune: ResolvedRune): string {
+  return rune.grade ?? "?";
 }
 
-/** Gold underline marks a gilded rune wherever the full list is shown. */
-const CAGE_UNDERLINE = "underline underline-offset-2 decoration-yellow-500";
-
-/** A rune worth interrupting you for (S+ and S tiers, traps). Lower tiers are noise under a timer. */
-export function isNotable(rune: ResolvedRune): boolean {
-  return rune.rating === "trap" || rune.rating === "great" || rune.grade === "S";
-}
-
-/**
- * An unnamed rune still occupies a slot rather than disappearing: the player can
- * see how many runes the row has, so listing fewer would read as a bug. "?"
- * says we could not name this one, which is common for generic currency rewards.
- */
-export function runeLabel(rune: ResolvedRune): string {
-  return rune.runeId ?? "?";
+export function chipClass(rune: ResolvedRune): string {
+  const colour = (rune.grade && TIER_CLASS[rune.grade]) || UNGRADED_CLASS;
+  return rune.carriesForward ? `${colour} rounded px-0.5 ring-1 ring-yellow-500` : `${colour} px-0.5`;
 }
 
 export function runeTitle(rune: ResolvedRune): string {
   const name = rune.runeId ?? "unidentified rune";
-  // null is "vision did not read this slot", which must not pass for "plain": the look
-  // stays exactly the same as a plain slot (no new marker on a busy panel), only the
-  // tooltip says the gilding is unknown.
+  // null is "vision did not read this slot", which must not pass for "plain".
   const cage = rune.carriesForward
     ? " - GILDED, propagates to later encounters"
     : rune.carriesForward === null
       ? " - gilding not read"
       : "";
-  // No "text matches several recipes" branch: an ambiguous row resolves to no runes at all
-  // (resolveRowRunes returns []), so a rune without an id never reaches the display.
-  if (rune.rating === "unrated") {
-    return `${name} (unrated)${cage}\nNot in the tier list (data/expedition/rune-tiers.json).`;
-  }
-  return `${name} (${rune.grade ?? rune.rating})${cage}`;
-}
-
-/** Which runes the second line lists, for the modes that have one. */
-export function runesToShow(runes: ResolvedRune[], mode: RuneDisplayMode): ResolvedRune[] {
-  if (mode !== "caged") return runes;
-  // Falls back to the full list when nothing was found gilded, rather than
-  // showing an empty row: some reward screens genuinely have no gilded cell,
-  // and detection misses others, so a blank line would be ambiguous between
-  // the two.
-  const gilded = runes.filter((r) => r.carriesForward);
-  return gilded.length > 0 ? gilded : runes;
-}
-
-/**
- * The runes named inline on the row's own line, each with its tier.
- *
- * The gilded ones - plural, since a row may have several - because only those
- * change what taking the row does to the rest of the chain. With none gilded
- * (or gilding not read), the row's best-tier rune, shown dimmed. Empty only
- * when no rune of the row is in the tier list.
- */
-export function rowHighlights(runes: ResolvedRune[]): ResolvedRune[] {
-  const graded = runes.filter((r) => r.grade);
-  if (graded.length === 0) return [];
-  const gilded = graded.filter((r) => r.carriesForward);
-  if (gilded.length > 0) {
-    return [...gilded].sort((a, b) => (moreUrgent(a.rating, b.rating) ? -1 : 1));
-  }
-  return [graded.reduce((best, r) => (moreUrgent(r.rating, best.rating) ? r : best))];
-}
-
-/**
- * How loudly to render an inline marker. A gilded trap is the strongest signal
- * this widget produces and gets a filled background: colour alone did not
- * separate it from an ordinary orange "poor" rune at a glance.
- */
-export function markerClass(rune: ResolvedRune): string {
-  if (!rune.carriesForward) {
-    // Notable but not gilded: real information, no alarm. Dimmed and smaller so
-    // it reads as a footnote beside a gilded marker.
-    return `${RATING_CLASS[rune.rating]} opacity-60 text-xs`;
-  }
-  if (rune.rating === "trap") return "text-red-200 bg-red-800 px-1 rounded font-bold";
-  if (rune.rating === "great") return "text-green-200 bg-green-800 px-1 rounded font-bold";
-  return `${RATING_CLASS[rune.rating]} font-semibold`;
-}
-
-/** Symbol plus name, so an inline marker is actionable without hovering. */
-export function markerText(rune: ResolvedRune): string {
-  return `${runeLabel(rune)}${gradeSuffix(rune)}`;
-}
-
-/** Per-rune styling in the full list. Same rules as the inline marker, so the two lines agree. */
-export function runeClass(rune: ResolvedRune): string {
-  if (rune.carriesForward && isNotable(rune)) {
-    return `${markerClass(rune)} ${CAGE_UNDERLINE}`;
-  }
-  if (rune.carriesForward) {
-    return `${RATING_CLASS[rune.rating]} ${CAGE_UNDERLINE} font-semibold`;
-  }
-  return RATING_CLASS[rune.rating];
+  return `${name} (${rune.grade ?? "not in the tier list"})${cage}`;
 }
 
 /** One row as ExpeditionRow.vue renders it. Lives here rather than in that

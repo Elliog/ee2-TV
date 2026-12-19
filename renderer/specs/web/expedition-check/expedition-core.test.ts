@@ -4,7 +4,7 @@ import { joinEligibleRows, joinRows } from "@/web/expedition-check/row-join";
 import { isFewCharsAway, normalizeComboRowText, resolveRecipe } from "@/web/expedition-check/rune-identity";
 import { GOLD_BINS, slotGoldShares, slotsForStrip } from "@/web/expedition-check/rune-slots";
 import { resolveRowRunes, runesForRewardRow, type RuneTiersFile } from "@/web/expedition-check/rune-value";
-import { rowHighlights, runesToShow, runeTitle, markerClass } from "@/web/expedition-check/rune-display";
+import { chipClass, chipText, runeTitle } from "@/web/expedition-check/rune-display";
 import { migrateRewardNames, rowsWidth } from "@/web/expedition-check/reward-names";
 import { emptyReason, nextOcrStatus, ocrStatusLine, showTooWideHint } from "@/web/expedition-check/scan-status";
 import { regionKey } from "@/web/expedition-check/region-follow";
@@ -140,14 +140,14 @@ describe("rune slots", () => {
 
 describe("rune values", () => {
   const tiers: RuneTiersFile = { tiers: { "S+": ["opulent"], "S": ["power", "bond"], "A": ["time"], "C": ["moon"] } };
-  const cells = (gilded: boolean[]) => ({ cells: gilded.map((g) => ({ carriesForward: g, tier: "gold" as const })) });
+  const cells = (gilded: boolean[]) => ({ cells: gilded.map((g) => ({ carriesForward: g })) });
 
   it("names every rune of the recipe with its tier and the strip's gilding", () => {
     const runes = resolveRowRunes(table, tiers, "Uncut Skill Gem (Level 20)", cells([false, true, false]));
-    expect(runes.map((r) => [r.runeId, r.grade, r.rating, r.carriesForward])).toEqual([
-      ["power", "S", "good", false],
-      ["bond", "S", "good", true],
-      ["time", "A", "good", false],
+    expect(runes.map((r) => [r.runeId, r.grade, r.carriesForward])).toEqual([
+      ["power", "S", false],
+      ["bond", "S", true],
+      ["time", "A", false],
     ]);
   });
 
@@ -166,36 +166,25 @@ describe("rune values", () => {
 });
 
 describe("rune display", () => {
-  const r = (runeId: string, grade: string | null, rating: "great" | "good" | "neutral" | "unrated", carriesForward: boolean | null) => ({
+  const r = (runeId: string, grade: string | null, carriesForward: boolean | null) => ({
     index: 0,
     runeId,
     grade,
-    rating,
-    carriesForward,
-    tier: "none" as const,
+    carriesForward
   });
 
-  it("names every gilded rune, best tier first, else the best one dimmed", () => {
-    const op = r("opulent", "S+", "great", true);
-    const moon = r("moon", "C", "neutral", true);
-    const bond = r("bond", "S", "good", false);
-    expect(rowHighlights([moon, bond, op])).toEqual([op, moon]);
-    expect(rowHighlights([r("moon", "C", "neutral", false), bond])).toEqual([bond]);
-    expect(rowHighlights([r("bait", null, "unrated", true)])).toEqual([]);
-    expect(markerClass(bond)).toContain("opacity-60");
+  it("shows the tier, ringed in gold when gilded", () => {
+    expect(chipText(r("opulent", "S+", true))).toBe("S+");
+    expect(chipText(r("bait", null, false))).toBe("?");
+    expect(chipClass(r("opulent", "S+", true))).toContain("ring-yellow-500");
+    expect(chipClass(r("moon", "C", false))).not.toContain("ring");
+    expect(chipClass(r("bait", null, null))).toContain("text-gray-600");
   });
 
-  it("shows only gilded runes in caged mode, all when none is gilded", () => {
-    const g = r("bond", "S", "good", true);
-    const p = r("moon", "C", "neutral", false);
-    expect(runesToShow([g, p], "caged")).toEqual([g]);
-    expect(runesToShow([p], "caged")).toEqual([p]);
-    expect(runesToShow([g, p], "all")).toEqual([g, p]);
-  });
-
-  it("says in the tooltip when gilding was not read", () => {
-    expect(runeTitle(r("bond", "S", "good", null))).toBe("bond (S) - gilding not read");
-    expect(runeTitle(r("bait", null, "unrated", false))).toContain("Not in the tier list");
+  it("names the rune and its state in the tooltip", () => {
+    expect(runeTitle(r("bond", "S", null))).toBe("bond (S) - gilding not read");
+    expect(runeTitle(r("bond", "S", true))).toBe("bond (S) - GILDED, propagates to later encounters");
+    expect(runeTitle(r("bait", null, false))).toBe("bait (not in the tier list)");
   });
 });
 
@@ -208,10 +197,13 @@ describe("reward names", () => {
 
   it("sizes the rows box from the longest row", () => {
     const row = { quantity: 2, displayName: "Exalted Orb", priceText: "12 ex", runes: [] };
-    expect(rowsWidth([], "hidden", null)).toBe("26ch");
-    expect(rowsWidth([row], "short", null)).toBe("16rem");
-    expect(rowsWidth([row], "hidden", null)).toBe("8ch");
-    expect(rowsWidth([row], "full", null)).toBe("27ch"); // ceil(14 * 1.1) + 5 + 6
+    expect(rowsWidth([], "hidden", false)).toBe("26ch");
+    expect(rowsWidth([row], "short", false)).toBe("16rem");
+    expect(rowsWidth([row], "hidden", false)).toBe("8ch");
+    expect(rowsWidth([row], "full", false)).toBe("27ch"); // ceil(14 * 1.1) + 5 + 6
+    const withRunes = { ...row, runes: [{ index: 0, runeId: "opulent", grade: "S+", carriesForward: true }] };
+    expect(rowsWidth([withRunes], "hidden", true)).toBe("11ch"); // 5 + "S+" 2 + 1 + 3
+    expect(rowsWidth([withRunes], "hidden", false)).toBe("8ch");
   });
 });
 

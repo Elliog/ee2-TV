@@ -67,7 +67,6 @@
           >
             <ExpeditionRow
               :row="row"
-              :mode="config.runeDisplay"
               :names="config.rewardNames"
               :price-class="priceColorClass(row)"
               @price-click="onPriceClick(row)"
@@ -222,7 +221,6 @@ if (freshlyCreated) {
   props.config.colorCodeValues = true;
   props.config.rewardNames = "hidden";
   props.config.trackRunes = false;
-  props.config.runeDisplay = "summary";
   props.config.continuousScan = false;
 }
 // Backfill for a widget saved before these existed - strict undefined checks,
@@ -239,9 +237,6 @@ migrateRewardNames(props.config);
 // asked for it.
 if (props.config.trackRunes === undefined) {
   props.config.trackRunes = false;
-}
-if (props.config.runeDisplay === undefined) {
-  props.config.runeDisplay = "summary";
 }
 // Continuous watching defaults OFF, including for existing widgets, for the
 // same reason rune tracking does: it makes the app do real, repeated work
@@ -388,7 +383,7 @@ const containerWidth = computed(() =>
   rowsWidth(
     rows.value,
     props.config.rewardNames,
-    props.config.trackRunes ? props.config.runeDisplay : null,
+    props.config.trackRunes,
   ),
 );
 
