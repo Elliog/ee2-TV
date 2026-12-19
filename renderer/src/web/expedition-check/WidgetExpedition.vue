@@ -70,6 +70,7 @@
               :mode="config.runeDisplay"
               :names="config.rewardNames"
               :price-class="priceColorClass(row)"
+              @price-click="onPriceClick(row)"
             />
           </div>
         </div>
@@ -152,6 +153,13 @@ import {
 import ExpeditionRow from "./ExpeditionRow.vue";
 import { migrateRewardNames, rowsWidth } from "./reward-names";
 import { followRegion, regionKey } from "./region-follow";
+import { useLeagues } from "@/web/background/Leagues";
+import {
+  cachedManual,
+  manualTarget,
+  runManual,
+  type ManualTarget,
+} from "./manual-trade";
 
 // Only the categories that can actually appear as Runeshape Combinations costs -
 // matches a prior tool's curated list, avoiding false fuzzy matches
@@ -690,6 +698,22 @@ interface DisplayRow {
    * caged one" field: a row can carry more than one gilded rune. An earlier
    * version stored one here and silently dropped the rest. */
   runes: ResolvedRune[];
+  /** Set when no poe.ninja price resolved: a click runs a one-off trade search
+   * (manual-trade.ts). Its result, once known, replaces priceText. */
+  manual: ManualTarget | null;
+  clickable: boolean;
+}
+
+// Bumped by manual lookups so `rows` recomputes with their cached result.
+const manualTick = shallowRef(0);
+const leagues = useLeagues();
+
+function onPriceClick(row: DisplayRow): void {
+  const league = leagues.selectedId.value;
+  if (!row.manual || !league) return;
+  runManual(row.manual, league, () => {
+    manualTick.value++;
+  }).catch(console.warn);
 }
 
 // Every line that parses as a plausible reward row (parseLine already rejects the
@@ -752,6 +776,15 @@ function buildRows(sourceRows: RawRow[]): DisplayRow[] {
       }
     }
     const runes = runesForTextRow(raw, strips[i] ?? null);
+    let manual: ManualTarget | null = null;
+    let clickable = false;
+    if (totalValue === null) {
+      manual = manualTarget(raw.text);
+      const league = leagues.selectedId.value;
+      const state = manual && league ? cachedManual(manual, league) : undefined;
+      if (state) priceText = state.kind === "loading" ? "..." : state.text;
+      clickable = manual !== null && state?.kind !== "loading" && state?.kind !== "done";
+    }
     out.push({
       quantity: parsed.quantity,
       displayName: parsed.name,
@@ -761,7 +794,8 @@ function buildRows(sourceRows: RawRow[]): DisplayRow[] {
       totalValue,
       valueTier: null, // filled in below, once every row's totalValue is known
       runes,
-
+      manual,
+      clickable,
     });
   }
 
@@ -833,6 +867,7 @@ const VALUE_TIER_CLASS: Record<"high" | "mid" | "low", string> = {
 };
 
 function priceColorClass(row: DisplayRow): string {
+  if (row.manual) return "text-gray-300";
   if (row.priceText === "?") return "text-gray-500";
   if (props.config.colorCodeValues && row.valueTier) return VALUE_TIER_CLASS[row.valueTier];
   return "text-gray-100";
@@ -948,5 +983,8 @@ Host.onEvent("MAIN->CLIENT::expedition-runes", (e) => {
 // have no reactive dependency to invalidate on and could get stuck on stale (or
 // empty, pre-fetch) data forever. Tying it to `rawRows` instead means it's rebuilt
 // exactly when there's new OCR output to price anyway - cheap, for ~100 entries.
-const rows = computed<DisplayRow[]>(() => buildRows(rawRows.value));
+const rows = computed<DisplayRow[]>(() => {
+  if (manualTick.value < 0) return [];
+  return buildRows(rawRows.value);
+});
 </script>

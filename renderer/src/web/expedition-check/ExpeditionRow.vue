@@ -6,7 +6,18 @@
        left-aligned X by construction, so no width computation is needed just to
        keep them lined up. -->
   <div class="flex items-baseline gap-x-2" :class="{ 'flex-wrap': names === 'full' }">
-    <span class="shrink-0 text-lg font-semibold" :class="priceClass">{{ row.priceText }}</span>
+    <!-- A "?" with no ninja price becomes a button: one click = one trade
+         search (manual-trade.ts, rate-limited there). Only reachable while the
+         overlay is focused, since the overlay is click-through otherwise. -->
+    <button
+      v-if="row.clickable"
+      type="button"
+      class="shrink-0 text-lg font-semibold underline decoration-dotted cursor-pointer"
+      :class="priceClass"
+      title="Trade search"
+      @click.stop="emit('price-click')"
+    >{{ row.priceText }}</button>
+    <span v-else class="shrink-0 text-lg font-semibold" :class="priceClass">{{ row.priceText }}</span>
     <!-- Off by default (reward-names.ts): only needed to spot a misread. "short"
          and "full" share this markup; the widget's width is what differs. -->
     <span
@@ -75,6 +86,8 @@ const props = defineProps<{
    * passes a fixed one. */
   priceClass: string;
 }>();
+
+const emit = defineEmits<{ (e: "price-click"): void }>();
 
 const highlights = computed(() => rowHighlights(props.row.runes));
 const listed = computed(() => runesToShow(props.row.runes, props.mode));

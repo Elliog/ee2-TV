@@ -140,4 +140,6 @@ export interface ExpeditionRowData {
   displayName: string;
   priceText: string;
   runes: ResolvedRune[];
+  /** Price is a button that triggers a manual trade lookup. */
+  clickable?: boolean;
 }
