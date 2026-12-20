@@ -46,6 +46,25 @@ column makes the run fail instead of writing wrong numbers.
 | | byte 16 | 1 = front row, 0 = back row (observed) | melee front, ranged back |
 | | byte 17 | column 0–3 (observed) | |
 
+Not exported, read by hand on 1.0.0c data (`ConquerorsTroopProperties`), and
+modelled in `renderer/src/web/army-check/recommend.ts`:
+
+| Column (position) | Meaning |
+|---|---|
+| 4 | area: 0 Adjacent, 1 Aligned, 2 the ally in front, -1 the troop itself |
+| 5 | who it affects: 0 allies, 1 enemies |
+| 6 | tag the effect is limited to (Melee for elemental empowerment) |
+| 7 | damage element: 1 Cold, 2 Fire, 3 Lightning, 4 none |
+| 8 | property granted (Invigorated, Inspired, Siphoned, Endurance, Intangible, Fire / Lightning Damage) |
+
+The granted keywords are rows of the same table, and the same text as
+`KeywordPopups`: Invigorated 100% more Damage, Inspired 50% more Damage,
+Siphoned 50% less Life, Endurance 50% more Life. Adjacent is "directly in front
+of, behind, left and right", Aligned "in a line in front of, behind, left and
+right". Battles are fought in real time by monsters (`ConquerorsUnitTypes`
+column 1 is a MonsterVariety, ranged troops cast a `ConquerorsRangedEffects`
+skill): no table holds a battle formula.
+
 Cross-checks done on 1.0.0c data: enemy Power computed as Σ count × troop Power
 gives 96 (Forest Outpost) and 158 (Corrupted Hamlet), the values community
 guides read from the mission screen; values match poe2db.tw.

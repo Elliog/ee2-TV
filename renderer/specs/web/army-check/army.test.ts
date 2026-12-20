@@ -612,6 +612,34 @@ describe("recommendation", () => {
       expect(p.lost).toBeLessThanOrEqual(Math.ceil(p.count * 0.15));
   });
 
+  it("an Adjacent shaman gives its fire to a physical melee troop", () => {
+    const named = (n: string) =>
+      data.troops.find((t) => t.name === n && t.rank === "Regular")!;
+    const enemies = [
+      {
+        troop: named("Ezomyte Soldier"),
+        count: 60,
+        row: "front" as const,
+        column: 0,
+      },
+    ];
+    const warrior = {
+      troop: named("Karui Warrior"),
+      count: 40,
+      row: "front" as const,
+      column: 0,
+    };
+    const shaman = {
+      troop: named("Azak Shaman"),
+      count: 10,
+      row: "back" as const,
+      column: 0,
+    };
+    const alone = battleLosses({ army: [warrior], enemies })[0];
+    const empowered = battleLosses({ army: [warrior, shaman], enemies })[0];
+    expect(empowered).toBeLessThan(alone);
+  });
+
   it("fields no more than the cells need once the requirement is met", () => {
     const soldier = byId.get("Ezomyte/CourtGuards/CourtGuard")!;
     const s = suggestArmy({

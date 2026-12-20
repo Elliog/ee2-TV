@@ -107,12 +107,17 @@ const regularId = (troop: Troop) =>
 
 type Strong = (a: Troop, b: Troop) => boolean;
 
-/** Damage multiplier of `att` on `def`, with what makes it. `intangible`: an ally made `def` Intangible. */
+/**
+ * Damage multiplier of `att` on `def`, with what makes it. `intangible`: an
+ * ally made `def` Intangible; `element`: what `att` deals, an ally's
+ * empowerment included.
+ */
 export function damageFactor(
   att: Troop,
   def: Troop,
   strong: Strong = () => false,
   intangible = false,
+  element = damageElement(att),
 ): { factor: number; reasons: Reason[] } {
   let factor = 1;
   const reasons: Reason[] = [];
@@ -120,7 +125,7 @@ export function damageFactor(
     factor *= f;
     reasons.push(value === undefined ? { code } : { code, value });
   };
-  const el = damageElement(att);
+  const el = element;
   if (def.resistances.includes(`${el}Vulnerable`)) apply(2, "vulnerable", el);
   if (def.resistances.includes(`${el}Resistant`)) apply(0.5, "resisted", el);
   for (const tag of effectiveAgainst(att)) {
@@ -200,7 +205,16 @@ interface Mods {
   damage: number;
   life: number;
   intangible: boolean;
+  /** damage element, an ally's empowerment included */
+  element: string;
 }
+
+const NO_MODS = (troop: Troop): Mods => ({
+  damage: 1,
+  life: 1,
+  intangible: false,
+  element: damageElement(troop),
+});
 
 const same = (a: Slot, b: Slot) => a.row === b.row && a.column === b.column;
 /** directly in front of, behind, left or right of */
@@ -216,10 +230,13 @@ const inFront = (giver: Slot, taker: Slot) =>
   giver.column === taker.column;
 
 /**
- * Buffs of one side's grid. Keyword values from league guides (metaroad.gg,
- * pathofexile.gg): Inspired 50% more damage, Invigorated 100% more damage,
- * Endurance 50% more life. Vampiric works for the player's army only since
- * 1.0.0b hotfix 2 (metaroad.gg).
+ * Buffs of one side's grid, as the game's ConquerorsTroopProperties and
+ * KeywordPopups define them: Inspired 50% more damage (Aligned allies),
+ * Invigorated 100% more damage (ally in front), Endurance 50% more life
+ * (Adjacent allies), Spirit Guide makes the ally in front Intangible, melee
+ * empowerment gives Adjacent melee allies the Fire / Lightning Damage property
+ * (taken here by physical troops only). Vampiric works for the player's army
+ * only since 1.0.0b hotfix 2 (metaroad.gg; the game data does not say).
  */
 export function gridMods(grid: Placed[], player: boolean): Mods[] {
   const vampires = grid.filter((g) => hasProp(g.troop, "Vampiric")).length;
@@ -243,7 +260,17 @@ export function gridMods(grid: Placed[], player: boolean): Mods[] {
       damage *= v;
       life *= v;
     }
-    return { damage, life, intangible: from("AlliesIntangible", inFront) };
+    let element = damageElement(g.troop);
+    if (element === "Physical" && g.troop.tags.includes("Melee")) {
+      if (from("EmpowersMeleeWithFire", adjacent)) element = "Fire";
+      else if (from("EmpowersWithLightning", adjacent)) element = "Lightning";
+    }
+    return {
+      damage,
+      life,
+      intangible: from("AlliesIntangible", inFront),
+      element,
+    };
   });
 }
 
@@ -259,7 +286,13 @@ const baseStrength = (t: Troop) => (t.life ?? 0) * (t.damage ?? 0);
 
 /** Strength of one unit of `a` against `b`: life x damage, every multiplier included. */
 function unitStrength(a: Side, b: Side, strong: Strong): number {
-  const { factor } = damageFactor(a.troop, b.troop, strong, b.mods.intangible);
+  const { factor } = damageFactor(
+    a.troop,
+    b.troop,
+    strong,
+    b.mods.intangible,
+    a.mods.element,
+  );
   return baseStrength(a.troop) * a.mods.life * a.mods.damage * factor;
 }
 
@@ -437,7 +470,7 @@ export function suggestArmy(opts: {
     let bestCost = Infinity;
     for (const t of d.candidates) {
       const n = unitsNeeded(
-        { troop: t, mods: { damage: 1, life: 1, intangible: false } },
+        { troop: t, mods: NO_MODS(t) },
         { troop: d.enemy, mods: d.mods },
         d.count,
         opts.maxLoss,
@@ -538,7 +571,7 @@ export function suggestArmy(opts: {
         stock(t) - used(t),
         Math.ceil((target - power) / armyPower(t)),
       );
-      const mods = { damage: 1, life: 1, intangible: false };
+      const mods = NO_MODS(t);
       picks.push({
         troop: t,
         count,
