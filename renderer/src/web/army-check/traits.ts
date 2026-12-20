@@ -84,24 +84,34 @@ export function troopChips(troop: Troop): Chip[] {
   return out;
 }
 
-const NEGATIVE = new Set(["resisted", "countered", "blocked"]);
+const NEGATIVE = new Set(["resisted", "countered", "blocked", "tough"]);
+
+/** element or tag of a reason value, else the reason's own glyph */
+function glyph(r: Reason): [string, string] {
+  const v = r.value ?? "";
+  if (ELEMENT[v]) return element(v);
+  if (TAG[v]) return tag(v);
+  const own: Record<string, string> = {
+    back_line: "fa-angles-up",
+    corpses: "fa-burst",
+    advantage: "fa-arrow-up",
+    countered: "fa-arrow-down",
+    blocked: "fa-shield-halved",
+    blocks_ranged: "fa-shield-halved",
+    protected: "fa-shield-halved",
+    tough: "fa-shield",
+  };
+  return [own[v] ?? own[r.code] ?? "fa-circle-question", "text-gray-200"];
+}
 
 /** A suggestion's matchups: green for an edge, red for a drawback. */
 export function reasonChips(reasons: Reason[]): Chip[] {
-  return reasons.map((r) => {
-    const glyph: [string, string] =
-      r.code === "vulnerable" || r.code === "resisted"
-        ? element(r.value ?? "")
-        : r.code === "effective" || r.code === "countered"
-          ? tag(r.value ?? "")
-          : r.code === "back_line"
-            ? ["fa-angles-up", "text-gray-200"]
-            : ["fa-shield-halved", "text-gray-200"];
-    return chip(
-      glyph,
+  return reasons.map((r) =>
+    chip(
+      glyph(r),
       NEGATIVE.has(r.code) ? "bad" : "good",
       `reason.${r.code}`,
       r.value,
-    );
-  });
+    ),
+  );
 }

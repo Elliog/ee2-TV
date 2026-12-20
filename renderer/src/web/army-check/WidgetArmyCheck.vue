@@ -241,43 +241,52 @@
               :title="t(part.key)"
               >{{ part.mark }}</span
             >
-            <div
-              v-for="p in part.picks"
-              :key="p.troop.id"
-              class="flex flex-col gap-0.5"
-            >
-              <TroopPortrait
-                :troop="p.troop"
-                :src="images[p.troop.portrait]"
-                class="border border-gray-600"
-                :title="
-                  [p.troop.name, p.troop.description, reasonText(p.reasons)]
-                    .filter(Boolean)
-                    .join('\n')
-                "
+            <template v-for="(p, col) in part.cells" :key="col">
+              <div
+                v-if="p === 'siege'"
+                :class="SLOT_CLASS"
+                :title="t(':siege_slot')"
               >
-                <span
-                  v-if="p.troop.rank !== 'Regular'"
-                  :class="[CORNER_CLASS, RANK_CLASS[p.troop.rank]]"
-                  class="left-0 rounded-br"
-                  >{{ rankMark(p.troop) }}</span
+                {{ t(":siege") }}
+              </div>
+              <div v-else-if="p" class="flex flex-col gap-0.5">
+                <TroopPortrait
+                  :troop="p.troop"
+                  :src="images[p.troop.portrait]"
+                  class="border border-gray-600"
+                  :title="
+                    [p.troop.name, p.troop.description, reasonText(p.reasons)]
+                      .filter(Boolean)
+                      .join('\n')
+                  "
                 >
-                <span
-                  :class="CORNER_CLASS"
-                  class="right-0 rounded-bl text-gray-300"
-                  >{{ armyPower(p.troop) }}</span
-                >
-                <span :class="COUNT_CLASS" class="px-1.5">{{ p.count }}</span>
-              </TroopPortrait>
-              <TraitIcons :chips="reasonChips(p.reasons)" />
-            </div>
-            <div
-              v-if="part.key === ':back' && battle.siege"
-              class="flex aspect-[7/6] items-center justify-center rounded-sm border border-dashed border-gray-600 p-0.5 text-center text-xs text-gray-400"
-              :title="t(':siege_slot')"
-            >
-              {{ t(":siege") }}
-            </div>
+                  <span
+                    v-if="p.troop.rank !== 'Regular'"
+                    :class="[CORNER_CLASS, RANK_CLASS[p.troop.rank]]"
+                    class="left-0 rounded-br"
+                    >{{ rankMark(p.troop) }}</span
+                  >
+                  <span
+                    :class="CORNER_CLASS"
+                    class="right-0 rounded-bl text-gray-300"
+                    >{{ armyPower(p.troop) }}</span
+                  >
+                  <span
+                    v-if="p.edge"
+                    class="absolute bottom-0 left-0 rounded-tr bg-black/70 px-1 text-xs"
+                    :class="p.edge > 0 ? 'text-green-400' : 'text-red-400'"
+                    :title="t(p.edge > 0 ? ':edge_up' : ':edge_down')"
+                    ><i
+                      class="fas"
+                      :class="p.edge > 0 ? 'fa-arrow-up' : 'fa-arrow-down'"
+                    ></i
+                  ></span>
+                  <span :class="COUNT_CLASS" class="px-1.5">{{ p.count }}</span>
+                </TroopPortrait>
+                <TraitIcons :chips="reasonChips(p.reasons)" />
+              </div>
+              <div v-else :class="SLOT_CLASS"></div>
+            </template>
           </div>
           <div v-if="!available" class="text-xs text-yellow-400">
             {{ t(":no_reserve") }}
@@ -343,6 +352,7 @@ import {
   gridPower,
   suggestArmy,
   type EnemyStack,
+  type Pick as ArmyPick,
   type Reason,
 } from "./recommend";
 import { reasonChips, troopChips } from "./traits";
@@ -359,6 +369,8 @@ const GRID_CLASS = "grid grid-cols-[1.2rem_repeat(4,minmax(0,1fr))] gap-1";
 /** the count label at the bottom of a portrait, as in game */
 const COUNT_CLASS =
   "absolute bottom-0 left-1/2 -translate-x-1/2 rounded-t bg-black/80 text-center text-sm font-semibold";
+const SLOT_CLASS =
+  "flex aspect-[7/6] items-center justify-center rounded-sm border border-dashed border-gray-700 p-0.5 text-center text-xs text-gray-400";
 const CORNER_CLASS = "absolute top-0 bg-black/70 px-1 text-xs leading-tight";
 
 const props = defineProps<{ config: ArmyCheckWidget }>();
@@ -480,15 +492,29 @@ const suggestion = computed(() => {
     margin: props.config.margin,
     pool: pool.value,
     available: available.value,
-    backSlots: b.siege ? 3 : 4,
+    siege: b.siege,
+    advantages: data.value.advantages,
   });
 });
+
+/** a row's 4 cells: the pick facing each enemy column, the siege weapon's, or none */
+function cellsOf(picks: ArmyPick[], siegeColumn: number | null = null) {
+  return [0, 1, 2, 3].map(
+    (c) =>
+      picks.find((p) => p.column === c) ??
+      (c === siegeColumn ? ("siege" as const) : null),
+  );
+}
 
 const suggestionRows = computed(() =>
   suggestion.value
     ? [
-        { key: ":front", mark: "I", picks: suggestion.value.front },
-        { key: ":back", mark: "II", picks: suggestion.value.back },
+        { key: ":front", mark: "I", cells: cellsOf(suggestion.value.front) },
+        {
+          key: ":back",
+          mark: "II",
+          cells: cellsOf(suggestion.value.back, suggestion.value.siegeColumn),
+        },
       ]
     : [],
 );

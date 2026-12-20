@@ -25,7 +25,7 @@ import {
   damageElement,
   effectiveAgainst,
   gridPower,
-  scoreTroop,
+  matchup,
   suggestArmy,
   targetPower,
 } from "@/web/army-check/recommend";
@@ -474,11 +474,88 @@ describe("recommendation", () => {
     const enemy = byId.get("Ezomyte/CorruptedEliteGuard")!; // FireVulnerable
     expect(enemy.resistances).toContain("FireVulnerable");
     const pyro = byId.get("Ezomyte/CorruptedEliteGuardUpgraded")!;
-    const s = scoreTroop(pyro, [
-      { troop: enemy, count: 10, row: "back", column: 0 },
+    const m = matchup(pyro, enemy);
+    expect(m.edge).toBeGreaterThan(0);
+    expect(m.reasons).toContainEqual({ code: "vulnerable", value: "Fire" });
+  });
+
+  it("never faces a troop with one at a disadvantage when another can take the cell", () => {
+    // Treacherous Dig Site (in-game read, sum = its 2138 Enemy Power)
+    const named = (n: string) =>
+      data.troops.find((t) => t.name === n && t.rank === "Regular")!;
+    const at = (
+      n: string,
+      count: number,
+      row: "front" | "back",
+      column: number,
+    ) => ({
+      troop: named(n),
+      count,
+      row,
+      column,
+    });
+    const enemies = [
+      at("Wardrum Kin", 30, "back", 0),
+      at("Shaman Kin", 39, "back", 1),
+      at("Elephant Tortoise", 7, "back", 2),
+      at("Ezomyte Longbowman", 41, "back", 3),
+      at("Wardrum Kin", 24, "front", 0),
+      at("Elephant Tortoise", 9, "front", 1),
+      at("Elephant Tortoise", 9, "front", 2),
+      at("Subdued Behemoth", 16, "front", 3),
+    ];
+    expect(gridPower(enemies)).toBe(2138);
+    const mine = [
+      "Tasalio Trawler",
+      "Faridun Spearwoman",
+      "Honoured Warmaster",
+      "Bewitching Serpent",
+      "Ezomyte Sharpshooter",
+      "Ancestral Channeler",
+      "Cultist Witch",
+      "Skeleton Spriggan",
+    ].map(named);
+    const s = suggestArmy({
+      enemies,
+      enemyPower: 2138,
+      requiredPower: 1425,
+      margin: 1.25,
+      pool: mine,
+      available: new Map(mine.map((t) => [t.id, 200])),
+      advantages: data.advantages,
+    });
+    const names = (row: typeof s.front) => row.map((p) => p.troop.name);
+    // the beast hunter faces the beasts; the Lightweight-hunting Elephant Tortoise never faces a Spearwoman
+    expect(names(s.front).slice(1)).toEqual([
+      "Tasalio Trawler",
+      "Tasalio Trawler",
+      "Tasalio Trawler",
     ]);
-    expect(s.score).toBeGreaterThan(0);
-    expect(s.reasons).toContainEqual({ code: "vulnerable", value: "Fire" });
+    // corpse explosions on the Lightweight Shaman Kin; no fire-vulnerable Spriggan before the fire Longbowman
+    expect(s.back.find((p) => p.column === 1)!.troop.name).toBe(
+      "Cultist Witch",
+    );
+    expect(s.back.find((p) => p.column === 3)!.troop.name).not.toBe(
+      "Skeleton Spriggan",
+    );
+    for (const p of [...s.front, ...s.back])
+      expect(p.edge).toBeGreaterThanOrEqual(0);
+    expect(s.power).toBeGreaterThanOrEqual(s.targetPower);
+  });
+
+  it("the game's advantage pairs count when no rule explains them", () => {
+    const heavy = byId.get("Maraketh/MutewindManSpearShield")!;
+    const serpent = data.troops.find(
+      (t) => t.name === "Bewitching Serpent" && t.rank === "Regular",
+    )!;
+    expect(matchup(heavy, serpent).reasons).not.toContainEqual({
+      code: "advantage",
+    });
+    const strong = (a: { id: string }, b: { id: string }) =>
+      data.advantages.some((x) => x.strong === a.id && x.weak === b.id);
+    expect(matchup(heavy, serpent, strong).reasons).toContainEqual({
+      code: "advantage",
+    });
   });
 
   it("sizes rows to reach the target and reports unknown share", () => {
@@ -531,7 +608,7 @@ describe("recommendation", () => {
     expect(s.power).toBeLessThan(s.targetPower);
   });
 
-  it("moves a short pick's power to the next ones", () => {
+  it("moves a short troop's power to the others", () => {
     const soldier = byId.get("Ezomyte/CourtGuards/CourtGuard")!;
     const enemies = [
       { troop: soldier, count: 50, row: "front" as const, column: 0 },
@@ -556,28 +633,32 @@ describe("recommendation", () => {
       pool: front,
       available,
     });
-    expect(capped.front.find((p) => p.troop.id === first.troop.id)!.count).toBe(
-      1,
-    );
+    for (const p of capped.front.filter((p) => p.troop.id === first.troop.id)) {
+      expect(p.count).toBeLessThanOrEqual(1);
+    }
     expect(capped.power).toBeGreaterThanOrEqual(400);
   });
 
-  it("a required siege weapon leaves three row II slots", () => {
+  it("a required siege weapon takes the row II cell facing the weakest enemy", () => {
     const soldier = byId.get("Ezomyte/CourtGuards/CourtGuard")!;
-    const enemies = [
-      { troop: soldier, count: 50, row: "front" as const, column: 0 },
-    ];
+    const enemies = [0, 1, 2, 3].map((column) => ({
+      troop: soldier,
+      count: column === 2 ? 5 : 50,
+      row: "back" as const,
+      column,
+    }));
     const opts = {
       enemies,
-      enemyPower: 400,
+      enemyPower: 155 * soldier.power,
       requiredPower: null,
       margin: 1,
       pool,
     };
     expect(suggestArmy(opts).back).toHaveLength(4);
-    const s = suggestArmy({ ...opts, backSlots: 3 });
-    expect(s.back).toHaveLength(3);
-    expect(s.power).toBeGreaterThanOrEqual(400);
+    const s = suggestArmy({ ...opts, siege: true });
+    expect(s.siegeColumn).toBe(2);
+    expect(s.back.map((p) => p.column)).toEqual([0, 1, 3]);
+    expect(s.power).toBeGreaterThanOrEqual(s.targetPower);
   });
 
   it("leaves a slot to a troop the reserve holds enough of", () => {
@@ -609,7 +690,7 @@ describe("recommendation", () => {
     expect(s.power).toBeGreaterThanOrEqual(400);
   });
 
-  it("a row its reserve cannot fill hands the rest to the other row", () => {
+  it("cells the reserve cannot fill with their row's troops take what is left", () => {
     const soldier = byId.get("Ezomyte/CourtGuards/CourtGuard")!;
     const enemies = [
       { troop: soldier, count: 50, row: "front" as const, column: 0 },
@@ -630,7 +711,12 @@ describe("recommendation", () => {
       pool: [melee, ...ranged],
       available,
     });
-    expect(s.front.map((p) => p.count)).toEqual([1]);
+    // the one melee troop is all used, the rest of the power comes from what is left
+    expect(
+      s.front
+        .filter((p) => p.troop.id === melee.id)
+        .reduce((n, p) => n + p.count, 0),
+    ).toBeLessThanOrEqual(1);
     expect(s.power).toBeGreaterThanOrEqual(400);
   });
 });

@@ -1,6 +1,8 @@
 // Conquerors of Wraeclast data, extracted from the game files by
 // tools/conquerors-data and shipped in public/data/conquerors/.
 
+import type { Advantage } from "./recommend";
+
 export interface TroopProperty {
   id: string;
   name: string;
@@ -47,6 +49,8 @@ export interface ConquerorsData {
   missions: Mission[];
   /** portrait path -> feature of the game's art (main/src/vision/army-portrait.ts) */
   portraits: Record<string, number[]>;
+  /** the game's "strong deals more damage to weak" pairs */
+  advantages: Advantage[];
 }
 
 let pending: Promise<ConquerorsData> | null = null;
