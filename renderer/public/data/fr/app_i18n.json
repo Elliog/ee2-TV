@@ -612,6 +612,7 @@
     "siege_slot": "La mission exige une arme de siège : elle prend cette case de la ligne II.",
     "edge_up": "Avantage sur l'ennemi en face",
     "edge_down": "Désavantage face à l'ennemi en face",
+    "counters": "Meilleurs contres du jeu, sans tenir compte de ta réserve",
     "reserve_clear": "Vider",
     "reserve_scroll": "Faire défiler la réserve et rappuyer pour ajouter le reste. Effectifs modifiables à la main (0 retire). Les suggestions utilisent ces troupes et effectifs.",
     "reserve_notice": "Lue avec la touche armée sur Reserve Troops de l'écran d'armée. Chaque lecture met à jour les troupes affichées.",

@@ -56,7 +56,15 @@ const COLUMNS = 4;
 /** the rest of the enemy grid counts this much against the facing enemy */
 const OTHERS_WEIGHT = 0.15;
 /** a troop the reserve holds less than this share of a cell's power of would waste the cell */
-const MIN_CELL_SHARE = 0.5;
+const MIN_CELL_SHARE = 0.75;
+/**
+ * Power a troop needs to hold a cell, given its matchup there: an edge of one
+ * doubling (twice the damage dealt, or half the damage taken) needs 1/sqrt(2)
+ * of the power. Capped at two doublings either way. Decides who may take a
+ * cell; the cell is still filled up to its full share when the reserve allows.
+ */
+const needFor = (need: number, edge: number) =>
+  need / 2 ** (Math.max(-2, Math.min(2, edge)) / 2);
 
 export function damageElement(troop: Troop): string {
   for (const el of ELEMENTS) {
@@ -134,6 +142,11 @@ export function damageFactor(
   return { factor, reasons };
 }
 
+function strongOf(advantages: Advantage[]): Strong {
+  const pairs = new Set(advantages.map((a) => `${a.strong}>${a.weak}`));
+  return (a, b) => pairs.has(`${regularId(a)}>${regularId(b)}`);
+}
+
 const GOOD = new Set(["vulnerable", "effective", "corpses", "advantage"]);
 
 /** Net matchup of `troop` against `enemy`, in doublings, and its reasons from `troop`'s side. */
@@ -156,6 +169,21 @@ export function matchup(
     edge: Math.log2(ours.factor) - Math.log2(theirs.factor),
     reasons,
   };
+}
+
+/** The troops with the best matchup against `enemy`, whatever the reserve holds. */
+export function bestCounters(
+  enemy: Troop,
+  troops: Troop[],
+  advantages: Advantage[] = [],
+  n = 3,
+): Array<{ troop: Troop; edge: number; reasons: Reason[] }> {
+  const strong = strongOf(advantages);
+  return troops
+    .map((troop) => ({ troop, ...matchup(troop, enemy, strong) }))
+    .filter((c) => c.edge > 0)
+    .sort((a, b) => b.edge - a.edge || armyPower(b.troop) - armyPower(a.troop))
+    .slice(0, n);
 }
 
 const stackPower = (e: EnemyStack) =>
@@ -222,10 +250,7 @@ export function suggestArmy(opts: {
   const unknownShare =
     opts.enemyPower > 0 ? Math.max(0, 1 - knownPower / opts.enemyPower) : 0;
 
-  const pairs = new Set(
-    (opts.advantages ?? []).map((a) => `${a.strong}>${a.weak}`),
-  );
-  const strong: Strong = (a, b) => pairs.has(`${regularId(a)}>${regularId(b)}`);
+  const strong = strongOf(opts.advantages ?? []);
   const siegeColumn = opts.siege ? siegeColumnOf(enemies) : null;
   const cells = cellsOf(enemies, siegeColumn);
   const totalWeight = cells.reduce((s, c) => s + c.weight, 0);
@@ -236,8 +261,11 @@ export function suggestArmy(opts: {
     left.get(t.id) ?? opts.available?.get(t.id) ?? Infinity;
 
   const picks: Array<Pick & { row: "front" | "back"; score: number }> = [];
-  // The strongest enemies get their counter first.
-  for (const cell of [...cells].sort((a, b) => b.weight - a.weight)) {
+  // The strongest enemies get their counter first; cells facing nobody last.
+  const order = [...cells].sort(
+    (a, b) => Number(!a.facing) - Number(!b.facing) || b.weight - a.weight,
+  );
+  for (const cell of order) {
     const need = (target * cell.weight) / totalWeight;
     const free = opts.pool.filter((t) => remaining(t) > 0);
     const suited = free.filter(
@@ -258,21 +286,22 @@ export function suggestArmy(opts: {
             0,
           )
         : 0;
-      const capacity = remaining(troop) * armyPower(troop);
       return {
         troop,
         ...face,
         score: face.edge + OTHERS_WEIGHT * restEdge,
-        capacity,
+        capacity: remaining(troop) * armyPower(troop),
+        need: needFor(need, face.edge),
       };
     });
-    const enough = scored.filter((s) => s.capacity >= need * MIN_CELL_SHARE);
+    // A counter the reserve holds few of still takes a cell it can hold.
+    const enough = scored.filter((s) => s.capacity >= s.need * MIN_CELL_SHARE);
     const pool = enough.length ? enough : scored;
     const fair = pool.filter((s) => s.edge >= 0);
     const best = (fair.length ? fair : pool).sort(
       (a, b) =>
         b.score - a.score ||
-        Math.min(b.capacity, need) - Math.min(a.capacity, need),
+        Math.min(b.capacity, b.need) - Math.min(a.capacity, a.need),
     )[0];
     if (!best) continue;
     const count = Math.min(

@@ -196,6 +196,20 @@
               />
             </TroopPortrait>
             <TraitIcons v-if="cell.troop" :chips="troopChips(cell.troop)" />
+            <div
+              v-if="cell.troop && countersOf(cell.troop).length"
+              class="grid grid-cols-3 gap-0.5"
+              :title="t(':counters')"
+            >
+              <TroopPortrait
+                v-for="c in countersOf(cell.troop)"
+                :key="c.troop.id"
+                :troop="c.troop"
+                :src="images[c.troop.portrait]"
+                class="border border-green-700"
+                :title="`${c.troop.name}: ${reasonText(c.reasons)}`"
+              />
+            </div>
           </div>
         </div>
 
@@ -349,6 +363,7 @@ import {
   nearestTroop,
 } from "./identify";
 import {
+  bestCounters,
   gridPower,
   suggestArmy,
   type EnemyStack,
@@ -496,6 +511,22 @@ const suggestion = computed(() => {
     advantages: data.value.advantages,
   });
 });
+
+/** best counters of each enemy troop among the recruitable ones, whatever the reserve */
+const counters = computed(() => {
+  const d = data.value;
+  const cache = new Map<string, ReturnType<typeof bestCounters>>();
+  return (enemy: Troop) => {
+    if (!d) return [];
+    let found = cache.get(enemy.id);
+    if (!found) {
+      found = bestCounters(enemy, recruitable(d.troops), d.advantages);
+      cache.set(enemy.id, found);
+    }
+    return found;
+  };
+});
+const countersOf = (enemy: Troop) => counters.value(enemy);
 
 /** a row's 4 cells: the pick facing each enemy column, the siege weapon's, or none */
 function cellsOf(picks: ArmyPick[], siegeColumn: number | null = null) {

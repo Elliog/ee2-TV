@@ -25,6 +25,7 @@ import {
   damageElement,
   effectiveAgainst,
   gridPower,
+  bestCounters,
   matchup,
   suggestArmy,
   targetPower,
@@ -541,6 +542,51 @@ describe("recommendation", () => {
     for (const p of [...s.front, ...s.back])
       expect(p.edge).toBeGreaterThanOrEqual(0);
     expect(s.power).toBeGreaterThanOrEqual(s.targetPower);
+  });
+
+  it("a counter the reserve holds few of still takes a cell it can hold", () => {
+    const named = (n: string) =>
+      data.troops.find((t) => t.name === n && t.rank === "Regular")!;
+    const soldier = named("Bloodbound Soldier"); // Undead
+    const enemies = [0, 1, 2, 3].map((column) => ({
+      troop: soldier,
+      count: column === 0 ? 60 : 150,
+      row: "front" as const,
+      column,
+    }));
+    const knight = named("Hedge Knight"); // Effective against Undead
+    const plain = named("Karui Warrior");
+    const s = suggestArmy({
+      enemies,
+      enemyPower: 540 * soldier.power,
+      requiredPower: null,
+      margin: 1.25,
+      pool: [knight, plain],
+      // too few to hold half of an even share, enough for the smallest cell given its edge
+      available: new Map([
+        [knight.id, 40],
+        [plain.id, 10000],
+      ]),
+    });
+    expect(s.front.find((p) => p.column === 0)!.troop.id).toBe(knight.id);
+    expect(s.power).toBeGreaterThanOrEqual(s.targetPower);
+  });
+
+  it("lists the best counters of an enemy, whatever the reserve", () => {
+    const longbow = data.troops.find(
+      (t) => t.name === "Ezomyte Longbowman" && t.rank === "Regular",
+    )!;
+    const counters = bestCounters(
+      longbow,
+      recruitable(data.troops),
+      data.advantages,
+    );
+    expect(counters.length).toBeGreaterThan(0);
+    expect(counters.length).toBeLessThanOrEqual(3);
+    for (const c of counters) expect(c.edge).toBeGreaterThan(0);
+    expect(counters.map((c) => c.edge)).toEqual(
+      [...counters.map((c) => c.edge)].sort((a, b) => b - a),
+    );
   });
 
   it("the game's advantage pairs count when no rule explains them", () => {
