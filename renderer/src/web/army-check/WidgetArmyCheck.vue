@@ -213,9 +213,17 @@
               >({{ t(":margin", { m: config.margin }) }})</span
             >
             <span
-              v-if="suggestion.power < suggestion.targetPower"
-              class="text-red-400"
-              >{{ t(":short", { n: Math.round(suggestion.power) }) }}</span
+              :class="
+                suggestion.power < suggestion.targetPower
+                  ? 'text-red-400'
+                  : 'text-green-400'
+              "
+              >{{ t(":army_power") }}
+              <b>{{ Math.round(suggestion.power) }}</b><template
+                v-if="suggestion.power < suggestion.targetPower"
+              >
+                ({{ t(":short") }})</template
+              ></span
             >
             <span v-if="suggestion.unknownShare > 0" class="text-yellow-400">{{
               t(":unknown_share", {

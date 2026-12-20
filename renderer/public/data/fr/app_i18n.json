@@ -608,7 +608,8 @@
     "reserve_scroll": "Faire défiler la réserve et rappuyer pour ajouter le reste. Effectifs modifiables à la main (0 retire). Les suggestions utilisent ces troupes et effectifs.",
     "reserve_notice": "Lue avec la touche armée sur Reserve Troops de l'écran d'armée. Chaque lecture met à jour les troupes affichées.",
     "no_reserve": "Réserve non lue : suggestions sur toutes les troupes recrutables. Appuyer sur la touche au-dessus de Reserve Troops dans l'écran d'armée.",
-    "short": "réserve insuffisante : {n}",
+    "army_power": "Armée suggérée",
+    "short": "réserve insuffisante",
     "rank_up": "Rang : normal / Vétéran (+50 % de puissance) / Élite (+100 %). Cliquer pour changer."
   }
 }
