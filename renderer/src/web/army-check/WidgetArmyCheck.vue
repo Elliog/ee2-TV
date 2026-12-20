@@ -271,6 +271,13 @@
               </TroopPortrait>
               <TraitIcons :chips="reasonChips(p.reasons)" />
             </div>
+            <div
+              v-if="part.key === ':back' && battle.siege"
+              class="flex aspect-[7/6] items-center justify-center rounded-sm border border-dashed border-gray-600 p-0.5 text-center text-xs text-gray-400"
+              :title="t(':siege_slot')"
+            >
+              {{ t(":siege") }}
+            </div>
           </div>
           <div v-if="!available" class="text-xs text-yellow-400">
             {{ t(":no_reserve") }}
@@ -473,6 +480,7 @@ const suggestion = computed(() => {
     margin: props.config.margin,
     pool: pool.value,
     available: available.value,
+    backSlots: b.siege ? 3 : 4,
   });
 });
 

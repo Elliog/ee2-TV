@@ -139,9 +139,10 @@ function pickRow(
   enemies: EnemyStack[],
   power: number,
   left: Left,
+  slots: number,
 ): Pick[] {
   const capacity = (t: Troop) => left(t) * armyPower(t);
-  const slot = power / PICKS_PER_ROW;
+  const slot = power / slots;
   const scored = candidates
     .filter((t) => left(t) > 0)
     .map((troop) => ({ troop, ...scoreTroop(troop, enemies) }))
@@ -153,7 +154,7 @@ function pickRow(
         Math.min(capacity(b.troop), slot) - Math.min(capacity(a.troop), slot) ||
         armyPower(b.troop) - armyPower(a.troop),
     )
-    .slice(0, PICKS_PER_ROW);
+    .slice(0, slots);
   if (!scored.length) return [];
 
   // Better matchups get a larger share of the row's power, within what is available.
@@ -196,6 +197,8 @@ export function suggestArmy(opts: {
   pool: Troop[];
   /** troop id -> count in the reserve; null = no limit */
   available?: Map<string, number> | null;
+  /** row II slots left to troops (a required siege weapon takes one) */
+  backSlots?: number;
 }): Suggestion {
   const target = targetPower(opts.enemyPower, opts.requiredPower, opts.margin);
   const all = opts.enemies.filter((e) => e.count > 0);
@@ -216,12 +219,14 @@ export function suggestArmy(opts: {
     all,
     target * (back.length ? FRONT_SHARE : 1),
     left,
+    PICKS_PER_ROW,
   );
   const backPicks = pickRow(
     back,
     all,
     target * (front.length ? 1 - FRONT_SHARE : 1),
     left,
+    opts.backSlots ?? PICKS_PER_ROW,
   );
   // A row its reserve cannot fill hands the rest to the other one.
   topUp(

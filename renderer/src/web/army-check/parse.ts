@@ -43,6 +43,8 @@ export interface BattleWindow {
   name: string | null;
   enemyPower: number;
   requiredPower: number | null;
+  /** the mission requires a siege weapon: it takes one of the player's row II slots */
+  siege: boolean;
   /** top of the Enemy Power line, fraction of the window height */
   top: number;
   /** horizontal centre of the battle window, fraction of the window width */
@@ -59,6 +61,7 @@ const ENEMY_POWER = /enemy\s*power/i;
 const REQUIRED = /r.?quir/i;
 const LABEL_LINE = /^\D{2,12}:\s*$/;
 const BIOME = /^biome\b/i;
+const SIEGE = /siege/i;
 const RESERVE = /reserve\s*troops/i;
 
 /** unit / "Enemy" word height, for when "Required" is not read */
@@ -152,11 +155,8 @@ export function parseBattleWindow(
 
   // The first number under "Required"; it is a share of the Enemy Power
   // (2/3 on every window seen), so anything larger is another HUD number.
-  let requiredPower: number | null = null;
-  if (required) {
-    const enemyPower = trailingNumber(anchor.line.text)!;
-    requiredPower =
-      boxes
+  const requirements = required
+    ? boxes
         .filter(
           (b) =>
             inWindow(b.box) &&
@@ -164,6 +164,12 @@ export function parseBattleWindow(
             b.box.y < required.box.y + line * 6,
         )
         .sort((a, b) => a.box.y - b.box.y)
+    : [];
+  let requiredPower: number | null = null;
+  if (required) {
+    const enemyPower = trailingNumber(anchor.line.text)!;
+    requiredPower =
+      requirements
         .map((b) => parseCount(b.line.text))
         .find((n) => n !== null && n >= 10 && n <= enemyPower) ?? null;
   }
@@ -184,6 +190,7 @@ export function parseBattleWindow(
     name: nameLine ? nameLine.line.text.trim() : null,
     enemyPower: trailingNumber(anchor.line.text)!,
     requiredPower,
+    siege: requirements.some((b) => SIEGE.test(b.line.text)),
     top,
     center,
     unit,

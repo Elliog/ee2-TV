@@ -633,6 +633,8 @@
       "blocks_ranged": "Blocks ranged attacks",
       "back_line": "Targets the back line"
     },
+    "siege": "Siege weapon",
+    "siege_slot": "The mission requires a siege weapon: it takes this row II slot.",
     "reserve_clear": "Clear",
     "reserve_scroll": "Scroll the reserve and press the key again to add the rest. Counts can be typed in (0 removes). Suggestions use these troops and counts.",
     "reserve_notice": "Read with the army key over Reserve Troops on the army screen. Each read updates the troops it shows.",

@@ -213,7 +213,17 @@ describe("parseBattleWindow", () => {
       ["&2482", 331, 468, 53, 19],
     ]);
     const required = at("uii?d:", [["uii?d:", 296, 656, 35, 14]]);
+    const siege = at("Siege Weapon", [
+      ["Siege", 277, 693, 40, 15],
+      ["Weapon", 322, 693, 55, 15],
+    ]);
     const cursor = { x: 0.3, y: 0.43 };
+    expect(
+      parseBattleWindow([power, required, siege], cursor, SW / SH)!.siege,
+    ).toBe(true);
+    expect(parseBattleWindow([power, required], cursor, SW / SH)!.siege).toBe(
+      false,
+    );
     expect(
       parseBattleWindow([power, required], cursor, SW / SH)!.unit * SH,
     ).toBeCloseTo(188, 0);
@@ -550,6 +560,24 @@ describe("recommendation", () => {
       1,
     );
     expect(capped.power).toBeGreaterThanOrEqual(400);
+  });
+
+  it("a required siege weapon leaves three row II slots", () => {
+    const soldier = byId.get("Ezomyte/CourtGuards/CourtGuard")!;
+    const enemies = [
+      { troop: soldier, count: 50, row: "front" as const, column: 0 },
+    ];
+    const opts = {
+      enemies,
+      enemyPower: 400,
+      requiredPower: null,
+      margin: 1,
+      pool,
+    };
+    expect(suggestArmy(opts).back).toHaveLength(4);
+    const s = suggestArmy({ ...opts, backSlots: 3 });
+    expect(s.back).toHaveLength(3);
+    expect(s.power).toBeGreaterThanOrEqual(400);
   });
 
   it("leaves a slot to a troop the reserve holds enough of", () => {
