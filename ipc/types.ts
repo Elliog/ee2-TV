@@ -98,6 +98,7 @@ export type IpcEvent =
   | IpcTrackArea
   | IpcRequestOcr
   | IpcArmyGridRequest
+  | IpcArmyPortraitsRequest
   // events used by any type of Client:
   | IpcSaveConfig
   | IpcUpdaterState
@@ -111,6 +112,7 @@ export type IpcEvent =
   | IpcExpeditionRunes
   | IpcArmyCapture
   | IpcArmyGrid
+  | IpcArmyPortraits
   | IpcConfigChanged
   | IpcUserAction
   | IpcWriteToFile
@@ -210,6 +212,24 @@ type IpcArmyGridRequest = Event<
     pressTime: number;
     zone: { x: number; y: number; width: number; height: number };
     unit: number;
+  }
+>;
+
+// Troop portraits for the army widget, read from the local game install.
+type IpcArmyPortraitsRequest = Event<
+  "CLIENT->MAIN::army-portraits",
+  {
+    /** portrait art paths (Troop.portrait) */
+    names: string[];
+  }
+>;
+
+type IpcArmyPortraits = Event<
+  "MAIN->CLIENT::army-portraits",
+  {
+    /** art path -> PNG data URL */
+    images: Record<string, string>;
+    error?: string;
   }
 >;
 

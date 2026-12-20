@@ -1,7 +1,7 @@
 <template>
   <Widget :config="config" move-handles="corners" :inline-edit="false">
     <div
-      class="widget-default-style flex flex-col gap-1.5 p-2 text-sm text-gray-100"
+      class="widget-default-style relative flex flex-col gap-1.5 p-2 text-sm text-gray-100"
       style="width: 27rem"
     >
       <div class="flex items-center gap-2">
@@ -39,89 +39,75 @@
 
       <!-- Saved reserve, editable; tiles the last read could not name first. -->
       <template v-if="mode === 'reserve'">
-        <div class="grid grid-cols-2 gap-x-3 gap-y-0.5">
-          <div
+        <div class="grid grid-cols-6 gap-1">
+          <button
             v-for="(tile, i) in unknownTiles"
             :key="'u' + i"
-            class="flex items-center gap-1.5"
+            type="button"
+            class="rounded border border-yellow-600"
+            :title="t(':pick')"
+            @click="pick((id) => labelReserve(i, id))"
           >
-            <span
-              class="w-10 shrink-0 text-right font-semibold text-yellow-400"
-              >{{ tile.count }}</span
-            >
-            <select
-              class="w-full truncate rounded bg-gray-900 text-xs text-yellow-400"
-              value=""
-              @mousedown.stop
-              @change="
-                labelReserve(i, ($event.target as HTMLSelectElement).value)
-              "
-            >
-              <option value="">?</option>
-              <option v-for="tr in troopChoices" :key="tr.id" :value="tr.id">
-                {{ tr.label }}
-              </option>
-            </select>
-          </div>
+            <TroopPortrait :troop="null">
+              <span :class="COUNT_CLASS" class="text-yellow-400">{{
+                tile.count
+              }}</span>
+            </TroopPortrait>
+          </button>
           <div
             v-for="r in reserveList"
             :key="r.troop.id"
-            class="flex items-center gap-1.5"
+            class="rounded border border-gray-700"
           >
-            <input
-              type="number"
-              min="0"
-              class="w-10 shrink-0 rounded bg-transparent text-right font-semibold"
-              :value="r.count"
-              @change="
-                setReserve(
-                  r.troop.id,
-                  ($event.target as HTMLInputElement).valueAsNumber,
-                )
-              "
-            />
-            <span class="truncate">{{ r.troop.name }}</span>
-            <button
-              v-if="rankUp(r.troop)"
-              type="button"
-              class="shrink-0 px-0.5 text-xs"
-              :class="RANK_CLASS[r.troop.rank] ?? 'text-gray-500'"
-              :title="t(':rank_up')"
-              @click="rerankReserve(r.troop)"
-            >
-              {{ rankMark(r.troop) }}
-            </button>
+            <TroopPortrait :troop="r.troop" :src="images[r.troop.portrait]">
+              <button
+                v-if="rankUp(r.troop)"
+                type="button"
+                :class="[
+                  CORNER_CLASS,
+                  RANK_CLASS[r.troop.rank] ?? 'text-gray-400',
+                ]"
+                class="left-0 rounded-br"
+                :title="t(':rank_up')"
+                @click="rerankReserve(r.troop)"
+              >
+                {{ rankMark(r.troop) }}
+              </button>
+              <input
+                type="number"
+                min="0"
+                :class="COUNT_CLASS"
+                class="w-11"
+                :value="r.count"
+                @mousedown.stop
+                @change="
+                  setReserve(
+                    r.troop.id,
+                    ($event.target as HTMLInputElement).valueAsNumber,
+                  )
+                "
+              />
+            </TroopPortrait>
           </div>
-        </div>
-        <div
-          class="flex items-center gap-1.5 border-t border-gray-700 pt-1 text-xs"
-        >
-          <input
-            v-model.number="addCount"
-            type="number"
-            min="1"
-            class="w-10 rounded bg-gray-900 text-right"
-          />
-          <select
-            class="w-full truncate rounded bg-gray-900"
-            value=""
-            @mousedown.stop
-            @change="addReserve($event.target as HTMLSelectElement)"
-          >
-            <option value="">{{ t(":reserve_add") }}</option>
-            <option v-for="tr in troopChoices" :key="tr.id" :value="tr.id">
-              {{ tr.label }}
-            </option>
-          </select>
           <button
             type="button"
-            class="shrink-0 rounded bg-gray-700 px-2 hover:bg-gray-600"
+            class="flex aspect-[7/6] items-center justify-center rounded border border-dashed border-gray-600 text-gray-400 hover:text-gray-100"
+            :title="t(':reserve_add')"
+            @click="pick(addReserve)"
+          >
+            <i class="fas fa-plus"></i>
+          </button>
+        </div>
+        <div class="flex items-center gap-2 text-xs text-gray-500">
+          <span>{{ t(":reserve_scroll") }}</span>
+          <button
+            type="button"
+            class="shrink-0 rounded bg-gray-700 px-2 text-gray-200 hover:bg-gray-600"
             @click="config.reserve = {}"
           >
             {{ t(":reserve_clear") }}
           </button>
         </div>
-        <div class="text-xs text-gray-500">{{ t(":reserve_scroll") }}</div>
       </template>
 
       <template v-if="mode === 'battle' && battle">
@@ -150,12 +136,8 @@
           </span>
         </div>
 
-        <!-- Enemy grid: row II (back) above row I (front), as in game. Every cell can be typed in. -->
-        <div
-          v-for="row in ROWS"
-          :key="row"
-          class="grid grid-cols-[1.2rem_repeat(4,1fr)] gap-1"
-        >
+        <!-- Enemy grid: row II (back) above row I (front), as in game. Every cell can be edited. -->
+        <div v-for="row in ROWS" :key="row" :class="GRID_CLASS">
           <span
             class="self-center text-xs text-gray-500"
             :title="t(row === 'back' ? ':back' : ':front')"
@@ -164,60 +146,60 @@
           <div
             v-for="cell in grid.filter((c) => c.row === row)"
             :key="cell.key"
-            class="flex min-h-[2.6rem] flex-col rounded border px-1 py-0.5"
-            :class="
-              cell.count ? 'border-gray-600 bg-gray-800' : 'border-gray-800'
-            "
+            class="flex flex-col gap-0.5"
           >
-            <input
-              type="number"
-              min="0"
-              placeholder="-"
-              class="w-full rounded bg-transparent font-semibold"
-              :class="cell.votes > 1 ? '' : 'text-yellow-400'"
-              :title="cell.votes > 1 ? '' : t(':count_unsure')"
-              :value="cell.count || ''"
-              @change="
-                recount(
-                  cell.key,
-                  ($event.target as HTMLInputElement).valueAsNumber,
-                )
+            <TroopPortrait
+              :troop="cell.troop"
+              :src="cell.troop ? images[cell.troop.portrait] : undefined"
+              class="border"
+              :class="
+                cell.count ? 'border-gray-500' : 'border-gray-800 opacity-60'
               "
-            />
-            <div class="flex items-center gap-0.5">
-              <select
-                class="w-full min-w-0 truncate rounded bg-gray-900 text-xs"
-                :class="
-                  cell.troop || !cell.count
-                    ? 'text-gray-200'
-                    : 'text-yellow-400'
-                "
-                :value="cell.troop?.id ?? ''"
-                @mousedown.stop
-                @change="
-                  label(cell.key, ($event.target as HTMLSelectElement).value)
-                "
-              >
-                <option value="">?</option>
-                <option v-for="tr in troopChoices" :key="tr.id" :value="tr.id">
-                  {{ tr.label }}
-                </option>
-              </select>
+            >
               <button
                 v-if="rankUp(cell.troop)"
                 type="button"
-                class="shrink-0 px-0.5 text-xs"
-                :class="RANK_CLASS[cell.troop!.rank] ?? 'text-gray-500'"
+                :class="[
+                  CORNER_CLASS,
+                  RANK_CLASS[cell.troop!.rank] ?? 'text-gray-400',
+                ]"
+                class="left-0 rounded-br"
                 :title="t(':rank_up')"
                 @click="setTroop(cell.key, rankUp(cell.troop)!.id)"
               >
                 {{ rankMark(cell.troop!) }}
               </button>
-            </div>
+              <button
+                type="button"
+                :class="CORNER_CLASS"
+                class="right-0 rounded-bl"
+                :title="t(':pick')"
+                @click="pick((id) => label(cell.key, id))"
+              >
+                <i class="fas fa-pen"></i>
+              </button>
+              <input
+                type="number"
+                min="0"
+                placeholder="-"
+                :class="[COUNT_CLASS, cell.votes > 1 ? '' : 'text-yellow-400']"
+                class="w-12"
+                :title="cell.votes > 1 ? '' : t(':count_unsure')"
+                :value="cell.count || ''"
+                @mousedown.stop
+                @change="
+                  recount(
+                    cell.key,
+                    ($event.target as HTMLInputElement).valueAsNumber,
+                  )
+                "
+              />
+            </TroopPortrait>
+            <TraitIcons v-if="cell.troop" :chips="troopChips(cell.troop)" />
           </div>
         </div>
 
-        <!-- Suggested army, laid out like the game's: row II above row I. -->
+        <!-- Suggested army: row I faces the enemy's row I. -->
         <div
           v-if="suggestion"
           class="flex flex-col gap-1 border-t border-gray-700 pt-1"
@@ -244,7 +226,7 @@
           <div
             v-for="part in suggestionRows"
             :key="part.key"
-            class="grid grid-cols-[1.2rem_repeat(4,1fr)] gap-1"
+            :class="GRID_CLASS"
           >
             <span
               class="self-center text-xs text-gray-500"
@@ -254,39 +236,32 @@
             <div
               v-for="p in part.picks"
               :key="p.troop.id"
-              class="flex min-h-[3.4rem] flex-col rounded border border-gray-600 bg-gray-800 px-1 py-0.5"
-              :title="
-                [p.troop.description, reasonText(p.reasons)]
-                  .filter(Boolean)
-                  .join('\n')
-              "
+              class="flex flex-col gap-0.5"
             >
-              <div class="flex items-baseline gap-1">
-                <span class="font-semibold">{{ p.count }}</span>
+              <TroopPortrait
+                :troop="p.troop"
+                :src="images[p.troop.portrait]"
+                class="border border-gray-600"
+                :title="
+                  [p.troop.name, p.troop.description, reasonText(p.reasons)]
+                    .filter(Boolean)
+                    .join('\n')
+                "
+              >
                 <span
                   v-if="p.troop.rank !== 'Regular'"
-                  class="text-xs"
-                  :class="RANK_CLASS[p.troop.rank]"
+                  :class="[CORNER_CLASS, RANK_CLASS[p.troop.rank]]"
+                  class="left-0 rounded-br"
                   >{{ rankMark(p.troop) }}</span
                 >
-                <span class="ml-auto text-xs text-gray-500">{{
-                  armyPower(p.troop)
-                }}</span>
-              </div>
-              <span class="line-clamp-2 text-xs leading-tight">{{
-                p.troop.name
-              }}</span>
-              <span class="truncate text-xs leading-tight">
                 <span
-                  v-for="r in p.reasons.slice(0, 2)"
-                  :key="r.code + (r.value ?? '')"
-                  class="mr-1"
-                  :class="
-                    NEGATIVE.has(r.code) ? 'text-red-400' : 'text-green-400'
-                  "
-                  >{{ t(`:reason.${r.code}`, { v: r.value ?? "" }) }}</span
+                  :class="CORNER_CLASS"
+                  class="right-0 rounded-bl text-gray-300"
+                  >{{ armyPower(p.troop) }}</span
                 >
-              </span>
+                <span :class="COUNT_CLASS" class="px-1.5">{{ p.count }}</span>
+              </TroopPortrait>
+              <TraitIcons :chips="reasonChips(p.reasons)" />
             </div>
           </div>
           <div v-if="!available" class="text-xs text-yellow-400">
@@ -295,6 +270,14 @@
           <div class="text-xs text-gray-500">{{ t(":heuristic") }}</div>
         </div>
       </template>
+
+      <TroopPicker
+        v-if="picking && data"
+        :troops="data.troops"
+        :images="images"
+        @pick="onPick"
+        @close="picking = null"
+      />
     </div>
   </Widget>
 </template>
@@ -347,13 +330,21 @@ import {
   type EnemyStack,
   type Reason,
 } from "./recommend";
+import { reasonChips, troopChips } from "./traits";
+import TraitIcons from "./TraitIcons.vue";
+import TroopPicker from "./TroopPicker.vue";
+import TroopPortrait from "./TroopPortrait.vue";
 
 const ROWS = ["back", "front"] as const;
 const RANK_CLASS: Record<string, string> = {
   Veteran: "text-sky-400",
   Elite: "text-orange-300",
 };
-const NEGATIVE = new Set(["resisted", "countered", "blocked"]);
+const GRID_CLASS = "grid grid-cols-[1.2rem_repeat(4,minmax(0,1fr))] gap-1";
+/** the count label at the bottom of a portrait, as in game */
+const COUNT_CLASS =
+  "absolute bottom-0 left-1/2 -translate-x-1/2 rounded-t bg-black/80 text-center text-sm font-semibold";
+const CORNER_CLASS = "absolute top-0 bg-black/70 px-1 text-xs leading-tight";
 
 const props = defineProps<{ config: ArmyCheckWidget }>();
 const wm = inject<WidgetManager>("wm")!;
@@ -392,7 +383,11 @@ const countEdits = shallowRef<Map<string, number>>(new Map());
 const unknownTiles = shallowRef<
   Array<{ count: number; feature: number[] | null }>
 >([]);
-const addCount = shallowRef(1);
+
+/** portrait art path -> image, read by main from the game install */
+const images = shallowRef<Record<string, string>>({});
+/** what the troop picker will do with the troop picked; null when closed */
+const picking = shallowRef<((troopId: string) => void) | null>(null);
 
 const byId = computed(
   () => new Map((data.value?.troops ?? []).map((tr) => [tr.id, tr])),
@@ -405,15 +400,6 @@ const samples = computed(() => [
 ]);
 const recognise = (feature: number[] | null) =>
   nearestTroop(feature, samples.value)?.troop ?? null;
-
-const troopChoices = computed(() =>
-  (data.value?.troops ?? [])
-    .map((tr) => ({
-      id: tr.id,
-      label: tr.rank === "Regular" ? tr.name : `${tr.name} (${tr.rank})`,
-    }))
-    .sort((a, b) => a.label.localeCompare(b.label)),
-);
 
 const CELLS = ROWS.flatMap((row) =>
   [0, 1, 2, 3].map((column) => ({ row, column, key: `${row}${column}` })),
@@ -485,8 +471,8 @@ const suggestion = computed(() => {
 const suggestionRows = computed(() =>
   suggestion.value
     ? [
-        { key: ":back", mark: "II", picks: suggestion.value.back },
         { key: ":front", mark: "I", picks: suggestion.value.front },
+        { key: ":back", mark: "II", picks: suggestion.value.back },
       ]
     : [],
 );
@@ -567,10 +553,18 @@ function labelReserve(index: number, troopId: string) {
   unknownTiles.value = unknownTiles.value.filter((_, i) => i !== index);
 }
 
-function addReserve(select: HTMLSelectElement) {
-  if (select.value && addCount.value > 0)
-    setReserve(select.value, addCount.value);
-  select.value = "";
+function addReserve(troopId: string) {
+  if (troopId && !props.config.reserve[troopId]) setReserve(troopId, 1);
+}
+
+function pick(apply: (troopId: string) => void) {
+  picking.value = apply;
+}
+
+function onPick(troopId: string) {
+  const apply = picking.value;
+  picking.value = null;
+  apply?.(troopId);
 }
 
 /** The portrait names the Regular troop: keep the rank the user gave it in the reserve. */
@@ -627,7 +621,17 @@ const captureListener = MainProcess.onEvent(
     } else {
       unknownTiles.value = [];
     }
+    picking.value = null;
     wm.show(props.config.wmId);
+    // Portraits come from the game install: asked for once the game is surely running.
+    if (data.value && !Object.keys(images.value).length) {
+      MainProcess.sendEvent({
+        name: "CLIENT->MAIN::army-portraits",
+        payload: {
+          names: [...new Set(data.value.troops.map((tr) => tr.portrait))],
+        },
+      });
+    }
     const area = (found ?? reserve)!;
     MainProcess.sendEvent({
       name: "CLIENT->MAIN::army-grid",
@@ -683,8 +687,17 @@ const gridListener = MainProcess.onEvent(
   },
 );
 
+const portraitsListener = MainProcess.onEvent(
+  "MAIN->CLIENT::army-portraits",
+  (e) => {
+    images.value = e.images;
+    if (e.error) console.warn(`army portraits: ${e.error}`);
+  },
+);
+
 onUnmounted(() => {
   captureListener.abort();
   gridListener.abort();
+  portraitsListener.abort();
 });
 </script>

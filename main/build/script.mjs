@@ -32,6 +32,17 @@ const visionBuild = await esbuild.build({
   outfile: 'dist/vision.js'
 })
 
+// ES module on its own: ooz-wasm (game bundle decompressor) uses top-level
+// await. Imported on demand by src/vision/game-portraits.ts.
+await esbuild.build({
+  entryPoints: ['src/vision/game-art-entry.ts'],
+  bundle: true,
+  minify: !isDev,
+  platform: 'node',
+  format: 'esm',
+  outfile: 'dist/game-art.mjs'
+})
+
 // Not JS - esbuild's bundler doesn't touch it, but WindowsOcr.ts locates it via
 // __dirname at runtime (same convention link-main.ts uses for vision.js above), so
 // it needs to sit next to the compiled output rather than just live in src/.

@@ -621,6 +621,18 @@
     "reserve_button": "Reserve ({n})",
     "to_battle": "Battle",
     "reserve_add": "Add a troop…",
+    "pick": "Choose the troop",
+    "pick_search": "Search a troop…",
+    "pick_none": "None",
+    "trait": {
+      "tag": "Type: {v}",
+      "damage": "Damage: {v}",
+      "weak": "Weak to {v}",
+      "resist": "Resists {v}",
+      "effective": "Effective against {v}",
+      "blocks_ranged": "Blocks ranged attacks",
+      "back_line": "Targets the back line"
+    },
     "reserve_clear": "Clear",
     "reserve_scroll": "Scroll the reserve and press the key again to add the rest. Counts can be typed in (0 removes). Suggestions use these troops and counts.",
     "reserve_notice": "Read with the army key over Reserve Troops on the army screen. Each read updates the troops it shows.",

@@ -1,3 +1,4 @@
+import { reasonChips, troopChips } from "@/web/army-check/traits";
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "fs";
 import { resolve } from "path";
@@ -537,5 +538,29 @@ describe("recommendation", () => {
       1,
     );
     expect(capped.power).toBeGreaterThanOrEqual(400);
+  });
+});
+
+describe("trait icons", () => {
+  it("shows type, damage, weakness and bonus of a troop", () => {
+    const spear = byId.get("Factionless/VaalSavageSpearThrower")!;
+    expect(troopChips(spear).map((c) => [c.key, c.value, c.tone])).toEqual([
+      ["trait.tag", "Human", "plain"],
+      ["trait.tag", "Melee", "plain"],
+      ["trait.damage", "Physical", "plain"],
+      ["trait.weak", "Fire", "bad"],
+      ["trait.effective", "Gargantuan", "good"],
+    ]);
+  });
+
+  it("colours matchups by edge or drawback", () => {
+    const chips = reasonChips([
+      { code: "vulnerable", value: "Fire" },
+      { code: "countered", value: "Beast" },
+    ]);
+    expect(chips.map((c) => [c.icon, c.tone])).toEqual([
+      ["fa-fire", "good"],
+      ["fa-paw", "bad"],
+    ]);
   });
 });

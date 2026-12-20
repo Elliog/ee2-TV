@@ -67,7 +67,7 @@ const SCRIPT_PATH = resolveOcrScriptPath(__dirname);
 // (and every earlier PATH entry) for a bare name first, so a planted
 // powershell.exe there would run on every price check (security review
 // 2026-12-10, FINDINGS S1).
-const POWERSHELL_PATH = path.join(
+export const POWERSHELL_PATH = path.join(
   process.env.SystemRoot ?? "C:\\Windows",
   "System32",
   "WindowsPowerShell",

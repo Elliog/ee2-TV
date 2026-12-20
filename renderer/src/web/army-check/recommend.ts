@@ -102,8 +102,10 @@ export function scoreTroop(
     for (const tag of myEffective) {
       if (enemy.tags.includes(tag)) add("effective", tag, w);
     }
-    if (enemy.resistances.includes(`${element}Vulnerable`)) add("vulnerable", element, w);
-    if (enemy.resistances.includes(`${element}Resistant`)) add("resisted", element, -0.5 * w);
+    if (enemy.resistances.includes(`${element}Vulnerable`))
+      add("vulnerable", element, w);
+    if (enemy.resistances.includes(`${element}Resistant`))
+      add("resisted", element, -0.5 * w);
     if (hasProp(troop, "BlocksRanged") && enemy.tags.includes("Ranged")) {
       add("blocks_ranged", undefined, 0.5 * w);
     }
@@ -121,7 +123,9 @@ export function scoreTroop(
   const list = [...reasons.values()]
     .filter((r) => Math.abs(r.weight) >= 0.05)
     .sort((a, b) => Math.abs(b.weight) - Math.abs(a.weight))
-    .map(({ code, value }) => (value === undefined ? { code } : { code, value }));
+    .map(({ code, value }) =>
+      value === undefined ? { code } : { code, value },
+    );
   return { score: Math.round(score * 100) / 100, reasons: list };
 }
 
@@ -135,7 +139,9 @@ function pickRow(
   const scored = candidates
     .filter((t) => left(t) > 0)
     .map((troop) => ({ troop, ...scoreTroop(troop, enemies) }))
-    .sort((a, b) => b.score - a.score || armyPower(b.troop) - armyPower(a.troop))
+    .sort(
+      (a, b) => b.score - a.score || armyPower(b.troop) - armyPower(a.troop),
+    )
     .slice(0, PICKS_PER_ROW);
   if (!scored.length) return [];
 
@@ -147,12 +153,19 @@ function pickRow(
     troop: s.troop,
     score: s.score,
     reasons: s.reasons,
-    count: Math.min(left(s.troop), Math.max(1, Math.ceil((power * weights[i]) / sum / armyPower(s.troop)))),
+    count: Math.min(
+      left(s.troop),
+      Math.max(1, Math.ceil((power * weights[i]) / sum / armyPower(s.troop))),
+    ),
   }));
-  let missing = power - picks.reduce((a, p) => a + p.count * armyPower(p.troop), 0);
+  let missing =
+    power - picks.reduce((a, p) => a + p.count * armyPower(p.troop), 0);
   for (const p of picks) {
     if (missing <= 0) break;
-    const add = Math.min(left(p.troop) - p.count, Math.ceil(missing / armyPower(p.troop)));
+    const add = Math.min(
+      left(p.troop) - p.count,
+      Math.ceil(missing / armyPower(p.troop)),
+    );
     p.count += add;
     missing -= add * armyPower(p.troop);
   }
@@ -172,17 +185,34 @@ export function suggestArmy(opts: {
   const target = targetPower(opts.enemyPower, opts.requiredPower, opts.margin);
   const all = opts.enemies.filter((e) => e.count > 0);
   const known = all.filter((e) => e.troop !== null);
-  const knownPower = known.reduce((s, e) => s + e.count * armyPower(e.troop!), 0);
-  const unknownShare = opts.enemyPower > 0 ? Math.max(0, 1 - knownPower / opts.enemyPower) : 0;
+  const knownPower = known.reduce(
+    (s, e) => s + e.count * armyPower(e.troop!),
+    0,
+  );
+  const unknownShare =
+    opts.enemyPower > 0 ? Math.max(0, 1 - knownPower / opts.enemyPower) : 0;
 
   const front = opts.pool.filter(isFrontline);
   const back = opts.pool.filter((t) => !isFrontline(t));
   const available = opts.available ?? null;
-  const frontPicks = pickRow(front, all, target * (back.length ? FRONT_SHARE : 1), available);
-  const backPicks = pickRow(back, all, target * (front.length ? 1 - FRONT_SHARE : 1), available);
+  const frontPicks = pickRow(
+    front,
+    all,
+    target * (back.length ? FRONT_SHARE : 1),
+    available,
+  );
+  const backPicks = pickRow(
+    back,
+    all,
+    target * (front.length ? 1 - FRONT_SHARE : 1),
+    available,
+  );
   return {
     targetPower: target,
-    power: [...frontPicks, ...backPicks].reduce((a, p) => a + p.count * armyPower(p.troop), 0),
+    power: [...frontPicks, ...backPicks].reduce(
+      (a, p) => a + p.count * armyPower(p.troop),
+      0,
+    ),
     front: frontPicks,
     back: backPicks,
     unknownShare: Math.round(Math.min(1, unknownShare) * 100) / 100,

@@ -52,7 +52,9 @@ export interface ConquerorsData {
 let pending: Promise<ConquerorsData> | null = null;
 
 export function loadConquerorsData(): Promise<ConquerorsData> {
-  pending ??= fetch(`${import.meta.env.BASE_URL}data/conquerors/conquerors.json`)
+  pending ??= fetch(
+    `${import.meta.env.BASE_URL}data/conquerors/conquerors.json`,
+  )
     .then((r) => {
       if (!r.ok) throw new Error(`conquerors.json: HTTP ${r.status}`);
       return r.json() as Promise<ConquerorsData>;
@@ -69,7 +71,11 @@ export function loadConquerorsData(): Promise<ConquerorsData> {
  * same Power; patch 1.0.0c: "Veterans have 50% more Army Power and Elites
  * 100% more".
  */
-const RANK_POWER: Record<string, number> = { Regular: 1, Veteran: 1.5, Elite: 2 };
+const RANK_POWER: Record<string, number> = {
+  Regular: 1,
+  Veteran: 1.5,
+  Elite: 2,
+};
 
 /** A troop's Army Power, rank included. */
 export function armyPower(troop: Troop): number {
@@ -80,7 +86,12 @@ const RANKS = ["Regular", "Veteran", "Elite"];
 
 /** The same troop one rank up, Elite back to Regular; null when it has no ranks. */
 export function nextRank(troops: Troop[], troop: Troop): Troop | null {
-  const ranks = troops.filter((t) => t.name === troop.name && t.faction === troop.faction && t.portrait === troop.portrait);
+  const ranks = troops.filter(
+    (t) =>
+      t.name === troop.name &&
+      t.faction === troop.faction &&
+      t.portrait === troop.portrait,
+  );
   if (ranks.length < 2) return null;
   for (let i = 1; i <= RANKS.length; i++) {
     const rank = RANKS[(RANKS.indexOf(troop.rank) + i) % RANKS.length];
@@ -93,6 +104,7 @@ export function nextRank(troops: Troop[], troop: Troop): Troop | null {
 /** Troops the player can recruit (a Gold cost at the Bastion or the Atlas). */
 export function recruitable(troops: Troop[]): Troop[] {
   return troops.filter(
-    (t) => t.rank === "Regular" && (t.bastionGold !== null || t.atlasGold !== null),
+    (t) =>
+      t.rank === "Regular" && (t.bastionGold !== null || t.atlasGold !== null),
   );
 }

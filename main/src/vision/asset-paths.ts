@@ -32,7 +32,14 @@ export function resolveOpenCvDir(input: OpenCvDirInput): string {
 // Only a whole path segment named "app.asar" is replaced: a folder such as
 // "my-app.asar-stuff" must stay as it is.
 export function resolveOcrScriptPath(dir: string): string {
-  const unpacked = dir.replace(/([\\/])app\.asar(?=[\\/]|$)/, "$1app.asar.unpacked");
-  return path.join(unpacked, "windows-ocr-recognize.ps1");
+  return unpackedPath(dir, "windows-ocr-recognize.ps1");
 }
 
+/** `file` beside the main bundle, outside the asar when packaged (asarUnpack). */
+export function unpackedPath(dir: string, file: string): string {
+  const unpacked = dir.replace(
+    /([\\/])app\.asar(?=[\\/]|$)/,
+    "$1app.asar.unpacked",
+  );
+  return path.join(unpacked, file);
+}

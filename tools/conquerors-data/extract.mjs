@@ -17,9 +17,9 @@ import { fileURLToPath } from "node:url";
 import { FileLoader, BUNDLES_DIR, toCdnUrl } from "pathofexile-dat/bundles.js";
 import { readDatFile, readColumn, getHeaderLength } from "pathofexile-dat/dat.js";
 import { SCHEMA_URL, SCHEMA_VERSION, ValidFor } from "pathofexile-dat-schema";
-import { decodeDds } from "./bc7.mjs";
 // The widget's own feature function (TypeScript, run through Node's type stripping).
 import { portraitFeature } from "../../main/src/vision/army-portrait.ts";
+import { readPortraits } from "../../main/src/vision/game-art.ts";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -103,27 +103,14 @@ async function readTable(loader, schema, name) {
   };
 }
 
-// Portrait name -> feature. Names are entries of art/uiimages1.txt (UTF-16):
-// "<name>" "<texture .dds>" x1 y1 x2 y2; the textures are BC7.
+// Portrait name -> feature, computed as the widget does on screen.
 async function portraitFeatures(loader, names) {
-  const index = new Map();
-  for (const line of Buffer.from(await loader.getFileContents("art/uiimages1.txt")).toString("utf16le").split("\n")) {
-    const m = /^"([^"]+)" "([^"]+)" (\d+) (\d+) (\d+) (\d+)/.exec(line);
-    if (m) index.set(m[1], { file: m[2], rect: m.slice(3).map(Number) });
-  }
   const out = {};
-  for (const name of names) {
-    const entry = index.get(name);
-    if (!entry) throw new Error(`portrait ${name} not in art/uiimages1.txt`);
-    const art = decodeDds(await loader.getFileContents(entry.file.toLowerCase()));
-    const [x1, y1, x2, y2] = entry.rect;
+  for (const [name, art] of await readPortraits(loader, names)) {
     // RGBA -> BGRA, as the screenshots the widget compares with
     const data = new Uint8Array(art.data.length);
     for (let i = 0; i < data.length; i += 4) data.set([art.data[i + 2], art.data[i + 1], art.data[i], 255], i);
-    out[name] = portraitFeature(
-      { width: art.width, height: art.height, data },
-      { x: x1 / art.width, y: y1 / art.height, width: (x2 - x1) / art.width, height: (y2 - y1) / art.height },
-    );
+    out[name] = portraitFeature({ width: art.width, height: art.height, data }, { x: 0, y: 0, width: 1, height: 1 });
   }
   return out;
 }

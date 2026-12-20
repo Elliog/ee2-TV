@@ -37,6 +37,16 @@ extraResources:
     to: opencv
     filter: ["opencv.js", "LICENSE", "README.md"]
 
+# The game-art ES module (troop portraits read from the game install), kept
+# outside the asar rather than relying on the ES module loader's asar support.
+# Appended to the base config's lists.
+files:
+  - from: dist
+    to: .
+    filter: ["game-art.mjs"]
+asarUnpack:
+  - "**/game-art.mjs"
+
 nsis:
   shortcutName: EE2 TV
   uninstallDisplayName: EE2 TV

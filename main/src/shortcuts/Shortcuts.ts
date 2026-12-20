@@ -11,6 +11,7 @@ import { HostClipboard } from "./HostClipboard";
 import { ocrErrorMessage } from "./ocr-error";
 import { OcrWorker } from "../vision/link-main";
 import { readGrid, type GridLabelRead } from "../vision/army-grid";
+import { gamePortraits } from "../vision/game-portraits";
 import type { ImageData } from "../vision/utils";
 import type { ShortcutAction } from "../../../ipc/types";
 import type { Logger } from "../RemoteLogger";
@@ -119,6 +120,19 @@ export class Shortcuts {
         return;
       }
       this.runOcrAndReply(e.target, e.region, Date.now(), e.detectRunes);
+    });
+
+    this.server.onEventAnyClient("CLIENT->MAIN::army-portraits", (e) => {
+      const reply = (images: Record<string, string>, error?: string) => {
+        this.server.sendEventTo("last-active", {
+          name: "MAIN->CLIENT::army-portraits",
+          payload: { images, error },
+        });
+      };
+      gamePortraits(e.names).then(
+        (images) => { reply(images); },
+        (err: unknown) => { reply({}, String(err)); },
+      );
     });
 
     this.server.onEventAnyClient("CLIENT->MAIN::army-grid", (e) => {

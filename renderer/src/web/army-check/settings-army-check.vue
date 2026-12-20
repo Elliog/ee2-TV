@@ -16,8 +16,14 @@
     </label>
 
     <div class="flex items-center gap-2">
-      <span>{{ t("army_check.portraits", { n: props.configWidget.portraits.length }) }}</span>
-      <button type="button" class="rounded bg-gray-700 px-2 hover:bg-gray-600" @click="props.configWidget.portraits = []">
+      <span>{{
+        t("army_check.portraits", { n: props.configWidget.portraits.length })
+      }}</span>
+      <button
+        type="button"
+        class="rounded bg-gray-700 px-2 hover:bg-gray-600"
+        @click="props.configWidget.portraits = []"
+      >
         {{ t("army_check.portraits_reset") }}
       </button>
     </div>
@@ -25,11 +31,17 @@
     <div>
       <div class="mb-1 flex items-center gap-2">
         <span>{{ t("army_check.reserve_total", { n: reserve.length }) }}</span>
-        <button type="button" class="rounded bg-gray-700 px-2 hover:bg-gray-600" @click="props.configWidget.reserve = {}">
+        <button
+          type="button"
+          class="rounded bg-gray-700 px-2 hover:bg-gray-600"
+          @click="props.configWidget.reserve = {}"
+        >
           {{ t("army_check.reserve_clear") }}
         </button>
       </div>
-      <div class="mb-1 text-xs text-gray-400">{{ t("army_check.reserve_notice") }}</div>
+      <div class="mb-1 text-xs text-gray-400">
+        {{ t("army_check.reserve_notice") }}
+      </div>
       <div class="grid grid-cols-2 gap-x-2">
         <div v-for="r in reserve" :key="r.id" class="flex gap-1.5">
           <span class="w-10 shrink-0 text-right">{{ r.count }}</span>

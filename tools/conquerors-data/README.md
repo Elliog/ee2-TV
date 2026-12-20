@@ -19,9 +19,10 @@ Grinding Gear Games.
 
 `portraits` maps each troop's portrait to the feature the widget computes on
 screen (`main/src/vision/army-portrait.ts`, imported as is through Node's
-TypeScript stripping), here from the game's art: the entry of
-`art/uiimages1.txt` gives the texture and its rectangle, `bc7.mjs` decodes the
-BC7 texture. The widget recognises troops in battle windows and in the
+TypeScript stripping), here from the game's art read by
+`main/src/vision/game-art.ts` (texture and rectangle from `art/uiimages1.txt`,
+BC7 decoder), which the app also uses to show the portraits from the local
+install. The widget recognises troops in battle windows and in the
 reserve by nearest feature. Needs Node 23.6 or later.
 
 ## Column mapping

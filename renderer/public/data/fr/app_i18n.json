@@ -592,6 +592,18 @@
     "reserve_button": "Réserve ({n})",
     "to_battle": "Bataille",
     "reserve_add": "Ajouter une troupe…",
+    "pick": "Choisir la troupe",
+    "pick_search": "Rechercher une troupe…",
+    "pick_none": "Aucune",
+    "trait": {
+      "tag": "Type : {v}",
+      "damage": "Dégâts : {v}",
+      "weak": "Faible à {v}",
+      "resist": "Résiste à {v}",
+      "effective": "Efficace contre {v}",
+      "blocks_ranged": "Bloque les tirs",
+      "back_line": "Frappe la ligne arrière"
+    },
     "reserve_clear": "Vider",
     "reserve_scroll": "Faire défiler la réserve et rappuyer pour ajouter le reste. Effectifs modifiables à la main (0 retire). Les suggestions utilisent ces troupes et effectifs.",
     "reserve_notice": "Lue avec la touche armée sur Reserve Troops de l'écran d'armée. Chaque lecture met à jour les troupes affichées.",
