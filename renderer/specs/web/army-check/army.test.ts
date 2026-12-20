@@ -155,6 +155,18 @@ describe("parseBattleWindow", () => {
     expect(w.requiredPower).toBe(2472);
   });
 
+  it("takes the first number under Required, never one above the Enemy Power", () => {
+    const at = (text: string, y: number): OcrLine => ({
+      text,
+      words: [{ text, x: 320 / W, y: y / H, width: 40 / W, height: 11 / H }],
+    });
+    const noisy = [...lines, at("261560", 880), at("9", 905), at("1800", 915)];
+    expect(
+      parseBattleWindow(noisy, { x: 150 / W, y: 80 / H }, ASPECT)!
+        .requiredPower,
+    ).toBe(2472);
+  });
+
   it("measures the window from Enemy Power to Required", () => {
     expect(w.unit * H).toBeCloseTo(186, 0);
     expect(w.center * W).toBeCloseTo(325.5, 0);

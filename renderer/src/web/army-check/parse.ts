@@ -150,18 +150,22 @@ export function parseBattleWindow(
     ? required.box.y - top
     : anchor.line.words[0].height * UNIT_PER_LINE;
 
+  // The first number under "Required"; it is a share of the Enemy Power
+  // (2/3 on every window seen), so anything larger is another HUD number.
   let requiredPower: number | null = null;
   if (required) {
-    const below = boxes
-      .filter(
-        (b) =>
-          inWindow(b.box) &&
-          b.box.y > required.box.y &&
-          b.box.y < required.box.y + line * 6,
-      )
-      .map((b) => parseCount(b.line.text))
-      .filter((n): n is number => n !== null && n >= 10);
-    requiredPower = below.length ? Math.max(...below) : null;
+    const enemyPower = trailingNumber(anchor.line.text)!;
+    requiredPower =
+      boxes
+        .filter(
+          (b) =>
+            inWindow(b.box) &&
+            b.box.y > required.box.y &&
+            b.box.y < required.box.y + line * 6,
+        )
+        .sort((a, b) => a.box.y - b.box.y)
+        .map((b) => parseCount(b.line.text))
+        .find((n) => n !== null && n >= 10 && n <= enemyPower) ?? null;
   }
 
   // Mission name: the line above "Biome", else the first line above the anchor.
