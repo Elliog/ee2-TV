@@ -223,9 +223,6 @@
               >{{ t(":target") }}
               <b class="text-gray-100">{{ suggestion.targetPower }}</b></span
             >
-            <span class="text-gray-500"
-              >({{ t(":margin", { m: config.margin }) }})</span
-            >
             <span
               :class="
                 suggestion.power < suggestion.targetPower
@@ -237,6 +234,24 @@
                 v-if="suggestion.power < suggestion.targetPower"
               >
                 ({{ t(":short") }})</template
+              ></span
+            >
+            <span
+              :class="suggestion.losing ? 'text-red-400' : 'text-gray-300'"
+              :title="
+                t(':losses_hint', { p: Math.round(config.maxLoss * 100) })
+              "
+              >{{
+                t(":losses", {
+                  n: Math.round(suggestion.lostPower),
+                  p: suggestion.power
+                    ? Math.round(
+                        (suggestion.lostPower / suggestion.power) * 100,
+                      )
+                    : 0,
+                })
+              }}<template v-if="suggestion.losing">
+                · {{ t(":losing", { n: suggestion.losing }) }}</template
               ></span
             >
             <span v-if="suggestion.unknownShare > 0" class="text-yellow-400">{{
@@ -295,6 +310,15 @@
                       :class="p.edge > 0 ? 'fa-arrow-up' : 'fa-arrow-down'"
                     ></i
                   ></span>
+                  <span
+                    v-if="p.lost"
+                    class="absolute bottom-0 right-0 rounded-tl bg-black/70 px-1 text-xs"
+                    :class="
+                      p.lost >= p.count ? 'text-red-400' : 'text-yellow-300'
+                    "
+                    :title="t(':lost')"
+                    >-{{ p.lost }}</span
+                  >
                   <span :class="COUNT_CLASS" class="px-1.5">{{ p.count }}</span>
                 </TroopPortrait>
                 <TraitIcons :chips="reasonChips(p.reasons)" />
@@ -397,7 +421,7 @@ if (props.config.wmFlags[0] === "uninitialized") {
   props.config.wmFlags = [];
 }
 props.config.hotkey ??= null;
-props.config.margin ??= 1.25;
+props.config.maxLoss ??= 0.15;
 props.config.reserve ??= {};
 props.config.portraits ??= [];
 
@@ -504,7 +528,7 @@ const suggestion = computed(() => {
     enemies: stacks.value,
     enemyPower: b.enemyPower,
     requiredPower: b.requiredPower,
-    margin: props.config.margin,
+    maxLoss: props.config.maxLoss,
     pool: pool.value,
     available: available.value,
     siege: b.siege,
