@@ -236,7 +236,7 @@ const inFront = (giver: Slot, taker: Slot) =>
  * (Adjacent allies), Spirit Guide makes the ally in front Intangible, melee
  * empowerment gives Adjacent melee allies the Fire / Lightning Damage property
  * (taken here by physical troops only). Vampiric works for the player's army
- * only since 1.0.0b hotfix 2 (metaroad.gg; the game data does not say).
+ * only (patch 1.0.0c notes: "no longer applies to vampires in the enemy army").
  */
 export function gridMods(grid: Placed[], player: boolean): Mods[] {
   const vampires = grid.filter((g) => hasProp(g.troop, "Vampiric")).length;
