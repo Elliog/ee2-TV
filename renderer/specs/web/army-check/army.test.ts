@@ -489,7 +489,7 @@ describe("recommendation", () => {
       { troop: soldier, count: 50, row: "front" as const, column: 0 },
     ];
     const reserve = pool.slice(0, 12);
-    const available = new Map(reserve.map((t) => [t.id, 3]));
+    const available = new Map(reserve.map((t) => [t.id, 1]));
     const s = suggestArmy({
       enemies,
       enemyPower: 200,
@@ -500,9 +500,9 @@ describe("recommendation", () => {
     });
     for (const p of [...s.front, ...s.back]) {
       expect(available.has(p.troop.id)).toBe(true);
-      expect(p.count).toBeLessThanOrEqual(3);
+      expect(p.count).toBeLessThanOrEqual(1);
     }
-    // 3 of each of these cannot reach 250: the suggestion says it falls short
+    // 1 of each of these cannot reach 250: the suggestion says it falls short
     expect(s.power).toBe(
       [...s.front, ...s.back].reduce((a, p) => a + p.count * p.troop.power, 0),
     );
@@ -538,6 +538,60 @@ describe("recommendation", () => {
       1,
     );
     expect(capped.power).toBeGreaterThanOrEqual(400);
+  });
+
+  it("leaves a slot to a troop the reserve holds enough of", () => {
+    const soldier = byId.get("Ezomyte/CourtGuards/CourtGuard")!;
+    const enemies = [
+      { troop: soldier, count: 50, row: "front" as const, column: 0 },
+    ];
+    const front = pool.filter((t) => t.tags.includes("Melee")).slice(0, 5);
+    const best = suggestArmy({
+      enemies,
+      enemyPower: 400,
+      requiredPower: null,
+      margin: 1,
+      pool: front,
+    }).front[0];
+    const available = new Map(
+      front.map((t) => [t.id, t.id === best.troop.id ? 2 : 1000]),
+    );
+    const s = suggestArmy({
+      enemies,
+      enemyPower: 400,
+      requiredPower: null,
+      margin: 1,
+      pool: front,
+      available,
+    });
+    expect(s.front.map((p) => p.troop.id)).not.toContain(best.troop.id);
+    expect(s.front).toHaveLength(4);
+    expect(s.power).toBeGreaterThanOrEqual(400);
+  });
+
+  it("a row its reserve cannot fill hands the rest to the other row", () => {
+    const soldier = byId.get("Ezomyte/CourtGuards/CourtGuard")!;
+    const enemies = [
+      { troop: soldier, count: 50, row: "front" as const, column: 0 },
+    ];
+    const melee = pool.find((t) => t.tags.includes("Melee"))!;
+    const ranged = pool
+      .filter((t) => t.tags.includes("Ranged") && !t.tags.includes("Melee"))
+      .slice(0, 4);
+    const available = new Map([
+      [melee.id, 1],
+      ...ranged.map((t) => [t.id, 1000] as [string, number]),
+    ]);
+    const s = suggestArmy({
+      enemies,
+      enemyPower: 400,
+      requiredPower: null,
+      margin: 1,
+      pool: [melee, ...ranged],
+      available,
+    });
+    expect(s.front.map((p) => p.count)).toEqual([1]);
+    expect(s.power).toBeGreaterThanOrEqual(400);
   });
 });
 

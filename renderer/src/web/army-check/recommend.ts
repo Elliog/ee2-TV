@@ -129,27 +129,37 @@ export function scoreTroop(
   return { score: Math.round(score * 100) / 100, reasons: list };
 }
 
+/** A troop the reserve holds less than this share of a slot's power of would waste the slot. */
+const MIN_SLOT_SHARE = 0.5;
+
+type Left = (t: Troop) => number;
+
 function pickRow(
   candidates: Troop[],
   enemies: EnemyStack[],
   power: number,
-  available: Map<string, number> | null,
+  left: Left,
 ): Pick[] {
-  const left = (t: Troop) => available?.get(t.id) ?? Infinity;
+  const capacity = (t: Troop) => left(t) * armyPower(t);
+  const slot = power / PICKS_PER_ROW;
   const scored = candidates
     .filter((t) => left(t) > 0)
     .map((troop) => ({ troop, ...scoreTroop(troop, enemies) }))
     .sort(
-      (a, b) => b.score - a.score || armyPower(b.troop) - armyPower(a.troop),
+      (a, b) =>
+        Number(capacity(b.troop) >= slot * MIN_SLOT_SHARE) -
+          Number(capacity(a.troop) >= slot * MIN_SLOT_SHARE) ||
+        b.score - a.score ||
+        Math.min(capacity(b.troop), slot) - Math.min(capacity(a.troop), slot) ||
+        armyPower(b.troop) - armyPower(a.troop),
     )
     .slice(0, PICKS_PER_ROW);
   if (!scored.length) return [];
 
-  // Better matchups get a larger share of the row's power, within what is
-  // available; a short pick's power then goes to the next best ones.
+  // Better matchups get a larger share of the row's power, within what is available.
   const weights = scored.map((s) => Math.max(s.score, 0) + 0.25);
   const sum = weights.reduce((a, b) => a + b, 0);
-  const picks = scored.map((s, i) => ({
+  return scored.map((s, i) => ({
     troop: s.troop,
     score: s.score,
     reasons: s.reasons,
@@ -158,8 +168,13 @@ function pickRow(
       Math.max(1, Math.ceil((power * weights[i]) / sum / armyPower(s.troop))),
     ),
   }));
-  let missing =
-    power - picks.reduce((a, p) => a + p.count * armyPower(p.troop), 0);
+}
+
+const powerOf = (picks: Pick[]) =>
+  picks.reduce((a, p) => a + p.count * armyPower(p.troop), 0);
+
+/** Adds what is missing to the picks, best first, within what is available; returns what is still missing. */
+function topUp(picks: Pick[], missing: number, left: Left): number {
   for (const p of picks) {
     if (missing <= 0) break;
     const add = Math.min(
@@ -169,7 +184,7 @@ function pickRow(
     p.count += add;
     missing -= add * armyPower(p.troop);
   }
-  return picks;
+  return missing;
 }
 
 export function suggestArmy(opts: {
@@ -195,24 +210,28 @@ export function suggestArmy(opts: {
   const front = opts.pool.filter(isFrontline);
   const back = opts.pool.filter((t) => !isFrontline(t));
   const available = opts.available ?? null;
+  const left: Left = (t) => available?.get(t.id) ?? Infinity;
   const frontPicks = pickRow(
     front,
     all,
     target * (back.length ? FRONT_SHARE : 1),
-    available,
+    left,
   );
   const backPicks = pickRow(
     back,
     all,
     target * (front.length ? 1 - FRONT_SHARE : 1),
-    available,
+    left,
+  );
+  // A row its reserve cannot fill hands the rest to the other one.
+  topUp(
+    backPicks,
+    topUp(frontPicks, target - powerOf(frontPicks) - powerOf(backPicks), left),
+    left,
   );
   return {
     targetPower: target,
-    power: [...frontPicks, ...backPicks].reduce(
-      (a, p) => a + p.count * armyPower(p.troop),
-      0,
-    ),
+    power: powerOf(frontPicks) + powerOf(backPicks),
     front: frontPicks,
     back: backPicks,
     unknownShare: Math.round(Math.min(1, unknownShare) * 100) / 100,
