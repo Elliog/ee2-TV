@@ -531,10 +531,8 @@ describe("recommendation", () => {
     for (const p of s.front.slice(1))
       expect(effectiveAgainst(p.troop)).toContain("Beast");
     expect(names(s.front)).toHaveLength(4);
-    // corpse explosions on the Lightweight Shaman Kin; no fire-vulnerable Spriggan before the fire Longbowman
-    expect(s.back.find((p) => p.column === 1)!.troop.name).toBe(
-      "Cultist Witch",
-    );
+    // the Lightweight Shaman Kin get a troop that beats them, whatever its row; no fire-vulnerable Spriggan before the fire Longbowman
+    expect(s.back.find((p) => p.column === 1)!.edge).toBeGreaterThan(0);
     expect(s.back.find((p) => p.column === 3)!.troop.name).not.toBe(
       "Skeleton Spriggan",
     );
@@ -610,6 +608,27 @@ describe("recommendation", () => {
     expect(s.losing).toBe(0);
     for (const p of [...s.front, ...s.back])
       expect(p.lost).toBeLessThanOrEqual(Math.ceil(p.count * 0.15));
+  });
+
+  it("a ranged troop takes a front cell when it holds it best", () => {
+    const named = (n: string) =>
+      data.troops.find((t) => t.name === n && t.rank === "Regular")!;
+    const s = suggestArmy({
+      enemies: [
+        {
+          troop: named("Ancestral Channeler"),
+          count: 40,
+          row: "front",
+          column: 0,
+        },
+      ],
+      enemyPower: 320,
+      requiredPower: 1,
+      maxLoss: 0.15,
+      pool: [named("Hedge Knight"), named("Iron Thaumaturgist")],
+    });
+    // Intangible: physical damage barely hurts it, fire does double
+    expect(s.front[0].troop.name).toBe("Iron Thaumaturgist");
   });
 
   it("an Adjacent shaman gives its fire to a physical melee troop", () => {

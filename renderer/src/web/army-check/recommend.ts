@@ -5,12 +5,13 @@
 // troops. Life and damage carry the matchup (element, "Effective against",
 // blocked ranged attacks, Intangible / Sturdy, the game's advantage pairs) and
 // the buffs of each grid (Inspiring, Invigorating, Enduring, Spirit Guide,
-// Unleashed, Vampiric). Each cell gets the troop that holds it within the
-// accepted losses for the least Army Power: what is fielded beyond that only
-// makes the next armies stronger. The army is then filled up to the required
-// power, where it cuts losses the most.
+// Unleashed, Vampiric, elemental empowerment). Each cell gets the troop that
+// holds it within the accepted losses for the least Army Power, whatever its
+// usual row: what is fielded beyond that only makes the next armies stronger.
+// The army is then filled up to the required power, where it cuts losses the
+// most.
 // Not modelled: survivors helping other cells, Daze, Siphoned, Breaks Shields,
-// elemental empowerment, back-line targeting, ranks, the player's own fighting.
+// back-line targeting, ranks, the player's own fighting.
 import { armyPower, type Troop } from "./data";
 
 type Row = "front" | "back";
@@ -96,10 +97,6 @@ export function effectiveAgainst(troop: Troop): string[] {
 /** Only the description says so (Cultist Witch): no property in the game data. */
 const explodesCorpses = (troop: Troop) =>
   /explodes (enemy )?corpses/i.test(troop.description);
-
-function isFrontline(troop: Troop): boolean {
-  return troop.tags.includes("Melee") || !troop.tags.includes("Ranged");
-}
 
 /** Ranks share their Regular troop's matchups. */
 const regularId = (troop: Troop) =>
@@ -383,7 +380,6 @@ interface Duel extends Slot {
   enemy: Troop;
   count: number;
   mods: Mods;
-  candidates: Troop[];
 }
 
 export function suggestArmy(opts: {
@@ -425,17 +421,13 @@ export function suggestArmy(opts: {
         .map((e) => ({ ...e, troop: e.troop ?? standIn }))
     : [];
   const foeMods = gridMods(foes, false);
-  const duels: Duel[] = foes.map((e, i) => {
-    const suited = pool.filter((t) => isFrontline(t) === (e.row === "front"));
-    return {
-      row: e.row,
-      column: e.column,
-      enemy: e.troop,
-      count: e.count,
-      mods: foeMods[i],
-      candidates: suited.length ? suited : pool,
-    };
-  });
+  const duels: Duel[] = foes.map((e, i) => ({
+    row: e.row,
+    column: e.column,
+    enemy: e.troop,
+    count: e.count,
+    mods: foeMods[i],
+  }));
 
   /** units each duel needs with these troops, and what that costs */
   const evaluate = (troops: Troop[]) => {
@@ -466,9 +458,9 @@ export function suggestArmy(opts: {
   // Each cell its cheapest holder alone, then one cell at a time while the
   // whole grid gets cheaper: buffs and the shared reserve count from there.
   const troops = duels.map((d) => {
-    let best = d.candidates[0];
+    let best = pool[0];
     let bestCost = Infinity;
-    for (const t of d.candidates) {
+    for (const t of pool) {
       const n = unitsNeeded(
         { troop: t, mods: NO_MODS(t) },
         { troop: d.enemy, mods: d.mods },
@@ -487,7 +479,7 @@ export function suggestArmy(opts: {
     for (let pass = 0, better = true; better && pass < PASSES; pass++) {
       better = false;
       duels.forEach((d, i) => {
-        for (const t of d.candidates) {
+        for (const t of pool) {
           if (t === troops[i]) continue;
           const was = troops[i];
           troops[i] = t;
@@ -564,7 +556,7 @@ export function suggestArmy(opts: {
       if (taken(r, c)) continue;
       const left = (t: Troop) => (stock(t) - used(t)) * armyPower(t);
       const t = pool
-        .filter((t) => isFrontline(t) === (r === "front") && left(t) > 0)
+        .filter((t) => left(t) > 0)
         .sort((a, b) => left(b) - left(a))[0];
       if (!t) continue;
       const count = Math.min(
