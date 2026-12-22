@@ -38,7 +38,7 @@
     </button>
 
     <div v-if="plan && !routes.length" class="text-gray-400">
-      {{ t(":plan_none") }}
+      {{ t(plan.base ? ":plan_none" : ":plan_slots") }}
     </div>
     <div v-for="r in routes" :key="r.label">
       <div class="flex items-center gap-1">
@@ -109,7 +109,7 @@ watch(
 
 function compute() {
   computing.value = true;
-  // Blocks for a few hundred milliseconds: lets the button repaint first.
+  // Blocks for a second or two with six mods: lets the button repaint first.
   setTimeout(() => {
     try {
       plan.value = planRoute(
@@ -127,14 +127,14 @@ function compute() {
 }
 
 const routes = computed(() => {
-  const { keep, fresh, luck } = plan.value ?? {};
+  const { keep, fresh, luck, base } = plan.value ?? {};
   return [
     { label: t(":plan_keep"), route: keep },
     {
       label: t(":plan_luck", { p: Math.round(100 * (luck?.p ?? 0)) }),
       route: luck?.route,
     },
-    { label: t(":plan_fresh"), route: fresh },
+    { label: t(":plan_fresh", { base }), route: fresh },
   ].flatMap(({ label, route }) => (route ? [{ label, route }] : []));
 });
 </script>

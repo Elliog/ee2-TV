@@ -838,7 +838,7 @@ class Model {
 
   key(s: State): number {
     return (
-      ((((((s.r * 64 + s.had) * 64 + s.blk) * 5 + s.j[0]) * 5 + s.j[1]) * 4 +
+      ((((((s.r * 64 + s.had) * 64 + s.blk) * 6 + s.j[0]) * 6 + s.j[1]) * 4 +
         s.des) *
         2 +
         Number(s.crafted)) *
@@ -1163,6 +1163,48 @@ export const white = (item: Item): Item => ({
   sanctified: false,
   mirrored: false,
 });
+/** Rings and amulets that trade one side for the other, from The Fractured Lake: "Penumbra Ring". */
+const LAKE_BASES: Array<[name: string, prefixes: number, suffixes: number]> = [
+  ["Dusk", 1, -1],
+  ["Gloam", -1, 1],
+  ["Penumbra", 2, -2],
+  ["Tenebrous", -2, 2],
+];
+/** Whether the base has the places for all the targets, once Rare. */
+function holds(base: Item, targets: ModDef[]): boolean {
+  const max = maxSlots(base, "Rare");
+  for (const t of targets) {
+    max[t.t!]--;
+    const extra = extraPlaces(t);
+    if (extra) max[extra[0]] += extra[1];
+  }
+  return max.p >= 0 && max.s >= 0;
+}
+/** The white base to start from: the item's own, else one with the places it lacks; null if none has them. */
+function baseFor(ds: Dataset, item: Item, targets: ModDef[]): Item | null {
+  const own = white(item);
+  const lake = LAKE_BASES.flatMap(([prefix, p, s]): Item[] => {
+    const base = `${prefix} ${own.baseDef.k}`;
+    const baseDef = ds.bases[base];
+    const implicit: ItemMod = {
+      affix: null,
+      name: null,
+      lines: [
+        `${signed(p)} Prefix Modifiers allowed`,
+        `${signed(s)} Suffix Modifiers allowed`,
+      ],
+      fractured: false,
+      desecrated: false,
+      crafted: false,
+      pending: false,
+      def: null,
+    };
+    return baseDef ? [{ ...own, base, baseDef, mods: [implicit] }] : [];
+  });
+  return [own, ...lake].find((base) => holds(base, targets)) ?? null;
+}
+const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`);
+
 /** Average cost from a white base (with the price of the base); null if it can't be found. */
 function fromWhite(g: Graph, base: number): Solution | null {
   for (let cap = 1e5; cap < 1e9; cap *= 100) {
@@ -1198,6 +1240,8 @@ export interface Plan {
   targets: ModDef[];
   /** With the item at hand, without ever dropping it. */ keep: Route | null;
   /** From a white base. */ fresh: Route | null;
+  /** That white base; null: no base has the places for all the targets. */
+  base: string | null;
   /** The cheaper of the two. */ better: "keep" | "fresh" | null;
   /** When nothing is certain to work with this item: the best try, and the chance that it works. */ luck?: {
     route: Route;
@@ -1219,7 +1263,13 @@ export function planRoute(
     item.mirrored ||
     item.unidentified ||
     item.rarity === "Unique";
-  const out: Plan = { targets, keep: null, fresh: null, better: null };
+  const out: Plan = {
+    targets,
+    keep: null,
+    fresh: null,
+    base: null,
+    better: null,
+  };
   if (!targets.length || targets.length > 6) return out;
   let own: Graph | null = null;
   if (!closed) {
@@ -1227,10 +1277,14 @@ export function planRoute(
     const sol = onlyThis((own = explore(m, m.start(), true)));
     if (sol) out.keep = read(own, sol);
   }
-  const m = new Model(ds, white(item), targets, actions, price);
-  const g = explore(m, m.start(), false);
-  const w = fromWhite(g, o.base);
-  if (w) out.fresh = read(g, w);
+  const start = baseFor(ds, item, targets);
+  if (start) {
+    out.base = start.base;
+    const m = new Model(ds, start, targets, actions, price);
+    const g = explore(m, m.start(), false);
+    const w = fromWhite(g, o.base);
+    if (w) out.fresh = read(g, w);
+  }
   if (own && !out.keep) {
     const sol = byLuck(own, out.fresh?.cost ?? null);
     if (sol) out.luck = { route: read(own, sol), p: 1 - sol.b[0]! };

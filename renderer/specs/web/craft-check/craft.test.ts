@@ -13,7 +13,7 @@ import {
   tryAction,
   wellChoices,
 } from "@/web/craft-check/engine/simulate";
-import type { Dataset, Item } from "@/web/craft-check/engine/types";
+import type { Dataset, Item, ModDef } from "@/web/craft-check/engine/types";
 
 const ds: Dataset = JSON.parse(
   readFileSync("public/data/craft/craft.json", "utf8"),
@@ -331,6 +331,40 @@ describe("planRoute", () => {
     expect(better).not.toBeNull();
     expect(keep!.cost).toBeGreaterThan(1);
     expect(keep!.stages.at(-1)!.have).toContain(target);
+  });
+
+  const wanted = (count: number, affix: "p" | "s") => {
+    const mods: ModDef[] = [];
+    for (const [i] of poolOf(ds, item).normal) {
+      const mod = ds.mods[i];
+      const clash = mods.some((m) => m.g.some((g) => mod.g.includes(g)));
+      if (mod.t === affix && !clash && mods.length < count) mods.push(mod);
+    }
+    return mods;
+  };
+  const planFor = (prefixes: number, suffixes: number) =>
+    planRoute(
+      ds,
+      item,
+      [...wanted(prefixes, "p"), ...wanted(suffixes, "s")],
+      actions,
+      () => 1,
+      { base: 1 },
+    );
+
+  test.each([
+    [3, 3, "Gold Ring"],
+    [4, 1, "Dusk Ring"],
+    [5, 0, "Penumbra Ring"],
+    [0, 5, "Tenebrous Ring"],
+  ])("%i prefixes and %i suffixes start from a %s", (p, s, base) => {
+    const plan = planFor(p, s);
+    expect(plan.base).toBe(base);
+    expect(plan.fresh!.cost).toBeGreaterThan(1);
+  });
+
+  test("no base holds six prefixes", () => {
+    expect(planFor(6, 0)).toMatchObject({ base: null, fresh: null });
   });
 
   test("uses only currencies with a price", () => {
