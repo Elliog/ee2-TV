@@ -14,6 +14,7 @@ import {
   wellChoices,
 } from "@/web/craft-check/engine/simulate";
 import { toggleTarget } from "@/web/craft-check/targets";
+import { modTiers } from "@/web/craft-check/tiers";
 import type { Dataset, Item, ModDef } from "@/web/craft-check/engine/types";
 
 const ds: Dataset = JSON.parse(
@@ -243,6 +244,21 @@ describe("desecration", () => {
         "already_desecrated",
       );
     }
+  });
+
+  test("every choice has a tier, 1 being the highest", () => {
+    const item = read(ring(80, LIFE));
+    const rand = rng(7);
+    const tiers = modTiers(ds, item);
+    for (let i = 0; i < 30; i++) {
+      const bone = act("Preserved Collarbone");
+      const trial = tryAction(ds, item, bone, new Set(), rand)!;
+      for (const mod of wellChoices(ds, trial.item, trial.got[0], rand))
+        expect(tiers.get(mod)?.tier).toBeGreaterThanOrEqual(1);
+    }
+    const life = [...tiers].filter(([m]) => m.g.includes("IncreasedLife"));
+    const best = life.reduce((a, b) => (b[0].l > a[0].l ? b : a));
+    expect(best[1]).toEqual({ tier: 1, of: life.length });
   });
 });
 

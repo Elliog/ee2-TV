@@ -24,10 +24,15 @@
           v-for="mod in well.choices"
           :key="mod.id"
           type="button"
-          class="block w-full rounded px-1 text-left text-green-400 hover:bg-gray-700"
+          class="flex w-full items-baseline gap-1.5 rounded px-1 text-left text-green-400 hover:bg-gray-700"
           @click="reveal(mod)"
         >
-          {{ mod.x.replace(/\n/g, " / ") }}
+          <!-- The game doesn't show it here: "T2/8" is the second best of eight. -->
+          <span class="w-9 shrink-0 text-xs text-gray-400">{{
+            tierOf(mod)
+          }}</span>
+          <span class="min-w-0 flex-1">{{ mod.x.replace(/\n/g, " / ") }}</span>
+          <span class="shrink-0 text-xs text-gray-500">ilvl {{ mod.l }}</span>
         </button>
         <button
           v-if="!well.rerolled"
@@ -210,6 +215,7 @@ import type { Dataset, Item, ItemMod, ModDef } from "./engine/types";
 import { useCurrencyPrices } from "./prices";
 import { useCraftSession } from "./session";
 import { toggleTarget } from "./targets";
+import { modTiers } from "./tiers";
 
 const SMALL =
   "whitespace-nowrap rounded bg-gray-700 px-1.5 hover:bg-gray-600 disabled:opacity-40";
@@ -253,6 +259,12 @@ const unrevealed = computed(() =>
 const hasMarks = computed(() =>
   item.value.mods.some((m) => m.source && m.source.type !== "bone"),
 );
+
+const tiers = computed(() => modTiers(props.ds, item.value));
+function tierOf(mod: ModDef): string {
+  const tier = tiers.value.get(mod);
+  return tier ? `T${tier.tier}/${tier.of}` : "";
+}
 
 watch(item, (now) => {
   chosen.value = null;

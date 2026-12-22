@@ -42,8 +42,9 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18nNs } from "@/web/i18n";
-import { affixes, families, slots } from "./engine/engine";
+import { affixes, slots } from "./engine/engine";
 import { SIDES } from "./sides";
+import { modTiers } from "./tiers";
 import type { Affix, Dataset, Item, ItemMod } from "./engine/types";
 
 const props = defineProps<{
@@ -62,17 +63,10 @@ const room = computed(() => slots(props.item));
 const sideMods = (side: Affix) =>
   affixes(props.item).filter((m) => m.affix === side);
 
-const tiers = computed(
-  () =>
-    new Map(
-      families(props.ds, props.item).flatMap((f) =>
-        f.tiers.map((tier) => [tier.mod, tier.tier] as const),
-      ),
-    ),
-);
+const tiers = computed(() => modTiers(props.ds, props.item));
 function tierOf(mod: ItemMod): string {
   const tier = mod.def && tiers.value.get(mod.def);
-  return tier ? `T${tier}` : "";
+  return tier ? `T${tier.tier}` : "";
 }
 
 /** Without the ranges: "84(80-89)" -> "84". */
