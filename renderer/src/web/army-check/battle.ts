@@ -10,6 +10,7 @@
 // The idea of several rule sets, and which unknowns to vary, comes from
 // Affixsmith (github.com/ThirstyFishX/affixsmith, MIT); the code is ours.
 // Armour comes from the monster each troop fights as: the game never shows it.
+// So do the small monsters some troops bring (Wardrum Kin above all).
 // Not modelled: evasion, block, the player's own fighting, Unholy Magic immunity, the ranks.
 import type { Troop } from "./data";
 import {
@@ -58,8 +59,10 @@ interface Mods {
 /**
  * Twelve hypotheses, spread among those that best retell what was read in game
  * (2026-12): four battles, and 28 fights of one small mission set up to tell
- * the rules apart. Losses per cell come out within 14 points on average in
- * three of the battles; the fourth cost far more than any of these say.
+ * the rules apart. Losses per cell come out within 13 points on average over
+ * the four. A fifth battle, lost, had no part in the choice of rules (only in
+ * the count of small Kin): all twelve say lost, with 81% of the enemy standing
+ * where 82% was read.
  */
 export const SCENARIOS: Rules[] = [
   [4.4, 59, 0.93, 0.18, 4.3, 0.24, 0.2],
@@ -170,6 +173,10 @@ const MAX_ARMOUR = 0.75;
 const throughArmour = (t: Troop, element: string) =>
   element === "Physical" ? 1 - Math.min(MAX_ARMOUR, (t.armour ?? 0) / 100) : 1;
 
+/** Life or damage of one troop, the small monsters it brings included. */
+const withEscort = (t: Troop, stat: "life" | "damage") =>
+  (t[stat] ?? 0) + (t.escort ? t.escort.count * t.escort[stat] : 0);
+
 const isHealer = (t: Troop) => /heals adjacent allies/i.test(t.description);
 
 export interface Fighter extends Stack {
@@ -203,7 +210,10 @@ export function prepareBattle(opts: {
         (f) => f.column === s.column && hasProp(f.troop, "SiphoningShot"),
       );
       const maxLife =
-        s.count * (s.troop.life ?? 0) * mods.life * (siphoned ? 0.5 : 1);
+        s.count *
+        withEscort(s.troop, "life") *
+        mods.life *
+        (siphoned ? 0.5 : 1);
       const shieldless = own.stacks
         .filter((o) => o.row === "front" && hasProp(o.troop, "ArmourBreaking"))
         .map((o) => o.column);
@@ -217,7 +227,7 @@ export function prepareBattle(opts: {
         life: maxLife,
         hits: foe.stacks.map(
           (f, j) =>
-            (s.troop.damage ?? 0) *
+            withEscort(s.troop, "damage") *
             mods.damage *
             throughArmour(f.troop, mods.element) *
             damageFactor(

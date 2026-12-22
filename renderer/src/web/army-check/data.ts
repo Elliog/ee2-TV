@@ -19,6 +19,8 @@ export interface Troop {
   damage: number | null;
   /** the monster type's armour, 0..100; not shown in game */
   armour: number | null;
+  /** small monsters fighting beside each troop, not shown in game */
+  escort: { count: number; life: number; damage: number } | null;
   tags: string[];
   /** e.g. "FireVulnerable", "ColdResistant" */
   resistances: string[];

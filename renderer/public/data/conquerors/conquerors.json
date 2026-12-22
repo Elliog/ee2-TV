@@ -11,6 +11,7 @@
    "life": 611,
    "damage": 57,
    "armour": 20,
+   "escort": null,
    "tags": [
     "Human",
     "Melee"
@@ -39,6 +40,7 @@
    "life": 611,
    "damage": 57,
    "armour": 20,
+   "escort": null,
    "tags": [
     "Human",
     "Melee"
@@ -67,6 +69,7 @@
    "life": 611,
    "damage": 57,
    "armour": 20,
+   "escort": null,
    "tags": [
     "Human",
     "Melee"
@@ -95,6 +98,7 @@
    "life": 336,
    "damage": 27,
    "armour": 20,
+   "escort": null,
    "tags": [
     "Human",
     "Melee"
@@ -117,6 +121,7 @@
    "life": 336,
    "damage": 27,
    "armour": 20,
+   "escort": null,
    "tags": [
     "Human",
     "Melee"
@@ -139,6 +144,7 @@
    "life": 336,
    "damage": 27,
    "armour": 20,
+   "escort": null,
    "tags": [
     "Human",
     "Melee"
@@ -161,6 +167,7 @@
    "life": 1360,
    "damage": 95,
    "armour": 100,
+   "escort": null,
    "tags": [
     "Human",
     "Gargantuan",
@@ -184,6 +191,7 @@
    "life": 1360,
    "damage": 95,
    "armour": 100,
+   "escort": null,
    "tags": [
     "Human",
     "Gargantuan",
@@ -207,6 +215,7 @@
    "life": 1360,
    "damage": 95,
    "armour": 100,
+   "escort": null,
    "tags": [
     "Human",
     "Gargantuan",
@@ -230,6 +239,7 @@
    "life": 184,
    "damage": 21,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Human",
     "Ranged"
@@ -258,6 +268,7 @@
    "life": 184,
    "damage": 21,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Human",
     "Ranged"
@@ -286,6 +297,7 @@
    "life": 184,
    "damage": 21,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Human",
     "Ranged"
@@ -314,6 +326,11 @@
    "life": 3392,
    "damage": 120,
    "armour": 100,
+   "escort": {
+    "count": 2,
+    "life": 144,
+    "damage": 8
+   },
    "tags": [
     "Beast",
     "Gargantuan",
@@ -343,6 +360,11 @@
    "life": 3392,
    "damage": 120,
    "armour": 100,
+   "escort": {
+    "count": 2,
+    "life": 144,
+    "damage": 8
+   },
    "tags": [
     "Beast",
     "Gargantuan",
@@ -372,6 +394,11 @@
    "life": 3392,
    "damage": 120,
    "armour": 100,
+   "escort": {
+    "count": 2,
+    "life": 144,
+    "damage": 8
+   },
    "tags": [
     "Beast",
     "Gargantuan",
@@ -401,6 +428,7 @@
    "life": 816,
    "damage": 87,
    "armour": 75,
+   "escort": null,
    "tags": [
     "Beast",
     "Melee"
@@ -429,6 +457,7 @@
    "life": 816,
    "damage": 87,
    "armour": 75,
+   "escort": null,
    "tags": [
     "Beast",
     "Melee"
@@ -457,6 +486,7 @@
    "life": 816,
    "damage": 87,
    "armour": 75,
+   "escort": null,
    "tags": [
     "Beast",
     "Melee"
@@ -485,6 +515,7 @@
    "life": 789,
    "damage": 38,
    "armour": 60,
+   "escort": null,
    "tags": [
     "Human",
     "Melee"
@@ -513,6 +544,7 @@
    "life": 789,
    "damage": 38,
    "armour": 60,
+   "escort": null,
    "tags": [
     "Human",
     "Melee"
@@ -541,6 +573,7 @@
    "life": 789,
    "damage": 38,
    "armour": 60,
+   "escort": null,
    "tags": [
     "Human",
     "Melee"
@@ -569,6 +602,7 @@
    "life": 184,
    "damage": 14,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Human",
     "Ranged"
@@ -607,6 +641,7 @@
    "life": 184,
    "damage": 14,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Human",
     "Ranged"
@@ -645,6 +680,7 @@
    "life": 184,
    "damage": 14,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Human",
     "Ranged"
@@ -683,6 +719,7 @@
    "life": 2368,
    "damage": 76,
    "armour": 70,
+   "escort": null,
    "tags": [
     "Beast",
     "Gargantuan",
@@ -706,6 +743,7 @@
    "life": 2368,
    "damage": 76,
    "armour": 70,
+   "escort": null,
    "tags": [
     "Beast",
     "Gargantuan",
@@ -729,6 +767,7 @@
    "life": 2368,
    "damage": 76,
    "armour": 70,
+   "escort": null,
    "tags": [
     "Beast",
     "Gargantuan",
@@ -752,6 +791,11 @@
    "life": 144,
    "damage": 8,
    "armour": 25,
+   "escort": {
+    "count": 8,
+    "life": 144,
+    "damage": 8
+   },
    "tags": [
     "Lightweight",
     "Melee"
@@ -778,6 +822,11 @@
    "life": 144,
    "damage": 8,
    "armour": 25,
+   "escort": {
+    "count": 8,
+    "life": 144,
+    "damage": 8
+   },
    "tags": [
     "Lightweight",
     "Melee"
@@ -804,6 +853,11 @@
    "life": 144,
    "damage": 8,
    "armour": 25,
+   "escort": {
+    "count": 8,
+    "life": 144,
+    "damage": 8
+   },
    "tags": [
     "Lightweight",
     "Melee"
@@ -830,6 +884,7 @@
    "life": 128,
    "damage": 13,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Lightweight",
     "Ranged"
@@ -856,6 +911,7 @@
    "life": 128,
    "damage": 13,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Lightweight",
     "Ranged"
@@ -882,6 +938,7 @@
    "life": 128,
    "damage": 13,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Lightweight",
     "Ranged"
@@ -908,6 +965,7 @@
    "life": 288,
    "damage": 8,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Lightweight",
     "Melee"
@@ -934,6 +992,7 @@
    "life": 288,
    "damage": 8,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Lightweight",
     "Melee"
@@ -960,6 +1019,7 @@
    "life": 288,
    "damage": 8,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Lightweight",
     "Melee"
@@ -986,6 +1046,11 @@
    "life": 1216,
    "damage": 37,
    "armour": 80,
+   "escort": {
+    "count": 19,
+    "life": 144,
+    "damage": 8
+   },
    "tags": [
     "Beast",
     "Gargantuan",
@@ -1009,6 +1074,11 @@
    "life": 1216,
    "damage": 37,
    "armour": 80,
+   "escort": {
+    "count": 19,
+    "life": 144,
+    "damage": 8
+   },
    "tags": [
     "Beast",
     "Gargantuan",
@@ -1032,6 +1102,11 @@
    "life": 1216,
    "damage": 37,
    "armour": 80,
+   "escort": {
+    "count": 19,
+    "life": 144,
+    "damage": 8
+   },
    "tags": [
     "Beast",
     "Gargantuan",
@@ -1055,6 +1130,7 @@
    "life": 825,
    "damage": 42,
    "armour": 100,
+   "escort": null,
    "tags": [
     "Melee"
    ],
@@ -1087,6 +1163,7 @@
    "life": 825,
    "damage": 42,
    "armour": 100,
+   "escort": null,
    "tags": [
     "Melee"
    ],
@@ -1119,6 +1196,7 @@
    "life": 825,
    "damage": 42,
    "armour": 100,
+   "escort": null,
    "tags": [
     "Melee"
    ],
@@ -1151,6 +1229,7 @@
    "life": 672,
    "damage": 54,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Melee"
    ],
@@ -1176,6 +1255,7 @@
    "life": 672,
    "damage": 54,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Melee"
    ],
@@ -1201,6 +1281,7 @@
    "life": 672,
    "damage": 54,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Melee"
    ],
@@ -1226,6 +1307,7 @@
    "life": 144,
    "damage": 18,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Human",
     "Ranged"
@@ -1248,6 +1330,7 @@
    "life": 144,
    "damage": 18,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Human",
     "Ranged"
@@ -1270,6 +1353,7 @@
    "life": 144,
    "damage": 18,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Human",
     "Ranged"
@@ -1292,6 +1376,7 @@
    "life": 2038,
    "damage": 42,
    "armour": 35,
+   "escort": null,
    "tags": [
     "Human",
     "Melee"
@@ -1320,6 +1405,7 @@
    "life": 2038,
    "damage": 42,
    "armour": 35,
+   "escort": null,
    "tags": [
     "Human",
     "Melee"
@@ -1348,6 +1434,7 @@
    "life": 2038,
    "damage": 42,
    "armour": 35,
+   "escort": null,
    "tags": [
     "Human",
     "Melee"
@@ -1376,6 +1463,7 @@
    "life": 144,
    "damage": 24,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Human",
     "Ranged"
@@ -1404,6 +1492,7 @@
    "life": 672,
    "damage": 61,
    "armour": 40,
+   "escort": null,
    "tags": [
     "Human",
     "Melee"
@@ -1432,6 +1521,7 @@
    "life": 1168,
    "damage": 17,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Human",
     "Ranged"
@@ -1454,6 +1544,7 @@
    "life": 736,
    "damage": 52,
    "armour": 60,
+   "escort": null,
    "tags": [
     "Human",
     "Melee"
@@ -1482,6 +1573,7 @@
    "life": 533,
    "damage": 50,
    "armour": 50,
+   "escort": null,
    "tags": [
     "Human",
     "Melee"
@@ -1510,6 +1602,7 @@
    "life": 512,
    "damage": 26,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Human",
     "Melee"
@@ -1538,6 +1631,7 @@
    "life": 1024,
    "damage": 52,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Human",
     "Melee"
@@ -1566,6 +1660,7 @@
    "life": 160,
    "damage": 10,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Human",
     "Ranged"
@@ -1594,6 +1689,7 @@
    "life": 608,
    "damage": 54,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Human",
     "Melee"
@@ -1622,6 +1718,7 @@
    "life": 912,
    "damage": 73,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Human",
     "Melee"
@@ -1655,6 +1752,7 @@
    "life": 144,
    "damage": 12,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Human",
     "Melee"
@@ -1688,6 +1786,7 @@
    "life": 64,
    "damage": 19,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Human",
     "Lightweight",
@@ -1717,6 +1816,7 @@
    "life": 64,
    "damage": 19,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Human",
     "Lightweight",
@@ -1746,6 +1846,7 @@
    "life": 64,
    "damage": 19,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Human",
     "Lightweight",
@@ -1775,6 +1876,7 @@
    "life": 736,
    "damage": 52,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Human",
     "Melee"
@@ -1797,6 +1899,7 @@
    "life": 1208,
    "damage": 56,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Human",
     "Melee"
@@ -1825,6 +1928,7 @@
    "life": 176,
    "damage": 21,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Human",
     "Ranged"
@@ -1853,6 +1957,7 @@
    "life": 298,
    "damage": 33,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Human",
     "Ranged"
@@ -1881,6 +1986,7 @@
    "life": 9000,
    "damage": 200,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Melee"
    ],
@@ -1906,6 +2012,7 @@
    "life": 9000,
    "damage": 200,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Melee"
    ],
@@ -1931,6 +2038,7 @@
    "life": 9000,
    "damage": 200,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Melee"
    ],
@@ -1956,6 +2064,7 @@
    "life": 192,
    "damage": 23,
    "armour": 20,
+   "escort": null,
    "tags": [
     "Ranged"
    ],
@@ -1977,6 +2086,7 @@
    "life": 192,
    "damage": 35,
    "armour": 20,
+   "escort": null,
    "tags": [
     "Ranged"
    ],
@@ -1998,6 +2108,7 @@
    "life": 96,
    "damage": 24,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Human",
     "Ranged"
@@ -2020,6 +2131,7 @@
    "life": 128,
    "damage": 32,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Human",
     "Ranged"
@@ -2048,6 +2160,7 @@
    "life": 464,
    "damage": 32,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Human",
     "Lightweight",
@@ -2077,6 +2190,7 @@
    "life": 464,
    "damage": 24,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Human",
     "Melee"
@@ -2105,6 +2219,7 @@
    "life": 752,
    "damage": 76,
    "armour": 50,
+   "escort": null,
    "tags": [
     "Human",
     "Melee"
@@ -2133,6 +2248,7 @@
    "life": 1163,
    "damage": 33,
    "armour": 30,
+   "escort": null,
    "tags": [
     "Human",
     "Melee"
@@ -2161,6 +2277,7 @@
    "life": 352,
    "damage": 32,
    "armour": 30,
+   "escort": null,
    "tags": [
     "Human",
     "Melee"
@@ -2189,6 +2306,7 @@
    "life": 400,
    "damage": 100,
    "armour": 50,
+   "escort": null,
    "tags": [
     "Human",
     "Melee"
@@ -2217,6 +2335,7 @@
    "life": 2448,
    "damage": 62,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Undead",
     "Melee"
@@ -2248,6 +2367,7 @@
    "life": 80,
    "damage": 10,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Undead",
     "Ranged"
@@ -2279,6 +2399,7 @@
    "life": 144,
    "damage": 18,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Undead",
     "Ranged"
@@ -2310,6 +2431,7 @@
    "life": 704,
    "damage": 28,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Beast",
     "Melee"
@@ -2338,6 +2460,7 @@
    "life": 1360,
    "damage": 70,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Beast",
     "Melee"
@@ -2366,6 +2489,7 @@
    "life": 4912,
    "damage": 78,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Beast",
     "Gargantuan",
@@ -2400,6 +2524,7 @@
    "life": 4912,
    "damage": 78,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Beast",
     "Gargantuan",
@@ -2434,6 +2559,7 @@
    "life": 4912,
    "damage": 78,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Beast",
     "Gargantuan",
@@ -2468,6 +2594,7 @@
    "life": 592,
    "damage": 46,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Human",
     "Melee"
@@ -2501,6 +2628,7 @@
    "life": 1568,
    "damage": 89,
    "armour": 50,
+   "escort": null,
    "tags": [
     "Melee"
    ],
@@ -2528,6 +2656,7 @@
    "life": 304,
    "damage": 26,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Human",
     "Melee"
@@ -2561,6 +2690,7 @@
    "life": 587,
    "damage": 80,
    "armour": 30,
+   "escort": null,
    "tags": [
     "Melee"
    ],
@@ -2593,6 +2723,7 @@
    "life": 1376,
    "damage": 32,
    "armour": 25,
+   "escort": null,
    "tags": [
     "Human",
     "Melee"
@@ -2615,6 +2746,7 @@
    "life": 1995,
    "damage": 44,
    "armour": 40,
+   "escort": null,
    "tags": [
     "Melee"
    ],
@@ -2642,6 +2774,7 @@
    "life": 720,
    "damage": 40,
    "armour": 50,
+   "escort": null,
    "tags": [
     "Human",
     "Melee"
@@ -2670,6 +2803,7 @@
    "life": 720,
    "damage": 40,
    "armour": 50,
+   "escort": null,
    "tags": [
     "Human",
     "Melee"
@@ -2698,6 +2832,7 @@
    "life": 720,
    "damage": 40,
    "armour": 50,
+   "escort": null,
    "tags": [
     "Human",
     "Melee"
@@ -2726,6 +2861,7 @@
    "life": 1760,
    "damage": 45,
    "armour": 50,
+   "escort": null,
    "tags": [
     "Human",
     "Melee"
@@ -2754,6 +2890,7 @@
    "life": 2928,
    "damage": 64,
    "armour": 40,
+   "escort": null,
    "tags": [
     "Melee"
    ],
@@ -2784,6 +2921,7 @@
    "life": 224,
    "damage": 31,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Ranged"
    ],
@@ -2818,6 +2956,7 @@
    "life": 480,
    "damage": 45,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Ranged"
    ],
@@ -2857,6 +2996,7 @@
    "life": 1560,
    "damage": 70,
    "armour": 100,
+   "escort": null,
    "tags": [
     "Beast",
     "Melee"
@@ -2885,6 +3025,7 @@
    "life": 1880,
    "damage": 90,
    "armour": 80,
+   "escort": null,
    "tags": [
     "Beast",
     "Melee"
@@ -2918,6 +3059,7 @@
    "life": 1936,
    "damage": 152,
    "armour": 80,
+   "escort": null,
    "tags": [
     "Beast",
     "Melee"
@@ -2952,6 +3094,7 @@
    "life": 144,
    "damage": 8,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Undead",
     "Melee"
@@ -2978,6 +3121,7 @@
    "life": 144,
    "damage": 8,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Undead",
     "Melee"
@@ -3004,6 +3148,7 @@
    "life": 144,
    "damage": 8,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Undead",
     "Melee"
@@ -3030,6 +3175,7 @@
    "life": 64,
    "damage": 16,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Undead",
     "Ranged"
@@ -3061,6 +3207,7 @@
    "life": 64,
    "damage": 16,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Undead",
     "Ranged"
@@ -3092,6 +3239,7 @@
    "life": 64,
    "damage": 16,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Undead",
     "Ranged"
@@ -3123,6 +3271,7 @@
    "life": 1392,
    "damage": 44,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Undead",
     "Melee"
@@ -3149,6 +3298,7 @@
    "life": 2304,
    "damage": 103,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Undead",
     "Melee"
@@ -3175,6 +3325,7 @@
    "life": 3600,
    "damage": 125,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Undead",
     "Melee"
@@ -3206,6 +3357,7 @@
    "life": 3600,
    "damage": 125,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Undead",
     "Melee"
@@ -3237,6 +3389,7 @@
    "life": 3600,
    "damage": 125,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Undead",
     "Melee"
@@ -3268,6 +3421,7 @@
    "life": 160,
    "damage": 40,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Undead",
     "Ranged"
@@ -3299,6 +3453,7 @@
    "life": 160,
    "damage": 40,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Undead",
     "Ranged"
@@ -3330,6 +3485,7 @@
    "life": 160,
    "damage": 40,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Undead",
     "Ranged"
@@ -3361,6 +3517,7 @@
    "life": 328,
    "damage": 21,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Undead",
     "Melee"
@@ -3392,6 +3549,7 @@
    "life": 328,
    "damage": 21,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Undead",
     "Melee"
@@ -3423,6 +3581,7 @@
    "life": 328,
    "damage": 21,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Undead",
     "Melee"
@@ -3454,6 +3613,7 @@
    "life": 1616,
    "damage": 280,
    "armour": 40,
+   "escort": null,
    "tags": [
     "Undead",
     "Melee"
@@ -3485,6 +3645,7 @@
    "life": 1616,
    "damage": 280,
    "armour": 40,
+   "escort": null,
    "tags": [
     "Undead",
     "Melee"
@@ -3516,6 +3677,7 @@
    "life": 1616,
    "damage": 280,
    "armour": 40,
+   "escort": null,
    "tags": [
     "Undead",
     "Melee"
@@ -3547,6 +3709,7 @@
    "life": 2160,
    "damage": 40,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Undead",
     "Ranged"
@@ -3573,6 +3736,7 @@
    "life": 2160,
    "damage": 40,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Undead",
     "Ranged"
@@ -3599,6 +3763,7 @@
    "life": 2160,
    "damage": 40,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Undead",
     "Ranged"
@@ -3625,6 +3790,7 @@
    "life": 1664,
    "damage": 48,
    "armour": 60,
+   "escort": null,
    "tags": [
     "Undead",
     "Melee"
@@ -3656,6 +3822,7 @@
    "life": 2800,
    "damage": 100,
    "armour": 60,
+   "escort": null,
    "tags": [
     "Undead",
     "Melee"
@@ -3687,6 +3854,7 @@
    "life": 918,
    "damage": 32,
    "armour": 50,
+   "escort": null,
    "tags": [
     "Undead",
     "Melee"
@@ -3718,6 +3886,7 @@
    "life": 918,
    "damage": 32,
    "armour": 50,
+   "escort": null,
    "tags": [
     "Undead",
     "Melee"
@@ -3749,6 +3918,7 @@
    "life": 918,
    "damage": 32,
    "armour": 50,
+   "escort": null,
    "tags": [
     "Undead",
     "Melee"
@@ -3780,6 +3950,7 @@
    "life": 2816,
    "damage": 87,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Undead",
     "Melee"
@@ -3811,6 +3982,7 @@
    "life": 2816,
    "damage": 87,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Undead",
     "Melee"
@@ -3842,6 +4014,7 @@
    "life": 2816,
    "damage": 87,
    "armour": 0,
+   "escort": null,
    "tags": [
     "Undead",
     "Melee"

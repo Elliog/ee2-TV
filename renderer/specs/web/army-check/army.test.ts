@@ -634,6 +634,25 @@ describe("recommendation", () => {
       expect(Math.abs(soldiersLeft(army) - seen)).toBeLessThan(2);
   });
 
+  it("Kinfolk Bestiary: the small Kin beside the Wardrums win it for the enemy", () => {
+    const m = data.missions.find((x) => x.name === "Kinfolk Bestiary")!;
+    const enemies = m.enemies.map((e) => ({ ...e, troop: byId.get(e.troop)! }));
+    const cell =
+      (name: string, count: number, row: "front" | "back") =>
+      (column: number) => ({ troop: named(name), count, row, column });
+    const f = forecast({
+      army: [
+        ...[0, 1, 2, 3].map(cell("Tasalio Trawler", 22, "front")),
+        ...[0, 2, 3].map(cell("Ancestral Channeler", 13, "back")),
+      ],
+      enemies,
+      advantages: data.advantages,
+    });
+    expect(f.wins).toBe(0);
+    expect(f.enemyLeft).toBeGreaterThan(0.7);
+    expect(f.enemyLeft).toBeLessThan(0.9);
+  });
+
   it("armour takes its share of physical hits only", () => {
     const hits = (attacker: string, target: string) =>
       prepareBattle({

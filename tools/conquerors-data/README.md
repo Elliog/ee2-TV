@@ -39,6 +39,7 @@ column makes the run fail instead of writing wrong numbers.
 | | 8 | Army Power | Ezomyte Soldier = 4 |
 | | 23 | rank (row in ConquerorsTroopVeterancy: Regular / Veteran / Elite) | `…GiantElite` = Elite |
 | | 24 | Bastion recruit cost, Gold (0 = not recruitable there) | Ezomyte Soldier = 38 |
+| | 12 | small monsters beside each troop (row in ConquerorsUnitTypes). How many is not in the files: `ESCORTS` in `extract.mjs` | Wardrum Kin: 144 life, 8 damage |
 | ConquerorsUnitTypes | 3, 4 | Life, Damage | Ezomyte Soldier = 512, 26 |
 | ConquerorsUnitTypes | 1 | The monster it fights as: MonsterVarieties, then MonsterTypes `Armour` | Ezomyte Soldier = 0, Karui Warrior = 25 |
 | ConquerorsAtlasRecruits | 4 | Atlas recruit cost, Gold | Azak Spearfighter = 175 |

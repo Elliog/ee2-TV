@@ -115,6 +115,18 @@ async function portraitFeatures(loader, names) {
   return out;
 }
 
+// Small monsters that fight beside each troop. The game files name them
+// (ConquerorsUnitType3) but not how many. Derived from one battle (Kinfolk
+// Bestiary, 2026-12): 66 Wardrum Kin, 11 Behemoths and 8 Tortoises brought 753
+// power of them. Several splits fit that sum; this one also fits the sprites
+// on the field. A troop without a number here gets none (Wyvern Bat: its
+// Ghouls are not measured).
+const ESCORTS = {
+  "Factionless/GoblinDrummerConqueors": 8,
+  "Factionless/GoblinTamedBeast": 19,
+  "Factionless/ElephantRhino": 2,
+};
+
 function check(cond, msg) {
   if (!cond) throw new Error(`sanity check failed: ${msg}`);
 }
@@ -160,7 +172,7 @@ async function main() {
   const TT = T.ConquerorsTroopTypes;
   const UT = T.ConquerorsUnitTypes;
   const tt = {
-    id: TT.col(0), faction: TT.col(1), name: TT.col(4), props: TT.col(6), unit: TT.col(7),
+    id: TT.col(0), faction: TT.col(1), name: TT.col(4), props: TT.col(6), unit: TT.col(7), escort: TT.col(12),
     power: TT.col(8), portrait: TT.col(16), desc: TT.col(19), tags: TT.col(22),
     veterancy: TT.col(23), bastionCost: TT.col(24), resists: TT.col(25),
   };
@@ -176,6 +188,8 @@ async function main() {
   const troops = [];
   for (let i = 0; i < TT.rows; i++) {
     const unit = tt.unit[i];
+    const small = tt.escort[i];
+    const escorts = ESCORTS[tt.id[i].replace(/(Veteran|Elite)$/, "")];
     troops.push({
       id: tt.id[i],
       name: tt.name[i],
@@ -185,6 +199,8 @@ async function main() {
       life: unit === null ? null : ut.life[unit],
       damage: unit === null ? null : ut.damage[unit],
       armour: unit === null ? null : monsterArmour[monsterType[ut.monster[unit]]],
+      escort:
+        small === null || !escorts ? null : { count: escorts, life: ut.life[small], damage: ut.damage[small] },
       tags: tt.tags[i].map((t) => tags[t]),
       resistances: tt.resists[i].map((r) => resists[r]),
       properties: tt.props[i].map((p) => ({ id: props.id[p], name: props.name[p], description: props.desc[p] })),
@@ -247,6 +263,8 @@ async function main() {
     soldier.armour === 0 && byId("Karui/LivingKaruiOneHandMace")?.armour === 25,
     "monster armour column",
   );
+  const drummer = byId("Factionless/GoblinDrummerConqueors")?.escort;
+  check(soldier.escort === null && drummer?.life === 144 && drummer.damage === 8, "escort unit column");
   check(soldier.bastionGold === 38, "bastion gold column");
   check(byId("Factionless/VaalSavageSpearThrower")?.atlasGold === 175, "atlas gold column");
   check(soldier.properties.some((p) => p.id === "BlocksRanged"), "properties column");
