@@ -27,7 +27,7 @@ export interface Pick {
 }
 
 export interface Suggestion {
-  /** the power the battle requires */
+  /** the power aimed for */
   targetPower: number;
   /** power of the suggested army; below targetPower when the reserve is short */
   power: number;
@@ -49,8 +49,8 @@ const COLUMNS = 4;
 const SIEGE_COLUMN = 1;
 /** Required power when the window's own line was not read: 2/3 of Enemy Power in every battle seen */
 const REQUIRED_SHARE = 2 / 3;
-/** army sizes tried, in multiples of the required power */
-const SIZES = [1, 1.15, 1.3, 1.5, 1.75, 2];
+/** army sizes tried until one wins, in multiples of the target power */
+const SIZES = [1, 1.15, 1.3, 1.5];
 /** the search runs on a few scenarios; the army it keeps is judged on all */
 const SEARCH_SCENARIOS = SCENARIOS.filter((_, i) => i % 4 === 0);
 /** armies simulated per suggestion: bounds the time the overlay is held */
@@ -67,11 +67,16 @@ const MAX_WEIGHT = 4;
 const SHORT_PENALTY = 50;
 const OVERSIZE_PENALTY = 0.1;
 
+/** Power to aim for: `margin` times the enemy's, never under the required one. */
 export function targetPower(
   enemyPower: number,
   requiredPower: number | null,
+  margin: number,
 ): number {
-  return requiredPower ?? Math.floor(enemyPower * REQUIRED_SHARE);
+  return Math.max(
+    requiredPower ?? Math.floor(enemyPower * REQUIRED_SHARE),
+    Math.ceil(enemyPower * margin),
+  );
 }
 
 const stackPower = (e: EnemyStack) =>
@@ -150,8 +155,8 @@ export function suggestArmy(opts: {
   enemies: EnemyStack[];
   enemyPower: number;
   requiredPower: number | null;
-  /** share of the army's power accepted as losses, 0..1 */
-  maxLoss: number;
+  /** size of the army to aim for, in multiples of the enemy power */
+  margin: number;
   /** troops the player may field */
   pool: Troop[];
   /** troop id -> count in the reserve; null = no limit */
@@ -160,7 +165,7 @@ export function suggestArmy(opts: {
   siege?: boolean;
   advantages?: Advantage[];
 }): Suggestion {
-  const target = targetPower(opts.enemyPower, opts.requiredPower);
+  const target = targetPower(opts.enemyPower, opts.requiredPower, opts.margin);
   const seen = opts.enemies.filter((e) => e.count > 0);
   const enemies = withStandIns(seen);
   const strong = strongOf(opts.advantages ?? []);
@@ -281,11 +286,8 @@ export function suggestArmy(opts: {
       const f = simulate(trial);
       const cost = costOf(trial, target) + OVERSIZE_PENALTY * (times - 1);
       if (cost < bestCost) [army, bestCost] = [trial, cost];
-      const holds =
-        f.wins === f.scenarios &&
-        lostPowerOf(trial, f) <= opts.maxLoss * powerOf(trial);
-      // good enough, or the reserve has no more to give
-      if (holds || powerOf(trial) < size) break;
+      // won everywhere, or the reserve has no more to give
+      if (f.wins === f.scenarios || powerOf(trial) < size) break;
     }
   }
 

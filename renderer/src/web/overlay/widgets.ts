@@ -151,8 +151,8 @@ export interface ArmyCheckWidget extends Widget {
   anchor: Anchor;
   /** Reads the Conquerors battle window under the cursor, or the reserve panel. */
   hotkey: string | null;
-  /** Share of the army accepted as losses when sizing the suggested army, 0..1. */
-  maxLoss: number;
+  /** Size of the suggested army, in multiples of the enemy power. */
+  margin: number;
   /** Troop id -> count, read from the reserve panel; empty = no limit. */
   reserve: Record<string, number>;
   /** Portraits labelled by the user or learned from campaign battles. */

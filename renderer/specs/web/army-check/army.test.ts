@@ -475,9 +475,10 @@ describe("recommendation", () => {
     expect(effectiveAgainst(beastHunter)).toContain("Beast");
   });
 
-  it("target power is the required power, else 2/3 of the enemy power", () => {
-    expect(targetPower(2473, 1648)).toBe(1648);
-    expect(targetPower(2138, null)).toBe(1425);
+  it("target power is a multiple of the enemy's, never under the required one", () => {
+    expect(targetPower(2000, 1333, 1.25)).toBe(2500);
+    expect(targetPower(200, 300, 1.25)).toBe(300);
+    expect(targetPower(2138, null, 0)).toBe(1425);
   });
 
   it("rewards fire against fire-vulnerable enemies", () => {
@@ -598,7 +599,7 @@ describe("recommendation", () => {
       enemies,
       enemyPower: 12516,
       requiredPower: 12516,
-      maxLoss: 0.15,
+      margin: 1.25,
       ...reserveOf(army),
       advantages: data.advantages,
     });
@@ -761,7 +762,7 @@ describe("recommendation", () => {
       enemies,
       enemyPower: 3709,
       requiredPower: 2472,
-      maxLoss: 0.15,
+      margin: 1.25,
       ...reserveOf(army),
       advantages: data.advantages,
     });
@@ -802,7 +803,7 @@ describe("recommendation", () => {
     expect(shots("Quadrilla")).toBe(4 * shots("Karui Warrior"));
   });
 
-  it("stays at the required power when losses are accepted", () => {
+  it("stays at the target size once every scenario is won", () => {
     const soldier = byId.get("Ezomyte/CourtGuards/CourtGuard")!;
     const opts = {
       enemies: [
@@ -812,7 +813,7 @@ describe("recommendation", () => {
       requiredPower: 300,
       pool,
     };
-    const s = suggestArmy({ ...opts, maxLoss: 0.5 });
+    const s = suggestArmy({ ...opts, margin: 1.25 });
     expect(s.wins).toBe(s.scenarios);
     expect(s.power).toBeGreaterThanOrEqual(300);
     expect(s.power).toBeLessThan(300 * 1.15);
@@ -824,7 +825,7 @@ describe("recommendation", () => {
       enemies,
       enemyPower: 3709,
       requiredPower: 2472,
-      maxLoss: 0.15,
+      margin: 1.25,
       pool: [],
       available: new Map(),
     });
@@ -873,10 +874,10 @@ describe("recommendation", () => {
       ],
       enemyPower: 400,
       requiredPower: 300,
-      maxLoss: 0.15,
+      margin: 1.25,
       pool,
     });
-    expect(s.targetPower).toBe(300);
+    expect(s.targetPower).toBe(500);
     expect(s.unknownShare).toBe(0.5);
     const total = [...s.front, ...s.back].reduce(
       (a, p) => a + p.count * p.troop.power,
@@ -897,7 +898,7 @@ describe("recommendation", () => {
       enemies,
       enemyPower: 200,
       requiredPower: null,
-      maxLoss: 0.15,
+      margin: 1.25,
       pool: reserve,
       available,
     });
@@ -924,7 +925,7 @@ describe("recommendation", () => {
       enemies,
       enemyPower: 155 * soldier.power,
       requiredPower: null,
-      maxLoss: 0.15,
+      margin: 1.25,
       pool,
     };
     const s = suggestArmy({ ...opts, siege: true });
@@ -950,7 +951,7 @@ describe("recommendation", () => {
       enemies,
       enemyPower: 400,
       requiredPower: null,
-      maxLoss: 0.15,
+      margin: 1.25,
       pool: [melee, ...ranged],
       available,
     });

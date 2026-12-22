@@ -247,13 +247,9 @@
                 t(":wins", { n: suggestion.wins, total: suggestion.scenarios })
               }}</span
             >
-            <span
-              class="text-gray-300"
-              :title="
-                t(':losses_hint', { p: Math.round(config.maxLoss * 100) })
-              "
-              >{{ t(":losses", lossPercents) }}</span
-            >
+            <span class="text-gray-300" :title="t(':losses_hint')">{{
+              t(":losses", lossPercents)
+            }}</span>
             <span v-if="suggestion.unknownShare > 0" class="text-yellow-400">{{
               t(":unknown_share", {
                 p: Math.round(suggestion.unknownShare * 100),
@@ -420,7 +416,7 @@ if (props.config.wmFlags[0] === "uninitialized") {
   props.config.wmFlags = [];
 }
 props.config.hotkey ??= null;
-props.config.maxLoss ??= 0.15;
+props.config.margin ??= 1.25;
 props.config.reserve ??= {};
 props.config.portraits ??= [];
 
@@ -527,7 +523,7 @@ const suggestion = computed(() => {
     enemies: stacks.value,
     enemyPower: b.enemyPower,
     requiredPower: b.requiredPower,
-    maxLoss: props.config.maxLoss,
+    margin: props.config.margin,
     pool: pool.value,
     available: available.value,
     siege: b.siege,

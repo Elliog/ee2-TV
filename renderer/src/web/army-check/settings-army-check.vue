@@ -4,13 +4,13 @@
     <div class="text-xs text-gray-400">{{ t("army_check.hotkey_notice") }}</div>
 
     <label class="flex items-center gap-2">
-      <span>{{ t("army_check.loss_label") }}</span>
+      <span>{{ t("army_check.margin_label") }}</span>
       <input
-        v-model.number="lossPercent"
+        v-model.number="margin"
         type="number"
-        min="5"
-        max="50"
-        step="5"
+        min="1"
+        max="3"
+        step="0.05"
         class="w-20 rounded bg-gray-900 px-1"
       />
     </label>
@@ -76,11 +76,10 @@ const hotkeys = computed<HotkeySchema[]>(() => [
   },
 ]);
 
-const lossPercent = computed({
-  get: () => Math.round(props.configWidget.maxLoss * 100),
+const margin = computed({
+  get: () => props.configWidget.margin,
   set: (v: number) => {
-    if (Number.isFinite(v) && v >= 5 && v <= 50)
-      props.configWidget.maxLoss = v / 100;
+    if (Number.isFinite(v) && v >= 1 && v <= 3) props.configWidget.margin = v;
   },
 });
 
