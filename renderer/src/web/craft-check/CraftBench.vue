@@ -90,7 +90,9 @@
             :name="a.name"
             :feed-icon="iconOf(a.name)"
             class="h-full w-full"
-          />
+          >
+            <CraftLimits :ds="ds" :item="item" :action="a" />
+          </CurrencyIcon>
         </button>
       </div>
       <div v-if="action.omens.length" class="flex flex-wrap gap-0.5">
@@ -193,6 +195,7 @@ import { useI18nNs } from "@/web/i18n";
 import { itemByPriceName } from "@/web/market-prices/item-lookup";
 import CraftCost from "./CraftCost.vue";
 import CraftItem from "./CraftItem.vue";
+import CraftLimits from "./CraftLimits.vue";
 import CraftMods from "./CraftMods.vue";
 import CraftPlan from "./CraftPlan.vue";
 import CurrencyIcon from "./CurrencyIcon.vue";

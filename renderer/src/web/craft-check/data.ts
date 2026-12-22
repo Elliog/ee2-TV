@@ -1,13 +1,27 @@
+import { shallowRef } from "vue";
 import type { Dataset } from "./engine/types";
 
+/** Currency or omen -> what it does, in the game's words. */
+type Effects = Record<string, string>;
+
+export const effects = shallowRef<Effects>({});
 let pending: Promise<Dataset> | null = null;
 
-/** Mods, pools and bases, built by tools/craft-data. */
+async function load<T>(file: string): Promise<T> {
+  const r = await fetch(`${import.meta.env.BASE_URL}data/craft/${file}`);
+  if (!r.ok) throw new Error(`${file}: HTTP ${r.status}`);
+  return r.json();
+}
+
+/** Mods, pools, bases and currency texts, built by tools/craft-data. */
 export function loadCraftData(): Promise<Dataset> {
-  pending ??= fetch(`${import.meta.env.BASE_URL}data/craft/craft.json`)
-    .then((r) => {
-      if (!r.ok) throw new Error(`craft.json: HTTP ${r.status}`);
-      return r.json() as Promise<Dataset>;
+  pending ??= Promise.all([
+    load<Dataset>("craft.json"),
+    load<Effects>("effects.json"),
+  ])
+    .then(([ds, texts]) => {
+      effects.value = texts;
+      return ds;
     })
     .catch((e) => {
       pending = null;

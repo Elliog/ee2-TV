@@ -14,9 +14,7 @@
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
-import { FileLoader, BUNDLES_DIR, toCdnUrl } from "pathofexile-dat/bundles.js";
-import { readDatFile, readColumn, getHeaderLength } from "pathofexile-dat/dat.js";
-import { SCHEMA_URL, SCHEMA_VERSION, ValidFor } from "pathofexile-dat-schema";
+import { loadSchema, makeLoader, readTable } from "./game-files.mjs";
 // The widget's own feature function (TypeScript, run through Node's type stripping).
 import { portraitFeature } from "../../main/src/vision/army-portrait.ts";
 import { readPortraits } from "../../main/src/vision/game-art.ts";
@@ -34,73 +32,6 @@ function parseArgs(argv) {
   }
   if (!args.steam === !args.patch) throw new Error("give exactly one of --steam or --patch");
   return args;
-}
-
-async function makeLoader({ steam, patch }) {
-  if (steam) {
-    return FileLoader.create({ fetchFile: (n) => fs.readFile(path.join(steam, BUNDLES_DIR, n)) });
-  }
-  const cacheDir = path.join(HERE, ".cache", patch);
-  await fs.mkdir(cacheDir, { recursive: true });
-  return FileLoader.create({
-    async fetchFile(name) {
-      const cached = path.join(cacheDir, name.replace(/\//g, "@"));
-      try {
-        return await fs.readFile(cached);
-      } catch {}
-      const res = await fetch(toCdnUrl(patch, name));
-      if (!res.ok) throw new Error(`CDN ${res.status} for ${name}`);
-      const bin = new Uint8Array(await res.arrayBuffer());
-      await fs.writeFile(cached, bin);
-      return bin;
-    },
-  });
-}
-
-const INT = { u16: [true, 2], u32: [true, 4], i16: [false, 2], i32: [false, 4], enumrow: [false, 4] };
-
-function headersFor(schema, name, dat) {
-  const sch = schema.tables.filter((s) => s.name === name).find((s) => s.validFor & ValidFor.PoE2);
-  if (!sch) throw new Error(`no PoE2 schema for ${name}`);
-  let offset = 0;
-  const out = sch.columns.map((c) => {
-    const h = {
-      name: c.name,
-      offset,
-      type: {
-        array: c.array,
-        interval: c.interval,
-        integer: INT[c.type] ? { unsigned: INT[c.type][0], size: INT[c.type][1] } : undefined,
-        decimal: c.type === "f32" ? { size: 4 } : undefined,
-        string: c.type === "string" ? {} : undefined,
-        boolean: c.type === "bool" ? {} : undefined,
-        key: c.type === "row" || c.type === "foreignrow" ? { foreign: c.type === "foreignrow" } : undefined,
-      },
-    };
-    offset += getHeaderLength(h, dat);
-    return h;
-  });
-  if (offset !== dat.rowLength) {
-    throw new Error(`${name}: schema row length ${offset} != file ${dat.rowLength} (schema out of date?)`);
-  }
-  return out;
-}
-
-/** Table reader: column by position, plus raw byte access for 1-byte fields. */
-async function readTable(loader, schema, name) {
-  const dat = readDatFile(".datc64", await loader.getFileContents(`Data/Balance/${name}.datc64`));
-  const headers = headersFor(schema, name, dat);
-  const cache = new Map();
-  return {
-    rows: dat.rowCount,
-    col(i) {
-      if (!cache.has(i)) cache.set(i, readColumn(headers[i], dat));
-      return cache.get(i);
-    },
-    byteAt(row, offset) {
-      return dat.dataFixed[row * dat.rowLength + offset];
-    },
-  };
 }
 
 // Portrait name -> feature, computed as the widget does on screen.
@@ -134,8 +65,7 @@ function check(cond, msg) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const loader = await makeLoader(args);
-  const schema = await (await fetch(SCHEMA_URL)).json();
-  if (schema.version !== SCHEMA_VERSION) throw new Error("dat-schema format changed: update pathofexile-dat");
+  const schema = await loadSchema();
 
   const T = Object.fromEntries(
     await Promise.all(

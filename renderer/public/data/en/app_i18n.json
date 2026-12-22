@@ -678,6 +678,7 @@
     "reveal": "Reveal (Well of Souls)",
     "reforge": "Reveal the marks (Reforging Bench)",
     "reroll": "Reroll",
+    "min_mod_level": "Mods of level {n} or higher",
     "pick_mod": "Click the mod to replace.",
     "pending": {
       "bone": "Unrevealed Desecrated mod",

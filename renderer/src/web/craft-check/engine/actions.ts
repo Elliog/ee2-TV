@@ -50,6 +50,8 @@ export interface Action {
   omens: string[];
   /** Minimum Modifier Level. */
   min?: number;
+  minItemLevel?: number;
+  maxItemLevel?: number;
   /** Item kinds it works on. */
   fits: (kind: string) => boolean;
   /** For the ones where the player picks the mod: which mods can be picked. */
@@ -114,11 +116,10 @@ function action(
   spec: Omit<Action, "omens" | "fits"> &
     Partial<Pick<Action, "omens" | "fits">> & {
       rarity?: Array<Item["rarity"]>;
-      minItemLevel?: number;
-      maxItemLevel?: number;
     },
 ): Action {
-  const { rarity, minItemLevel = 0, maxItemLevel = 100, ...rest } = spec;
+  const { rarity, ...rest } = spec;
+  const { minItemLevel = 0, maxItemLevel = 100 } = spec;
   return {
     omens: [],
     fits: any,
@@ -477,7 +478,7 @@ function marks(ds: Dataset): Action[] {
   const replaceable = (item: Item) =>
     affixes(item).filter((m) => !m.pending && !m.fractured);
   const mark = (
-    spec: Pick<Action, "name" | "fits" | "min"> & { maxItemLevel?: number },
+    spec: Pick<Action, "name" | "fits" | "min" | "maxItemLevel">,
     choices: (item: Item) => ItemMod[],
     result: (item: Item, chosen: ItemMod) => Outcome,
   ): Action =>

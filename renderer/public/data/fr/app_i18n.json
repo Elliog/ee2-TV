@@ -649,6 +649,7 @@
     "reveal": "Révéler (Well of Souls)",
     "reforge": "Révéler les marques (Reforging Bench)",
     "reroll": "Relancer",
+    "min_mod_level": "Mods de niveau {n} minimum",
     "pick_mod": "Clique le mod à remplacer.",
     "pending": {
       "bone": "Mod Desecrated non révélé",

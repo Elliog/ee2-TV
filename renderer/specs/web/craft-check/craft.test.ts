@@ -1,5 +1,9 @@
 import { readFileSync } from "node:fs";
-import { buildActions, type Action } from "@/web/craft-check/engine/actions";
+import {
+  ECHOES,
+  buildActions,
+  type Action,
+} from "@/web/craft-check/engine/actions";
 import { affixes, poolOf, rng, slots } from "@/web/craft-check/engine/engine";
 import { parseItem } from "@/web/craft-check/engine/parse";
 import { planRoute } from "@/web/craft-check/engine/route";
@@ -17,6 +21,14 @@ const ds: Dataset = JSON.parse(
 const actions = buildActions(ds);
 const act = (name: string): Action => actions.find((a) => a.name === name)!;
 const sum = (list: Array<{ p: number }>) => list.reduce((s, r) => s + r.p, 0);
+
+const effects: Record<string, string> = JSON.parse(
+  readFileSync("public/data/craft/effects.json", "utf8"),
+);
+test("every currency and omen has its text", () => {
+  const names = [ECHOES, ...actions.flatMap((a) => [a.name, ...a.omens])];
+  expect(names.filter((name) => !effects[name])).toEqual([]);
+});
 
 const copy = (...lines: string[]) => lines.join("\r\n");
 const ring = (ilvl: number, ...mods: string[]) =>

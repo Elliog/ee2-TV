@@ -12,6 +12,8 @@ notice, no commercial use, share changed versions under the same license.
 - Put together by [Affixsmith](https://github.com/ThirstyFishX/affixsmith)
   (`data/craft-data.json`).
 
+`effects.json` is text from the game files, by Grinding Gear Games.
+
 Changes made here by `tools/craft-data/build.mjs`: only gear and jewels, only the
 fields the Craft widget uses, and two Bloodforged sceptre mods added from the game
 files.
