@@ -627,6 +627,8 @@ describe("recommendation", () => {
       [grid(pair("Feral Kin", 15)), 12.7],
       [grid([["Feral Kin", 30]]), 10.7],
       [grid(pair("Serpent Clan", 5), pair("Cultist Archer", 3)), 9.6],
+      // healers behind a dying row I change nothing
+      [grid(pair("Karui Warrior", 3), pair("Skeleton Spriggan", 5)), 11],
     ];
     for (const [army, seen] of fights)
       expect(Math.abs(soldiersLeft(army) - seen)).toBeLessThan(2);

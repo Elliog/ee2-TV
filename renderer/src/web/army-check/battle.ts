@@ -11,7 +11,7 @@
 // Affixsmith (github.com/ThirstyFishX/affixsmith, MIT); the code is ours.
 // Armour comes from the monster each troop fights as: the game never shows it.
 // So do the small monsters some troops bring (Wardrum Kin above all).
-// Not modelled: evasion, block, the player's own fighting, Unholy Magic immunity, the ranks.
+// Not modelled: healing (too weak to show in a filmed test), evasion, block, the player's own fighting, Unholy Magic immunity, the ranks.
 import type { Troop } from "./data";
 import {
   damageElement,
@@ -37,8 +37,6 @@ export interface Rules {
   depth: number;
   /** share of its attacks a troop loses when dazed by as many troops */
   daze: number;
-  /** life a healer restores per turn, in multiples of its damage */
-  heal: number;
   /** pace of ranged attacks, against melee's */
   shoot: number;
   /** enemies a Gargantuan hits at once */
@@ -65,46 +63,35 @@ interface Mods {
 
 /**
  * Twelve hypotheses, spread among those that best retell what was read in game
- * (2026-12): four filmed fights without the player, three older battles and 28
+ * (2026-12): six filmed fights without the player, three older battles and 28
  * fights of one small mission. They call the outcome of the filmed fights
- * right; the army left after the one won is overrated (65% on average for 54%).
- * Slow ranged attacks and Gargantuans hitting several enemies were kept because,
- * fitted without the last two films, they told those far better. The fights do
- * not settle whether row II melee is exposed when it strikes: half say yes.
+ * right, but can make victories too cheap: 49% and 84% of the army left on
+ * average where the game left 54% and 35%.
+ * Left free, the strength of healing fell to about nothing, so there is none.
+ * The fights do not settle whether row II melee is exposed when it strikes:
+ * half say yes.
  */
 export const SCENARIOS: Rules[] = [
-  [6.8, 20, 0.92, 1.7, 5, 0, 0.11, 0.71, 1.7, 0],
-  [6.7, 23, 0.031, 3.4, 5, 0, 2.9, 0.71, 2.5, 1],
-  [7.7, 20, 0.49, 0.37, 3.2, 0, 2.9, 0.72, 2.6, 0],
-  [7.8, 25, 0, 2, 1.3, 0.043, 2.6, 0.76, 3.3, 1],
-  [8.3, 18, 1, 1.7, 2.6, 0.044, 1.1, 0.71, 2, 0],
-  [7.2, 22, 0.29, 1.7, 2.8, 0, 3.3, 0.68, 2, 1],
-  [6, 18, 0.41, 3.8, 5, 0.013, 0.64, 0.73, 2, 0],
-  [11, 26, 0.058, 1.9, 3, 0, 3.4, 0.65, 2.8, 1],
-  [7.2, 20, 0.69, 0.17, 3.7, 0, 0.18, 0.6, 2.4, 0],
-  [6.4, 19, 0.14, 3.5, 4, 0, 0.47, 0.7, 2, 1],
-  [7.9, 20, 0.47, 2.5, 3.6, 0.038, 1.4, 0.73, 2.4, 0],
-  [6.8, 21, 0.099, 1.7, 2.8, 0.043, 2.9, 0.67, 3.1, 1],
+  [6.5, 20, 0.66, 1.4, 5, 0, 0.72, 1.9, 0],
+  [12, 18, 0.88, 0.1, 3, 0, 0.57, 2.1, 0],
+  [6.4, 19, 0.4, 1.2, 4.1, 0.0067, 0.7, 2.3, 0],
+  [12, 21, 0.74, 0.58, 4.9, 0, 0.58, 2.2, 0],
+  [7.1, 20, 0.88, 1.3, 4.4, 0.0099, 0.74, 1.8, 0],
+  [6.6, 21, 0.37, 3.2, 3.6, 0, 0.7, 2, 0],
+  [7, 22, 0.065, 4, 3.7, 0, 0.75, 2.1, 1],
+  [5.1, 17, 0.46, 3.5, 4.4, 0, 0.77, 1.6, 1],
+  [4.1, 19, 0.14, 2.5, 3.6, 0, 0.79, 2.1, 1],
+  [3.2, 18, 0.1, 4, 4.4, 0, 0.9, 2, 1],
+  [7.7, 23, 0.1, 4, 3.6, 0.0061, 0.75, 2.2, 1],
+  [7.5, 20, 0.27, 3, 4.1, 0, 0.63, 2, 1],
 ].map(
-  ([
+  ([approach, width, behind, focus, depth, daze, shoot, sweep, exposed]) => ({
     approach,
     width,
     behind,
     focus,
     depth,
     daze,
-    heal,
-    shoot,
-    sweep,
-    exposed,
-  ]) => ({
-    approach,
-    width,
-    behind,
-    focus,
-    depth,
-    daze,
-    heal,
     shoot,
     sweep,
     exposed: exposed === 1,
@@ -205,13 +192,10 @@ const withEscort = (t: Troop, stat: "life" | "damage") =>
 
 const isGargantuan = (t: Troop) => t.tags.includes("Gargantuan");
 
-const isHealer = (t: Troop) => /heals adjacent allies/i.test(t.description);
-
 export interface Fighter extends Stack {
   ranged: boolean;
   thrown: boolean;
   room: number;
-  heals: boolean;
   maxLife: number;
   life: number;
   /** damage per turn of one troop on each enemy stack */
@@ -255,7 +239,6 @@ export function prepareBattle(opts: {
         ranged: s.troop.tags.includes("Ranged"),
         thrown: hasProp(s.troop, "ThrownWeapon"),
         room: isGargantuan(s.troop) ? GARGANTUAN_ROOM : 1,
-        heals: isHealer(s.troop),
         maxLife,
         life: maxLife,
         hits: foe.stacks.map(
@@ -347,19 +330,6 @@ function strike(
   }
 }
 
-function healAllies(own: Fighter[], rules: Rules) {
-  for (const h of own) {
-    if (!h.heals || !alive(h)) continue;
-    const hurt = own.filter(
-      (o) => alive(o) && o.life < o.maxLife && adjacent(h, o),
-    );
-    const amount =
-      (rules.heal * (h.troop.damage ?? 0) * h.count * h.life) / h.maxLife;
-    for (const o of hurt)
-      o.life = Math.min(o.maxLife, o.life + amount / hurt.length);
-  }
-}
-
 export function fight(
   [army, enemies]: [Fighter[], Fighter[]],
   rules: Rules,
@@ -387,8 +357,6 @@ export function fight(
         f.life = Math.max(0, f.life - taken[i]);
         if (!alive(f)) fallen = true;
       });
-    healAllies(ours, rules);
-    healAllies(theirs, rules);
   }
   const sum = (l: Fighter[], k: "life" | "maxLife") =>
     l.reduce((s, f) => s + f[k], 0);
