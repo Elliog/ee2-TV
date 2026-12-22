@@ -61,6 +61,11 @@ const ODD_ROW = 0.02;
 const EXPOSED = 0.05;
 /** what a cell costs for a troop at a disadvantage against the one it faces */
 const OUTMATCHED = 0.03;
+/**
+ * what an army all at an advantage against the troops it faces gains: the game
+ * shows those edges for sure, the simulated losses are far less certain
+ */
+const FAVOURED = 0.2;
 /** widest gap between a cell's part of the army and an even one: no token stacks */
 const MAX_WEIGHT = 4;
 /** the game refuses an army under the required power: it outweighs any loss */
@@ -188,7 +193,7 @@ export function suggestArmy(opts: {
   const simulate = (army: Stack[], scenarios = SCENARIOS) =>
     forecast({ army, enemies, advantages: opts.advantages }, scenarios);
 
-  /** Lower is better: losses, defeats, missing power, odd placements. */
+  /** Lower is better: losses, defeats, missing power, odd placements, poor matchups. */
   const costOf = (army: Stack[], size: number, scenarios = SCENARIOS) => {
     const power = powerOf(army);
     if (!power) return Infinity;
@@ -207,7 +212,10 @@ export function suggestArmy(opts: {
       )
         cost += EXPOSED;
       const enemy = facing(s);
-      if (enemy && edgeOf(s.troop, enemy.troop) < 0) cost += OUTMATCHED;
+      const edge = enemy ? edgeOf(s.troop, enemy.troop) : 0;
+      if (edge < 0) cost += OUTMATCHED;
+      else if (edge > 0)
+        cost -= (FAVOURED * s.count * armyPower(s.troop)) / power;
     }
     return cost;
   };

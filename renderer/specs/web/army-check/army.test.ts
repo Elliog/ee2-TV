@@ -715,6 +715,26 @@ describe("recommendation", () => {
     expect(crushed.enemyLeft).toBeLessThan(0.9);
   });
 
+  it("faces most of the enemy with troops that have the edge", () => {
+    const m = data.missions.find((x) => x.name === "Foreboding Village")!;
+    const enemies = m.enemies.map((e) => ({ ...e, troop: byId.get(e.troop)! }));
+    const s = suggestArmy({
+      enemies,
+      enemyPower: gridPower(enemies)!,
+      requiredPower: m.requiredPower,
+      margin: 1.25,
+      pool,
+      advantages: data.advantages,
+    });
+    const picks = [...s.front, ...s.back];
+    const favoured = picks
+      .filter((p) => p.edge > 0)
+      .reduce((n, p) => n + p.count * p.troop.power, 0);
+    expect(s.wins).toBe(s.scenarios);
+    expect(picks.every((p) => p.edge >= 0)).toBe(true);
+    expect(favoured).toBeGreaterThan(s.power * 0.6);
+  });
+
   it("the loss range holds what the filmed victories cost", () => {
     // simulated share, share really lost
     for (const [simulated, real] of [
