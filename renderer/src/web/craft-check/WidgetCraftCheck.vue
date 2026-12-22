@@ -20,13 +20,10 @@
         </button>
       </div>
       <div v-if="status" class="text-gray-400">{{ status }}</div>
-      <CraftBench
-        v-if="ds && start"
-        :key="loads"
-        :ds="ds"
-        :start="start"
-        @item="item = $event"
-      />
+      <!-- The widget is as tall as the screen allows: the rest scrolls. -->
+      <div v-if="ds && start" :key="loads" class="min-h-0 overflow-y-auto">
+        <CraftBench :ds="ds" :start="start" @item="item = $event" />
+      </div>
     </div>
   </Widget>
 </template>
