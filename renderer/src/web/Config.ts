@@ -868,6 +868,18 @@ function getConfigForHost(): HostConfig {
           action: { type: "army-capture" },
         });
       }
+    } else if (widget.wmType === "craft-check") {
+      const craft = widget as widget.CraftCheckWidget;
+      if (craft.hotkey) {
+        actions.push({
+          shortcut: craft.hotkey,
+          action: {
+            type: "copy-item",
+            target: "craft-check",
+            focusOverlay: true,
+          },
+        });
+      }
     } else if (widget.wmType === "item-search") {
       const itemSearch = widget as ItemSearchWidget;
       if (itemSearch.ocrGemsKey) {

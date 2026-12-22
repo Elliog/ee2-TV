@@ -40,6 +40,7 @@ import {
   DelveGridWidget,
   MarketPricesWidget,
   ArmyCheckWidget,
+  CraftCheckWidget,
   ExpeditionWidget,
 } from "@/web/overlay/interfaces";
 import { ItemCheckWidget } from "../item-check/widget.js";
@@ -115,6 +116,12 @@ const hotkeys = computed<HotkeySchema[]>(() => {
       .filter((w): w is ArmyCheckWidget => w.wmType === "army-check")
       .map((w) => ({
         translationKey: "army_check.name",
+        config: _configModelValue(w, "hotkey"),
+      })),
+    ...props.config.widgets
+      .filter((w): w is CraftCheckWidget => w.wmType === "craft-check")
+      .map((w) => ({
+        translationKey: "craft_check.name",
         config: _configModelValue(w, "hotkey"),
       })),
   ];

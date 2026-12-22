@@ -21,15 +21,15 @@ describe("ensureTvWidgets", () => {
 
   it("keeps the oldest copy", () => {
     const config = {
-      widgets: [w(7, "market-prices"), w(4, "market-prices"), w(8, "army-check"), w(9, "expedition-check")],
+      widgets: [w(7, "market-prices"), w(4, "market-prices"), w(8, "army-check"), w(9, "expedition-check"), w(10, "craft-check")],
     } as unknown as Config;
     ensureTvWidgets(config);
-    expect(config.widgets.map((x) => x.wmId)).toEqual([4, 8, 9]);
+    expect(config.widgets.map((x) => x.wmId)).toEqual([4, 8, 9, 10]);
   });
 
   it("titles untitled TV widgets with their icon, keeps user titles", () => {
     const config = { widgets: [w(1, "market-prices"), { ...w(2, "army-check"), wmTitle: "Mine" }] } as unknown as Config;
     ensureTvWidgets(config);
-    expect(config.widgets.map((x) => x.wmTitle)).toEqual(["{icon=fa-coins}", "Mine", "{icon=fa-route}"]);
+    expect(config.widgets.map((x) => x.wmTitle)).toEqual(["{icon=fa-coins}", "Mine", "{icon=fa-route}", "{icon=fa-hammer}"]);
   });
 });

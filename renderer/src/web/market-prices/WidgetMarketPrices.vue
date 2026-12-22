@@ -120,7 +120,7 @@ import type { MarketPricesWidget, WidgetManager } from "../overlay/interfaces";
 import { useI18nNs } from "@/web/i18n";
 import { MainProcess } from "@/web/background/IPC";
 import { displayRounding, usePoeninja, type FlatPriceEntry } from "@/web/background/Prices";
-import { ITEM_BY_REF } from "@/assets/data";
+import { itemByPriceName } from "./item-lookup";
 import {
   ALL,
   CATEGORY_LABELS,
@@ -128,7 +128,6 @@ import {
   categoryIconItem,
   categoryOptions,
   convert,
-  iconLookupName,
   marketRows,
   perDivine,
   sparkPoints,
@@ -187,10 +186,7 @@ const iconCache = new Map<string, string>();
 function iconFor(name: string): string {
   let icon = iconCache.get(name);
   if (icon === undefined) {
-    const ref = iconLookupName(name);
-    const found =
-      ITEM_BY_REF("ITEM", ref)?.[0] ?? ITEM_BY_REF("UNIQUE", ref)?.[0] ?? ITEM_BY_REF("GEM", ref)?.[0];
-    icon = found?.icon && found.icon !== "%NOT_FOUND%" ? found.icon : "";
+    icon = itemByPriceName(name).icon;
     iconCache.set(name, icon);
   }
   return icon;

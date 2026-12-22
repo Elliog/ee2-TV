@@ -159,6 +159,12 @@ export interface ArmyCheckWidget extends Widget {
   portraits: Array<{ troop: string; feature: number[] }>;
 }
 
+export interface CraftCheckWidget extends Widget {
+  anchor: Anchor;
+  /** Opens the widget on the item under the cursor. */
+  hotkey: string | null;
+}
+
 export interface NotepadWidget extends Widget {
   anchor: Anchor;
   notepadBody: string;
