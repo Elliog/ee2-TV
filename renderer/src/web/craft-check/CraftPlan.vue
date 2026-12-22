@@ -30,7 +30,8 @@
       v-for="mod in targets"
       :key="mod.id"
       type="button"
-      class="flex items-baseline gap-1.5 text-left text-indigo-300 hover:line-through"
+      class="flex items-baseline gap-1.5 border-l-2 pl-1.5 text-left text-indigo-300 hover:line-through"
+      :class="SIDES.find((side) => side.id === mod.t)?.edge"
       @click="emit('target', mod)"
     >
       <i class="fas fa-star text-xs text-yellow-400"></i>
@@ -86,6 +87,7 @@ import type { Action } from "./engine/actions";
 import { planRoute, type Plan } from "./engine/route";
 import type { Dataset, Item, ModDef } from "./engine/types";
 import type { useCurrencyPrices } from "./prices";
+import { SIDES } from "./sides";
 import { MAX_TARGETS } from "./targets";
 
 const props = defineProps<{

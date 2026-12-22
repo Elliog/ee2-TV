@@ -1,7 +1,12 @@
 <template>
   <div class="flex flex-col gap-1">
-    <div v-for="side in SIDES" :key="side.id">
-      <div class="text-xs text-gray-400">
+    <div
+      v-for="side in SIDES"
+      :key="side.id"
+      class="border-l-2 pl-1.5"
+      :class="side.edge"
+    >
+      <div class="text-xs font-semibold" :class="side.text">
         {{
           t(side.label, { used: room[side.id].used, max: room[side.id].max })
         }}
@@ -38,12 +43,8 @@
 import { computed } from "vue";
 import { useI18nNs } from "@/web/i18n";
 import { affixes, families, slots } from "./engine/engine";
+import { SIDES } from "./sides";
 import type { Affix, Dataset, Item, ItemMod } from "./engine/types";
-
-const SIDES = [
-  { id: "p", label: ":prefixes" },
-  { id: "s", label: ":suffixes" },
-] as const;
 
 const props = defineProps<{
   ds: Dataset;
@@ -86,7 +87,7 @@ function colorOf(mod: ItemMod): string {
   if (mod.fractured) return "text-yellow-300";
   if (mod.desecrated) return "text-green-400";
   if (mod.def?.id.startsWith("Conquerors")) return "text-red-400";
-  if (mod.crafted) return "text-sky-300";
+  if (mod.crafted) return "text-pink-300";
   return "text-indigo-300";
 }
 </script>

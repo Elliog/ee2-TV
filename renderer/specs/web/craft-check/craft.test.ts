@@ -13,6 +13,7 @@ import {
   tryAction,
   wellChoices,
 } from "@/web/craft-check/engine/simulate";
+import { toggleTarget } from "@/web/craft-check/targets";
 import type { Dataset, Item, ModDef } from "@/web/craft-check/engine/types";
 
 const ds: Dataset = JSON.parse(
@@ -318,6 +319,18 @@ test("a Vaal Orb corrupts the item and ends the crafting", () => {
     expect(affixes(done)).toHaveLength(2);
     expect(act("Exalted Orb").run(done).blocked?.key).toBe("corrupted");
   }
+});
+
+test("wanted mods list prefixes first, in the order they were picked", () => {
+  const pick = (id: string, t: "p" | "s") => ({ id, t, g: [id] }) as ModDef;
+  const picked = [
+    pick("a", "s"),
+    pick("b", "p"),
+    pick("c", "s"),
+    pick("d", "p"),
+  ];
+  const targets = picked.reduce<ModDef[]>(toggleTarget, []);
+  expect(targets.map((m) => m.id)).toEqual(["b", "d", "a", "c"]);
 });
 
 describe("planRoute", () => {
