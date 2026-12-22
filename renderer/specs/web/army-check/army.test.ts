@@ -894,7 +894,7 @@ describe("recommendation", () => {
     expect(s.power).toBeLessThan(s.targetPower);
   });
 
-  it("a required siege weapon takes the row II cell facing the weakest enemy", () => {
+  it("a required siege weapon takes its fixed row II cell", () => {
     const soldier = byId.get("Ezomyte/CourtGuards/CourtGuard")!;
     const enemies = [0, 1, 2, 3].map((column) => ({
       troop: soldier,
@@ -910,7 +910,6 @@ describe("recommendation", () => {
       pool,
     };
     const s = suggestArmy({ ...opts, siege: true });
-    // their column 3 faces our column 2 (1-based)
     expect(s.siegeColumn).toBe(1);
     expect(s.back.map((p) => p.column)).not.toContain(1);
     expect(s.power).toBeGreaterThanOrEqual(s.targetPower);

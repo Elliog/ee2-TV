@@ -45,6 +45,8 @@ export interface Suggestion {
 }
 
 const COLUMNS = 4;
+/** the game puts a required siege weapon there, in row II (seen in three missions) */
+const SIEGE_COLUMN = 1;
 /** Required power when the window's own line was not read: 2/3 of Enemy Power in every battle seen */
 const REQUIRED_SHARE = 2 / 3;
 /** army sizes tried, in multiples of the required power */
@@ -74,17 +76,6 @@ export function targetPower(
 
 const stackPower = (e: EnemyStack) =>
   e.troop ? e.count * armyPower(e.troop) : 0;
-
-/** The siege weapon takes the row II cell facing the weakest enemy there. */
-function siegeColumnOf(enemies: EnemyStack[]): number {
-  const power = (c: number) =>
-    enemies
-      .filter((e) => e.row === "back" && e.column === c)
-      .reduce((s, e) => s + stackPower(e), 0);
-  let best = 0;
-  for (let c = 1; c < COLUMNS; c++) if (power(c) < power(best)) best = c;
-  return opposite(best);
-}
 
 /** An unrecognised enemy fights like the toughest one recognised. */
 function withStandIns(enemies: EnemyStack[]): Stack[] {
@@ -164,7 +155,7 @@ export function suggestArmy(opts: {
   const seen = opts.enemies.filter((e) => e.count > 0);
   const enemies = withStandIns(seen);
   const strong = strongOf(opts.advantages ?? []);
-  const siegeColumn = opts.siege ? siegeColumnOf(seen) : null;
+  const siegeColumn = opts.siege ? SIEGE_COLUMN : null;
   const stock = (t: Troop) =>
     opts.available ? (opts.available.get(t.id) ?? 0) : Infinity;
   const pool = opts.pool.filter((t) => stock(t) > 0);
