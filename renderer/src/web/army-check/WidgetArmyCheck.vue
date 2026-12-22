@@ -213,7 +213,7 @@
           </div>
         </div>
 
-        <!-- Suggested army: row I faces the enemy's row I. -->
+        <!-- Suggested army: each cell faces the enemy column right above it. -->
         <div
           v-if="suggestion"
           class="flex flex-col gap-1 border-t border-gray-700 pt-1"

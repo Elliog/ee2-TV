@@ -22,24 +22,29 @@ export interface PortraitSample {
 export const PORTRAIT_THRESHOLD = 0.12;
 export const MAX_SAMPLES = 400;
 
-function rowCounts(
+/** Counts of both rows, left to right, or right to left when `side` is -1. */
+function rowsKey(
   cells: Array<{ row: string; count: number; x: number }>,
-  row: string,
+  side: number,
 ) {
-  return cells
-    .filter((c) => c.row === row)
-    .sort((a, b) => a.x - b.x)
-    .map((c) => c.count);
+  return ["front", "back"]
+    .map((row) =>
+      cells
+        .filter((c) => c.row === row)
+        .sort((a, b) => side * (a.x - b.x))
+        .map((c) => c.count)
+        .join(","),
+    )
+    .join("/");
 }
 
-/** Fixed mission whose enemy counts, row by row in reading order, equal the capture's. */
+/** Fixed mission whose enemy counts equal the capture's row by row, read from either side. */
 export function matchMission(
   cells: CountCell[],
   missions: Mission[],
 ): Mission | null {
   const seen = cells.map((c) => ({ row: c.row, count: c.count, x: c.label.x }));
-  const front = rowCounts(seen, "front").join(",");
-  const back = rowCounts(seen, "back").join(",");
+  const captured = [1, -1].map((side) => rowsKey(seen, side));
   for (const m of missions) {
     if (!m.enemies.length) continue;
     const known = m.enemies.map((e) => ({
@@ -47,17 +52,16 @@ export function matchMission(
       count: e.count,
       x: e.column,
     }));
-    if (
-      rowCounts(known, "front").join(",") === front &&
-      rowCounts(known, "back").join(",") === back
-    ) {
-      return m;
-    }
+    if (captured.includes(rowsKey(known, 1))) return m;
   }
   return null;
 }
 
-/** The whole enemy grid of a matched mission, from the data. */
+/**
+ * The whole enemy grid of a matched mission, from the data. The game files
+ * number its columns from the player's right (filmed in five missions); an
+ * endgame window lists them from the left, as the field does.
+ */
 export function missionStacks(
   mission: Mission,
   byId: Map<string, Troop>,
@@ -66,7 +70,7 @@ export function missionStacks(
     troop: byId.get(e.troop) ?? null,
     count: e.count,
     row: e.row,
-    column: e.column,
+    column: 3 - e.column,
   }));
 }
 

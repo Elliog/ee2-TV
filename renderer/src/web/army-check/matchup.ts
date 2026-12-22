@@ -4,17 +4,12 @@ import { armyPower, type Troop } from "./data";
 
 export type Row = "front" | "back";
 
-/**
- * The two armies meet face to face: column 1 of one grid fights column 4 of
- * the other (seen on the field in two battles, 2026-12).
- */
-export const opposite = (column: number) => 3 - column;
-
 export interface EnemyStack {
   /** null when the portrait is not recognised */
   troop: Troop | null;
   count: number;
   row: Row;
+  /** 0..3 from the player's left on the field; faces the same player column */
   column: number;
 }
 

@@ -5,7 +5,6 @@
 import { armyPower, type Troop } from "./data";
 import {
   matchup,
-  opposite,
   strongOf,
   type Advantage,
   type EnemyStack,
@@ -17,7 +16,7 @@ import { forecast, SCENARIOS, type Forecast, type Stack } from "./battle";
 export interface Pick {
   troop: Troop;
   count: number;
-  /** 0..3 in the player's grid; it faces the `opposite` enemy column */
+  /** 0..3 from the player's left; it faces the same enemy column */
   column: number;
   /** net matchup against the facing enemy, in doublings of damage (0 = even) */
   edge: number;
@@ -45,8 +44,12 @@ export interface Suggestion {
 }
 
 const COLUMNS = 4;
-/** the game puts a required siege weapon there, in row II (seen in three missions) */
-const SIEGE_COLUMN = 1;
+/**
+ * where a required siege weapon stands in row II. The mission sets it and only
+ * the battlefield shows it: third from the left in two filmed fights (the
+ * endgame one included), second in one.
+ */
+const SIEGE_COLUMN = 2;
 /** Required power when the window's own line was not read: 2/3 of Enemy Power in every battle seen */
 const REQUIRED_SHARE = 2 / 3;
 /** army sizes tried until one wins, in multiples of the target power */
@@ -66,6 +69,14 @@ const OUTMATCHED = 0.03;
  * shows those edges for sure, the simulated losses are far less certain
  */
 const FAVOURED = 0.2;
+/**
+ * the shape of the armies that won on film: 38 to 68% of their power in melee
+ * troops in row I, at most 30% in one cell. The simulation is not trusted
+ * outside of it: it once put 95% of an army in one stack of casters.
+ */
+const MIN_FRONT = 0.4;
+const MAX_CELL = 0.3;
+const MISSHAPEN = 5;
 /** widest gap between a cell's part of the army and an even one: no token stacks */
 const MAX_WEIGHT = 4;
 /** the game refuses an army under the required power: it outweighs any loss */
@@ -147,10 +158,25 @@ const powerOf = (army: Stack[]) =>
 const lostPowerOf = (army: Stack[], f: Forecast) =>
   army.reduce((s, a, i) => s + f.lost[i] * a.count * armyPower(a.troop), 0);
 
+/** How far an army is from the shape that won on film, in shares of its power. */
+function misshape(army: Stack[], power: number): number {
+  let front = 0;
+  let over = 0;
+  for (const s of army) {
+    const share = (s.count * armyPower(s.troop)) / power;
+    over += Math.max(0, share - MAX_CELL);
+    if (s.row === "back") continue;
+    // ranged troops die first in row I: none stood there
+    if (s.troop.tags.includes("Ranged")) over += share;
+    else front += share;
+  }
+  return Math.max(0, MIN_FRONT - front) + over;
+}
+
 /**
  * Losses to expect, 0..1, from the simulated share. The scenarios agree with
  * each other far more than with the game: over the four won fights filmed
- * without the player, the real share was 22 points lower to 49 points higher.
+ * without the player, the real share was 17 points lower to 48 points higher.
  */
 export function lossRange(share: number): [low: number, high: number] {
   return [Math.max(0, share - 0.25), Math.min(1, share + 0.5)];
@@ -179,7 +205,7 @@ export function suggestArmy(opts: {
     opts.available ? (opts.available.get(t.id) ?? 0) : Infinity;
   const pool = opts.pool.filter((t) => stock(t) > 0);
   const facing = (s: { row: Row; column: number }) =>
-    enemies.find((e) => e.row === s.row && e.column === opposite(s.column));
+    enemies.find((e) => e.row === s.row && e.column === s.column);
 
   const edges = new Map<string, number>();
   const edgeOf = (troop: Troop, enemy: Troop) => {
@@ -202,6 +228,7 @@ export function suggestArmy(opts: {
       lostPowerOf(army, f) / power +
       (1 - f.wins / f.scenarios) +
       f.enemyLeft +
+      MISSHAPEN * misshape(army, power) +
       SHORT_PENALTY * Math.max(0, 1 - power / size);
     for (const s of army) {
       const ranged = s.troop.tags.includes("Ranged");
