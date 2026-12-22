@@ -237,7 +237,18 @@
               ></span
             >
             <span
-              :class="suggestion.losing ? 'text-red-400' : 'text-gray-300'"
+              :class="
+                suggestion.wins < suggestion.scenarios
+                  ? 'text-red-400'
+                  : 'text-green-400'
+              "
+              :title="t(':wins_hint')"
+              >{{
+                t(":wins", { n: suggestion.wins, total: suggestion.scenarios })
+              }}</span
+            >
+            <span
+              class="text-gray-300"
               :title="
                 t(':losses_hint', { p: Math.round(config.maxLoss * 100) })
               "
@@ -250,9 +261,7 @@
                       )
                     : 0,
                 })
-              }}<template v-if="suggestion.losing">
-                · {{ t(":losing", { n: suggestion.losing }) }}</template
-              ></span
+              }}</span
             >
             <span v-if="suggestion.unknownShare > 0" class="text-yellow-400">{{
               t(":unknown_share", {
@@ -386,14 +395,8 @@ import {
   missionStacks,
   nearestTroop,
 } from "./identify";
-import {
-  bestCounters,
-  gridPower,
-  suggestArmy,
-  type EnemyStack,
-  type Pick as ArmyPick,
-  type Reason,
-} from "./recommend";
+import { bestCounters, type EnemyStack, type Reason } from "./matchup";
+import { gridPower, suggestArmy, type Pick as ArmyPick } from "./recommend";
 import { reasonChips, troopChips } from "./traits";
 import TraitIcons from "./TraitIcons.vue";
 import TroopPicker from "./TroopPicker.vue";

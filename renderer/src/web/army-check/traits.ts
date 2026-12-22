@@ -1,7 +1,7 @@
 // Icons for what the game data says of a troop (type, damage, weaknesses,
 // bonuses) and for the matchups behind a suggestion. Font Awesome glyphs, no
 // game art.
-import { damageElement, effectiveAgainst, type Reason } from "./recommend";
+import { damageElement, effectiveAgainst, type Reason } from "./matchup";
 import type { Troop } from "./data";
 
 export interface Chip {

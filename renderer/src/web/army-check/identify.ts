@@ -7,7 +7,7 @@
 // labelled.
 import type { ConquerorsData, Mission, Troop } from "./data";
 import type { CountCell } from "./parse";
-import type { EnemyStack } from "./recommend";
+import type { EnemyStack } from "./matchup";
 
 export interface PortraitSample {
   troop: string;

@@ -1,7 +1,7 @@
 // Conquerors of Wraeclast data, extracted from the game files by
 // tools/conquerors-data and shipped in public/data/conquerors/.
 
-import type { Advantage } from "./recommend";
+import type { Advantage } from "./matchup";
 
 export interface TroopProperty {
   id: string;

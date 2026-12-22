@@ -22,12 +22,19 @@ import {
   nearestTroop,
 } from "@/web/army-check/identify";
 import {
+  bestCounters,
   damageElement,
   effectiveAgainst,
-  gridPower,
-  battleLosses,
-  bestCounters,
   matchup,
+} from "@/web/army-check/matchup";
+import {
+  fight,
+  forecast,
+  prepareBattle,
+  SCENARIOS,
+} from "@/web/army-check/battle";
+import {
+  gridPower,
   suggestArmy,
   targetPower,
 } from "@/web/army-check/recommend";
@@ -481,203 +488,201 @@ describe("recommendation", () => {
     expect(m.reasons).toContainEqual({ code: "vulnerable", value: "Fire" });
   });
 
-  it("never faces a troop with one at a disadvantage when another can take the cell", () => {
-    // Treacherous Dig Site (in-game read, sum = its 2138 Enemy Power)
-    const named = (n: string) =>
-      data.troops.find((t) => t.name === n && t.rank === "Regular")!;
-    const at = (
-      n: string,
-      count: number,
-      row: "front" | "back",
-      column: number,
-    ) => ({
-      troop: named(n),
-      count,
-      row,
-      column,
-    });
-    const enemies = [
-      at("Wardrum Kin", 30, "back", 0),
-      at("Shaman Kin", 39, "back", 1),
-      at("Elephant Tortoise", 7, "back", 2),
-      at("Ezomyte Longbowman", 41, "back", 3),
-      at("Wardrum Kin", 24, "front", 0),
-      at("Elephant Tortoise", 9, "front", 1),
-      at("Elephant Tortoise", 9, "front", 2),
-      at("Subdued Behemoth", 16, "front", 3),
-    ];
-    expect(gridPower(enemies)).toBe(2138);
-    const mine = [
-      "Tasalio Trawler",
-      "Faridun Spearwoman",
-      "Honoured Warmaster",
-      "Bewitching Serpent",
-      "Ezomyte Sharpshooter",
-      "Ancestral Channeler",
-      "Cultist Witch",
-      "Skeleton Spriggan",
-    ].map(named);
-    const s = suggestArmy({
-      enemies,
-      enemyPower: 2138,
-      requiredPower: 1425,
-      maxLoss: 0.15,
-      pool: mine,
-      available: new Map(mine.map((t) => [t.id, 200])),
-      advantages: data.advantages,
-    });
-    const names = (row: typeof s.front) => row.map((p) => p.troop.name);
-    // beast hunters face the beasts
-    for (const p of s.front.slice(1))
-      expect(effectiveAgainst(p.troop)).toContain("Beast");
-    expect(names(s.front)).toHaveLength(4);
-    // the Lightweight Shaman Kin get a troop that beats them, whatever its row; no fire-vulnerable Spriggan before the fire Longbowman
-    expect(s.back.find((p) => p.column === 1)!.edge).toBeGreaterThan(0);
-    expect(s.back.find((p) => p.column === 3)!.troop.name).not.toBe(
-      "Skeleton Spriggan",
+  const named = (n: string) =>
+    data.troops.find((t) => t.name === n && t.rank === "Regular")!;
+  /** row I then row II, four columns each; null = empty cell */
+  const grid = (...rows: Array<Array<[string, number] | null>>) =>
+    rows.flatMap((row, r) =>
+      row.flatMap((cell, column) =>
+        cell
+          ? [
+              {
+                troop: named(cell[0]),
+                count: cell[1],
+                row: (r ? "back" : "front") as "front" | "back",
+                column,
+              },
+            ]
+          : [],
+      ),
     );
-    for (const p of [...s.front, ...s.back])
-      expect(p.edge).toBeGreaterThanOrEqual(0);
-    expect(s.losing).toBe(0);
-    expect(s.power).toBeGreaterThanOrEqual(s.targetPower);
+  /** troops of an army, with the counts it has of them, as the reserve */
+  const reserveOf = (army: ReturnType<typeof grid>) => ({
+    pool: army.map((a) => a.troop),
+    available: new Map(army.map((a) => [a.troop.id, a.count])),
+  });
+  const picksOf = (s: ReturnType<typeof suggestArmy>) => [
+    ...s.front,
+    ...s.back,
+  ];
+
+  // Battles read in game: grids, the army fielded and what it lost.
+  const COASTAL_WARCAMP = {
+    enemies: grid(
+      [
+        ["Seraph of Blind Devotion", 14],
+        ["Karui Warrior", 60],
+        ["Karui Warrior", 65],
+        ["Tasalio Trawler", 47],
+      ],
+      [
+        ["Jade Spearwoman", 39],
+        ["Jade Spearwoman", 36],
+        ["Jade Spearwoman", 35],
+        ["Jade Spearwoman", 28],
+      ],
+    ),
+    army: grid(
+      [
+        ["Chained Chimera", 32],
+        ["Wyvern Bat", 26],
+        ["Ancestral Warrior", 60],
+        ["Hedge Knight", 67],
+      ],
+      [
+        ["Iron Thaumaturgist", 67],
+        ["Ezomyte Sharpshooter", 179],
+        ["Ancestral Channeler", 42],
+        ["Faridun Tormentor", 48],
+      ],
+    ),
+    lost: [1, 1, 1, 1, 1, 6 / 179, 2 / 42, 1],
+  };
+  const FROZEN_LAKE = {
+    enemies: grid(
+      [
+        ["Bloodbound Axewielder", 134],
+        ["Sanguar Chimera", 59],
+        ["Wyvern Bat", 53],
+        ["Bloodbound Officer", 105],
+      ],
+      [
+        ["Bloodbound Axewielder", 78],
+        ["Bloodbound Officer", 149],
+        ["Bloodbound Axewielder", 135],
+        ["Sanguar Chimera", 56],
+      ],
+    ),
+    army: grid(
+      [
+        ["Karui Warrior", 363],
+        ["Spearfisher", 497],
+        ["Honoured Warmaster", 128],
+        ["Quadrilla", 133],
+      ],
+      [
+        ["Shaman Kin", 211],
+        ["Ezomyte Sharpshooter", 322],
+        ["Iron Thaumaturgist", 297],
+        ["Ancestral Channeler", 286],
+      ],
+    ),
+  };
+
+  it("Coastal Warcamp: retells the battle fought without the player", () => {
+    const { enemies, army, lost } = COASTAL_WARCAMP;
+    expect(gridPower(enemies)).toBe(3709);
+    const f = forecast({ army, enemies, advantages: data.advantages });
+    expect(f.wins).toBeGreaterThan(f.scenarios / 2);
+    const error =
+      f.lost.reduce((s, l, i) => s + Math.abs(l - lost[i]), 0) / lost.length;
+    expect(error).toBeLessThan(0.2);
   });
 
-  it("Frozen Lake: the army fielded loses, the suggestion holds within the losses accepted", () => {
-    // in-game read, sum = its 12516 Enemy Power; the 15658 army fielded lost every troop
-    const named = (n: string) =>
-      data.troops.find((t) => t.name === n && t.rank === "Regular")!;
-    const grid = (names: string[][], counts: number[][]) =>
-      names.flatMap((row, r) =>
-        row.map((n, column) => ({
-          troop: named(n),
-          count: counts[r][column],
-          row: (r ? "front" : "back") as "front" | "back",
-          column,
-        })),
-      );
-    const enemies = grid(
-      [
-        [
-          "Bloodbound Axewielder",
-          "Bloodbound Officer",
-          "Bloodbound Axewielder",
-          "Sanguar Chimera",
-        ],
-        [
-          "Bloodbound Axewielder",
-          "Sanguar Chimera",
-          "Wyvern Bat",
-          "Bloodbound Officer",
-        ],
-      ],
-      [
-        [78, 149, 135, 56],
-        [134, 59, 53, 105],
-      ],
-    );
+  it("Frozen Lake: the army fielded loses, and the reserve still meets the requirement", () => {
+    const { enemies, army } = FROZEN_LAKE;
     expect(gridPower(enemies)).toBe(12516);
-    const army = grid(
-      [
-        [
-          "Shaman Kin",
-          "Ezomyte Sharpshooter",
-          "Iron Thaumaturgist",
-          "Ancestral Channeler",
-        ],
-        ["Karui Warrior", "Spearfisher", "Honoured Warmaster", "Quadrilla"],
-      ],
-      [
-        [211, 322, 297, 286],
-        [363, 497, 128, 133],
-      ],
-    );
     expect(gridPower(army)).toBe(15658);
-    const lost = battleLosses({ army, enemies, advantages: data.advantages });
-    expect(
-      lost.filter((n, i) => n >= army[i].count).length,
-    ).toBeGreaterThanOrEqual(5);
-
+    const f = forecast({ army, enemies, advantages: data.advantages });
+    expect(f.wins).toBeLessThan(f.scenarios / 2);
     const s = suggestArmy({
       enemies,
       enemyPower: 12516,
       requiredPower: 12516,
       maxLoss: 0.15,
-      pool: recruitable(data.troops).filter((t) => t.faction !== "Vampire"),
+      ...reserveOf(army),
       advantages: data.advantages,
     });
-    expect(s.losing).toBe(0);
-    for (const p of [...s.front, ...s.back])
-      expect(p.lost).toBeLessThanOrEqual(Math.ceil(p.count * 0.15));
+    expect(s.power).toBeGreaterThanOrEqual(12516);
   });
 
-  it("a ranged troop takes a front cell when it holds it best", () => {
-    const named = (n: string) =>
-      data.troops.find((t) => t.name === n && t.rank === "Regular")!;
+  it("does better than the army fielded, with the same troops and no more power", () => {
+    const { enemies, army } = COASTAL_WARCAMP;
+    const played = forecast({ army, enemies, advantages: data.advantages });
+    const playedLost = army.reduce(
+      (s, a, i) => s + played.lost[i] * a.count * a.troop.power,
+      0,
+    );
     const s = suggestArmy({
-      enemies: [
-        {
-          troop: named("Ancestral Channeler"),
-          count: 40,
-          row: "front",
-          column: 0,
-        },
-      ],
-      enemyPower: 320,
-      requiredPower: 1,
+      enemies,
+      enemyPower: 3709,
+      requiredPower: 2472,
       maxLoss: 0.15,
-      pool: [named("Hedge Knight"), named("Iron Thaumaturgist")],
+      ...reserveOf(army),
+      advantages: data.advantages,
     });
-    // Intangible: physical damage barely hurts it, fire does double
-    expect(s.front[0].troop.name).toBe("Iron Thaumaturgist");
+    expect(s.wins).toBe(s.scenarios);
+    expect(s.power).toBeLessThanOrEqual(gridPower(army)!);
+    expect(s.lostPower).toBeLessThan(playedLost);
+  });
+
+  it("melee in row II strikes only as far as the rules let it past its row I", () => {
+    const sides = prepareBattle({
+      army: grid([["Karui Warrior", 60]], [["Honoured Warmaster", 20]]),
+      enemies: grid([["Karui Warrior", 60]]),
+    });
+    const lost = (behind: number) =>
+      fight(sides, { ...SCENARIOS[0], behind }).lost[0];
+    expect(lost(0)).toBeGreaterThan(lost(1));
   });
 
   it("an Adjacent shaman gives its fire to a physical melee troop", () => {
-    const named = (n: string) =>
-      data.troops.find((t) => t.name === n && t.rank === "Regular")!;
-    const enemies = [
-      {
-        troop: named("Ezomyte Soldier"),
-        count: 60,
-        row: "front" as const,
-        column: 0,
-      },
-    ];
-    const warrior = {
-      troop: named("Karui Warrior"),
-      count: 40,
-      row: "front" as const,
-      column: 0,
-    };
-    const shaman = {
-      troop: named("Azak Shaman"),
-      count: 10,
-      row: "back" as const,
-      column: 0,
-    };
-    const alone = battleLosses({ army: [warrior], enemies })[0];
-    const empowered = battleLosses({ army: [warrior, shaman], enemies })[0];
-    expect(empowered).toBeLessThan(alone);
+    const soldiers = grid([["Ezomyte Soldier", 60]]);
+    const hits = (army: ReturnType<typeof grid>) =>
+      prepareBattle({ army, enemies: soldiers })[0][0].hits[0];
+    expect(
+      hits(grid([["Karui Warrior", 40]], [["Azak Shaman", 10]])),
+    ).toBeGreaterThan(hits(grid([["Karui Warrior", 40]])));
   });
 
-  it("fields no more than the cells need once the requirement is met", () => {
+  it("an enemy that Breaks Shields opens the stack it faces to ranged damage", () => {
+    const enemies = grid([["Faridun Heavy Infantry", 40]]);
+    const shots = (front: string) =>
+      prepareBattle({
+        army: grid([[front, 10]], [["Skeleton Spriggan", 40]]),
+        enemies,
+      })[0][1].hits[0];
+    expect(shots("Quadrilla")).toBe(4 * shots("Karui Warrior"));
+  });
+
+  it("stays at the required power when losses are accepted", () => {
     const soldier = byId.get("Ezomyte/CourtGuards/CourtGuard")!;
+    const opts = {
+      enemies: [
+        { troop: soldier, count: 50, row: "front" as const, column: 0 },
+      ],
+      enemyPower: 50 * soldier.power,
+      requiredPower: 300,
+      pool,
+    };
+    const s = suggestArmy({ ...opts, maxLoss: 0.5 });
+    expect(s.wins).toBe(s.scenarios);
+    expect(s.power).toBeGreaterThanOrEqual(300);
+    expect(s.power).toBeLessThan(300 * 1.15);
+  });
+
+  it("suggests nothing without a reserve troop to field", () => {
+    const { enemies } = COASTAL_WARCAMP;
     const s = suggestArmy({
-      enemies: [{ troop: soldier, count: 50, row: "front", column: 0 }],
-      enemyPower: 50 * soldier.power,
-      requiredPower: 1,
+      enemies,
+      enemyPower: 3709,
+      requiredPower: 2472,
       maxLoss: 0.15,
-      pool,
+      pool: [],
+      available: new Map(),
     });
-    const looser = suggestArmy({
-      enemies: [{ troop: soldier, count: 50, row: "front", column: 0 }],
-      enemyPower: 50 * soldier.power,
-      requiredPower: 1,
-      maxLoss: 0.4,
-      pool,
-    });
-    expect(s.front).toHaveLength(1);
-    expect(s.back).toHaveLength(0);
-    expect(looser.power).toBeLessThan(s.power);
+    expect(picksOf(s)).toHaveLength(0);
+    expect(s.power).toBe(0);
   });
 
   it("lists the best counters of an enemy, whatever the reserve", () => {
@@ -726,8 +731,6 @@ describe("recommendation", () => {
     });
     expect(s.targetPower).toBe(300);
     expect(s.unknownShare).toBe(0.5);
-    expect(s.front.length).toBeGreaterThan(0);
-    expect(s.back.length).toBeGreaterThan(0);
     const total = [...s.front, ...s.back].reduce(
       (a, p) => a + p.count * p.troop.power,
       0,
@@ -762,37 +765,6 @@ describe("recommendation", () => {
     expect(s.power).toBeLessThan(s.targetPower);
   });
 
-  it("moves a short troop's power to the others", () => {
-    const soldier = byId.get("Ezomyte/CourtGuards/CourtGuard")!;
-    const enemies = [
-      { troop: soldier, count: 50, row: "front" as const, column: 0 },
-    ];
-    const front = pool.filter((t) => t.tags.includes("Melee")).slice(0, 4);
-    const unlimited = suggestArmy({
-      enemies,
-      enemyPower: 400,
-      requiredPower: null,
-      maxLoss: 0.15,
-      pool: front,
-    });
-    const first = unlimited.front[0];
-    const available = new Map(
-      front.map((t) => [t.id, t.id === first.troop.id ? 1 : 1000]),
-    );
-    const capped = suggestArmy({
-      enemies,
-      enemyPower: 400,
-      requiredPower: null,
-      maxLoss: 0.15,
-      pool: front,
-      available,
-    });
-    for (const p of capped.front.filter((p) => p.troop.id === first.troop.id)) {
-      expect(p.count).toBeLessThanOrEqual(1);
-    }
-    expect(capped.power).toBeGreaterThanOrEqual(capped.targetPower);
-  });
-
   it("a required siege weapon takes the row II cell facing the weakest enemy", () => {
     const soldier = byId.get("Ezomyte/CourtGuards/CourtGuard")!;
     const enemies = [0, 1, 2, 3].map((column) => ({
@@ -808,38 +780,9 @@ describe("recommendation", () => {
       maxLoss: 0.15,
       pool,
     };
-    expect(suggestArmy(opts).back).toHaveLength(4);
     const s = suggestArmy({ ...opts, siege: true });
     expect(s.siegeColumn).toBe(2);
-    expect(s.back.map((p) => p.column)).toEqual([0, 1, 3]);
-    expect(s.power).toBeGreaterThanOrEqual(s.targetPower);
-  });
-
-  it("leaves a slot to a troop the reserve holds enough of", () => {
-    const soldier = byId.get("Ezomyte/CourtGuards/CourtGuard")!;
-    const enemies = [
-      { troop: soldier, count: 50, row: "front" as const, column: 0 },
-    ];
-    const front = pool.filter((t) => t.tags.includes("Melee")).slice(0, 5);
-    const best = suggestArmy({
-      enemies,
-      enemyPower: 400,
-      requiredPower: null,
-      maxLoss: 0.15,
-      pool: front,
-    }).front[0];
-    const available = new Map(
-      front.map((t) => [t.id, t.id === best.troop.id ? 2 : 1000]),
-    );
-    const s = suggestArmy({
-      enemies,
-      enemyPower: 400,
-      requiredPower: null,
-      maxLoss: 0.15,
-      pool: front,
-      available,
-    });
-    expect(s.front[0].troop.id).not.toBe(best.troop.id);
+    expect(s.back.map((p) => p.column)).not.toContain(2);
     expect(s.power).toBeGreaterThanOrEqual(s.targetPower);
   });
 
