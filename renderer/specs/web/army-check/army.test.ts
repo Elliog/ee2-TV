@@ -35,6 +35,7 @@ import {
 } from "@/web/army-check/battle";
 import {
   gridPower,
+  lossRange,
   suggestArmy,
   targetPower,
 } from "@/web/army-check/recommend";
@@ -711,6 +712,21 @@ describe("recommendation", () => {
     // 80% of the enemy power was left
     expect(crushed.enemyLeft).toBeGreaterThan(0.7);
     expect(crushed.enemyLeft).toBeLessThan(0.9);
+  });
+
+  it("the loss range holds what the filmed victories cost", () => {
+    // simulated share, share really lost
+    for (const [simulated, real] of [
+      [0.51, 0.46],
+      [0.16, 0.65],
+      [0.16, 0],
+      [0.28, 0.06],
+    ]) {
+      const [low, high] = lossRange(simulated);
+      expect(real).toBeGreaterThanOrEqual(low);
+      expect(real).toBeLessThanOrEqual(high);
+    }
+    expect(lossRange(1)).toEqual([0.75, 1]);
   });
 
   it("the grids face each other mirrored", () => {

@@ -252,16 +252,7 @@
               :title="
                 t(':losses_hint', { p: Math.round(config.maxLoss * 100) })
               "
-              >{{
-                t(":losses", {
-                  n: Math.round(suggestion.lostPower),
-                  p: suggestion.power
-                    ? Math.round(
-                        (suggestion.lostPower / suggestion.power) * 100,
-                      )
-                    : 0,
-                })
-              }}</span
+              >{{ t(":losses", lossPercents) }}</span
             >
             <span v-if="suggestion.unknownShare > 0" class="text-yellow-400">{{
               t(":unknown_share", {
@@ -326,8 +317,8 @@
                       p.lost >= p.count ? 'text-red-400' : 'text-yellow-300'
                     "
                     :title="t(':lost')"
-                    >-{{ p.lost }}</span
-                  >
+                    ><i class="fas fa-heart-crack"></i
+                  ></span>
                   <span :class="COUNT_CLASS" class="px-1.5">{{ p.count }}</span>
                 </TroopPortrait>
                 <TraitIcons :chips="reasonChips(p.reasons)" />
@@ -396,7 +387,12 @@ import {
   nearestTroop,
 } from "./identify";
 import { bestCounters, type EnemyStack, type Reason } from "./matchup";
-import { gridPower, suggestArmy, type Pick as ArmyPick } from "./recommend";
+import {
+  gridPower,
+  lossRange,
+  suggestArmy,
+  type Pick as ArmyPick,
+} from "./recommend";
 import { reasonChips, troopChips } from "./traits";
 import TraitIcons from "./TraitIcons.vue";
 import TroopPicker from "./TroopPicker.vue";
@@ -537,6 +533,15 @@ const suggestion = computed(() => {
     siege: b.siege,
     advantages: data.value.advantages,
   });
+});
+
+/** losses to expect, in steps of 5%: they are not known any closer */
+const lossPercents = computed(() => {
+  const s = suggestion.value;
+  const [low, high] = lossRange(s?.power ? s.lostPower / s.power : 0).map(
+    (x) => Math.round(x * 20) * 5,
+  );
+  return { low, high };
 });
 
 /** best counters of each enemy troop among the recruitable ones, whatever the reserve */

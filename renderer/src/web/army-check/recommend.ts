@@ -137,6 +137,15 @@ const powerOf = (army: Stack[]) =>
 const lostPowerOf = (army: Stack[], f: Forecast) =>
   army.reduce((s, a, i) => s + f.lost[i] * a.count * armyPower(a.troop), 0);
 
+/**
+ * Losses to expect, 0..1, from the simulated share. The scenarios agree with
+ * each other far more than with the game: over the four won fights filmed
+ * without the player, the real share was 22 points lower to 49 points higher.
+ */
+export function lossRange(share: number): [low: number, high: number] {
+  return [Math.max(0, share - 0.25), Math.min(1, share + 0.5)];
+}
+
 export function suggestArmy(opts: {
   enemies: EnemyStack[];
   enemyPower: number;
