@@ -555,7 +555,7 @@ const counters = computed(() => {
 });
 const countersOf = (enemy: Troop) => counters.value(enemy);
 
-/** a row's 4 cells: the pick facing each enemy column, the siege weapon's, or none */
+/** a row's 4 cells in the player's grid order: the pick, the siege weapon's, or none */
 function cellsOf(picks: ArmyPick[], siegeColumn: number | null = null) {
   return [0, 1, 2, 3].map(
     (c) =>

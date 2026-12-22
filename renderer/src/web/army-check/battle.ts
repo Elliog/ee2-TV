@@ -17,6 +17,7 @@ import {
   damageElement,
   damageFactor,
   hasProp,
+  opposite,
   strongOf,
   type Advantage,
   type Row,
@@ -26,7 +27,7 @@ import {
 export interface Rules {
   /** turns before the melee lines meet; a thrown weapon needs half of it */
   approach: number;
-  /** melee troops of one stack that can strike at once */
+  /** melee monsters of one stack that can strike at once: the front is narrow */
   width: number;
   /** share of a row II melee stack that strikes past a living ally in front */
   behind: number;
@@ -58,25 +59,24 @@ interface Mods {
 
 /**
  * Twelve hypotheses, spread among those that best retell what was read in game
- * (2026-12): four battles, and 28 fights of one small mission set up to tell
- * the rules apart. Losses per cell come out within 13 points on average over
- * the four. A fifth battle, lost, had no part in the choice of rules (only in
- * the count of small Kin): all twelve say lost, with 81% of the enemy standing
- * where 82% was read.
+ * (2026-12): two filmed defeats without the player (all twelve say lost, with
+ * the enemy power left within 5 points), three older battles and 28 fights of
+ * one small mission. Losses per cell in the older battles are off by 21 points
+ * on average. A battle against boosted vampires was left out: these rules win it.
  */
 export const SCENARIOS: Rules[] = [
-  [4.4, 59, 0.93, 0.18, 4.3, 0.24, 0.2],
-  [10, 210, 0.19, 2, 4.4, 0.39, 2.4],
-  [1.1, 30, 0.49, 3.9, 0.95, 0.28, 0.65],
-  [0.14, 240, 0.42, 0.29, 4.7, 0.27, 1.4],
-  [5.3, 180, 0.57, 0.69, 4.1, 0.39, 0.13],
-  [0.038, 60, 0.51, 1.1, 4.5, 0.46, 2.2],
-  [7.1, 120, 0.98, 1.1, 3.3, 0.37, 3.9],
-  [0.54, 29, 0.97, 0.25, 4.9, 0.24, 3.5],
-  [0.84, 41, 0.57, 0.16, 3.8, 0.44, 0.12],
-  [6.4, 92, 0.96, 0.75, 5, 0.28, 1.3],
-  [3.5, 100, 0.1, 0.28, 3.1, 0.26, 0.34],
-  [1.4, 77, 0.082, 0.72, 4.8, 0.36, 0.23],
+  [6.5, 17, 1, 1.8, 1.6, 0.00022, 1.5],
+  [1.4, 20, 0.63, 3.9, 0.87, 0, 0.27],
+  [0.54, 16, 0.95, 2.6, 1.4, 0.026, 2.5],
+  [0.29, 15, 0.86, 3.1, 3.9, 0, 1.6],
+  [3, 14, 0.82, 0.73, 0.021, 0, 0.13],
+  [3, 19, 0.85, 2.1, 0.7, 0.017, 0.25],
+  [1.1, 18, 0.98, 2.6, 1.7, 0.005, 3.6],
+  [5.9, 16, 1, 3.2, 4.3, 0.0051, 3.1],
+  [2.7, 13, 1, 1.5, 3.6, 0, 0.19],
+  [4.6, 18, 0.78, 2.5, 1.3, 0, 0.18],
+  [0, 14, 0.85, 1.7, 1.1, 0, 1.6],
+  [4.1, 18, 0.88, 3.2, 2.2, 0, 2.4],
 ].map(([approach, width, behind, focus, depth, daze, heal]) => ({
   approach,
   width,
@@ -161,7 +161,9 @@ export interface Outcome {
   enemyLeft: number;
 }
 
-const TURNS = 200;
+const TURNS = 400;
+/** monsters shown per cell at most (counted in game); past it each stands for several troops */
+const SHOWN = 65;
 /** a Gargantuan takes the room of this many troops */
 const GARGANTUAN_ROOM = 2.5;
 const MAX_DAZE = 0.85;
@@ -199,7 +201,12 @@ export function prepareBattle(opts: {
   advantages?: Advantage[];
 }): [Fighter[], Fighter[]] {
   const strong = strongOf(opts.advantages ?? []);
-  const sides = [opts.army, opts.enemies].map((stacks, player) => ({
+  // from here on, columns are the player's
+  const enemies = opts.enemies.map((e) => ({
+    ...e,
+    column: opposite(e.column),
+  }));
+  const sides = [opts.army, enemies].map((stacks, player) => ({
     stacks,
     mods: gridMods(stacks, player === 0),
   }));
@@ -299,7 +306,8 @@ function strike(
     let troops = standing(s);
     if (!s.ranged) {
       if (turn < rules.approach * (s.thrown ? 0.5 : 1)) continue;
-      troops = Math.min(troops, rules.width / s.room);
+      const each = Math.max(1, (s.count * s.room) / SHOWN);
+      troops = Math.min(troops, (rules.width / s.room) * each);
       if (!s.thrown && own.some((o) => alive(o) && inFront(s, o)))
         troops *= rules.behind;
     }

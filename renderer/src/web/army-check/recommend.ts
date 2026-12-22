@@ -5,6 +5,7 @@
 import { armyPower, type Troop } from "./data";
 import {
   matchup,
+  opposite,
   strongOf,
   type Advantage,
   type EnemyStack,
@@ -16,7 +17,7 @@ import { forecast, SCENARIOS, type Forecast, type Stack } from "./battle";
 export interface Pick {
   troop: Troop;
   count: number;
-  /** 0..3, facing the enemy cell of the same row and column */
+  /** 0..3 in the player's grid; it faces the `opposite` enemy column */
   column: number;
   /** net matchup against the facing enemy, in doublings of damage (0 = even) */
   edge: number;
@@ -82,7 +83,7 @@ function siegeColumnOf(enemies: EnemyStack[]): number {
       .reduce((s, e) => s + stackPower(e), 0);
   let best = 0;
   for (let c = 1; c < COLUMNS; c++) if (power(c) < power(best)) best = c;
-  return best;
+  return opposite(best);
 }
 
 /** An unrecognised enemy fights like the toughest one recognised. */
@@ -168,7 +169,7 @@ export function suggestArmy(opts: {
     opts.available ? (opts.available.get(t.id) ?? 0) : Infinity;
   const pool = opts.pool.filter((t) => stock(t) > 0);
   const facing = (s: { row: Row; column: number }) =>
-    enemies.find((e) => e.row === s.row && e.column === s.column);
+    enemies.find((e) => e.row === s.row && e.column === opposite(s.column));
 
   const edges = new Map<string, number>();
   const edgeOf = (troop: Troop, enemy: Troop) => {
