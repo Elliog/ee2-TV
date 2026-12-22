@@ -606,6 +606,47 @@ describe("recommendation", () => {
     expect(s.power).toBeGreaterThanOrEqual(12516);
   });
 
+  it("Forest Outpost: retells the fights set up to tell the rules apart", () => {
+    const outpost = data.missions.find((m) => m.name === "Forest Outpost")!;
+    const enemies = outpost.enemies.map((e) => ({
+      ...e,
+      troop: byId.get(e.troop)!,
+    }));
+    const LIFE = { soldier: 512, archer: 160 };
+    const total = 16 * LIFE.soldier + 8 * LIFE.archer;
+    /** Ezomyte Soldiers left; every fight was lost with all 8 archers alive */
+    const soldiersLeft = (army: ReturnType<typeof grid>) =>
+      (forecast({ army, enemies }).enemyLeft * total - 8 * LIFE.archer) /
+      LIFE.soldier;
+    const pair = (n: string, count: number): Array<[string, number]> => [
+      [n, count],
+      [n, count],
+    ];
+    const fights: Array<[ReturnType<typeof grid>, number]> = [
+      [grid(pair("Karui Warrior", 5)), 4.1],
+      [grid(pair("Serpent Clan", 5)), 10.4],
+      [grid(pair("Faridun Heavy Infantry", 4)), 5.4],
+      [grid(pair("Feral Kin", 15)), 12.7],
+      [grid([["Feral Kin", 30]]), 10.7],
+      [grid(pair("Serpent Clan", 5), pair("Cultist Archer", 3)), 9.6],
+    ];
+    for (const [army, seen] of fights)
+      expect(Math.abs(soldiersLeft(army) - seen)).toBeLessThan(2);
+  });
+
+  it("armour takes its share of physical hits only", () => {
+    const hits = (attacker: string, target: string) =>
+      prepareBattle({
+        army: grid([[attacker, 10]]),
+        enemies: grid([[target, 10]]),
+      })[0][0].hits[0];
+    const { damage } = named("Honoured Warmaster");
+    expect(hits("Honoured Warmaster", "Karui Warrior")).toBe(damage! * 0.75);
+    expect(hits("Shaman Kin", "Karui Warrior")).toBe(
+      named("Shaman Kin").damage!,
+    );
+  });
+
   it("does better than the army fielded, with the same troops and no more power", () => {
     const { enemies, army } = COASTAL_WARCAMP;
     const played = forecast({ army, enemies, advantages: data.advantages });

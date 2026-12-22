@@ -139,6 +139,8 @@ async function main() {
         "ConquerorsTroopResistances",
         "ConquerorsTroopVeterancy",
         "ConquerorsFactions",
+        "MonsterVarieties",
+        "MonsterTypes",
       ].map(async (n) => [n, await readTable(loader, schema, n)]),
     ),
   );
@@ -162,7 +164,10 @@ async function main() {
     power: TT.col(8), portrait: TT.col(16), desc: TT.col(19), tags: TT.col(22),
     veterancy: TT.col(23), bastionCost: TT.col(24), resists: TT.col(25),
   };
-  const ut = { power: UT.col(2), life: UT.col(3), damage: UT.col(4) };
+  const ut = { monster: UT.col(1), power: UT.col(2), life: UT.col(3), damage: UT.col(4) };
+  // A troop fights as a monster: its armour is the one of that monster's type.
+  const monsterType = T.MonsterVarieties.col(1);
+  const monsterArmour = T.MonsterTypes.col(3);
   const atlasCost = new Map();
   T.ConquerorsAtlasRecruits.col(3).forEach((troop, i) => {
     if (troop !== null) atlasCost.set(troop, T.ConquerorsAtlasRecruits.col(4)[i]);
@@ -179,6 +184,7 @@ async function main() {
       power: tt.power[i],
       life: unit === null ? null : ut.life[unit],
       damage: unit === null ? null : ut.damage[unit],
+      armour: unit === null ? null : monsterArmour[monsterType[ut.monster[unit]]],
       tags: tt.tags[i].map((t) => tags[t]),
       resistances: tt.resists[i].map((r) => resists[r]),
       properties: tt.props[i].map((p) => ({ id: props.id[p], name: props.name[p], description: props.desc[p] })),
@@ -237,6 +243,10 @@ async function main() {
   const soldier = byId("Ezomyte/CourtGuards/CourtGuard");
   check(soldier?.name === "Ezomyte Soldier", "troop name column");
   check(soldier.power === 4 && soldier.life === 512 && soldier.damage === 26, "power/life/damage columns");
+  check(
+    soldier.armour === 0 && byId("Karui/LivingKaruiOneHandMace")?.armour === 25,
+    "monster armour column",
+  );
   check(soldier.bastionGold === 38, "bastion gold column");
   check(byId("Factionless/VaalSavageSpearThrower")?.atlasGold === 175, "atlas gold column");
   check(soldier.properties.some((p) => p.id === "BlocksRanged"), "properties column");

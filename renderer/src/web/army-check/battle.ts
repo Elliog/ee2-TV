@@ -9,7 +9,8 @@
 // mostly waits behind its own row I. Ranged shoots from the first turn.
 // The idea of several rule sets, and which unknowns to vary, comes from
 // Affixsmith (github.com/ThirstyFishX/affixsmith, MIT); the code is ours.
-// Not modelled: the player's own fighting, Unholy Magic immunity, the ranks.
+// Armour comes from the monster each troop fights as: the game never shows it.
+// Not modelled: evasion, block, the player's own fighting, Unholy Magic immunity, the ranks.
 import type { Troop } from "./data";
 import {
   damageElement,
@@ -55,23 +56,24 @@ interface Mods {
 }
 
 /**
- * Twelve hypotheses, spread among those that best retell four battles read in
- * game (2026-12). Losses per cell come out within 12 points on average in three
- * of them; the fourth cost far more than any of these say.
+ * Twelve hypotheses, spread among those that best retell what was read in game
+ * (2026-12): four battles, and 28 fights of one small mission set up to tell
+ * the rules apart. Losses per cell come out within 14 points on average in
+ * three of the battles; the fourth cost far more than any of these say.
  */
 export const SCENARIOS: Rules[] = [
-  [0.55, 63, 0.8, 0.21, 3.8, 0.2, 0.19],
-  [8.8, 240, 0.53, 1.5, 3.6, 0.27, 2.7],
-  [7.5, 42, 0.3, 0.59, 4.9, 0.54, 0.12],
-  [8.5, 23, 0.55, 2.3, 4.6, 0.032, 1.7],
-  [0.56, 190, 0.06, 0.69, 4.7, 0.24, 0.47],
-  [3.7, 36, 0.77, 1.2, 4.3, 0.62, 3.4],
-  [10, 200, 0.75, 0.17, 4.4, 0.17, 0.26],
-  [1.7, 130, 0.97, 0.23, 4.8, 0.27, 3.3],
-  [3.2, 26, 0.24, 0.17, 4.7, 0.19, 0.69],
-  [0.86, 52, 0.22, 0.57, 3.1, 0.34, 0.41],
-  [3.8, 200, 0.9, 0.3, 3.1, 0.17, 2.6],
-  [2.6, 210, 0.14, 0.14, 3.8, 0.13, 0.21],
+  [4.4, 59, 0.93, 0.18, 4.3, 0.24, 0.2],
+  [10, 210, 0.19, 2, 4.4, 0.39, 2.4],
+  [1.1, 30, 0.49, 3.9, 0.95, 0.28, 0.65],
+  [0.14, 240, 0.42, 0.29, 4.7, 0.27, 1.4],
+  [5.3, 180, 0.57, 0.69, 4.1, 0.39, 0.13],
+  [0.038, 60, 0.51, 1.1, 4.5, 0.46, 2.2],
+  [7.1, 120, 0.98, 1.1, 3.3, 0.37, 3.9],
+  [0.54, 29, 0.97, 0.25, 4.9, 0.24, 3.5],
+  [0.84, 41, 0.57, 0.16, 3.8, 0.44, 0.12],
+  [6.4, 92, 0.96, 0.75, 5, 0.28, 1.3],
+  [3.5, 100, 0.1, 0.28, 3.1, 0.26, 0.34],
+  [1.4, 77, 0.082, 0.72, 4.8, 0.36, 0.23],
 ].map(([approach, width, behind, focus, depth, daze, heal]) => ({
   approach,
   width,
@@ -109,7 +111,8 @@ export function gridMods(grid: Placed[], player: boolean): Mods[] {
   return grid.map((g) => {
     const from = (id: string, near: (giver: Slot, taker: Slot) => boolean) =>
       grid.some((o) => o !== g && hasProp(o.troop, id) && near(o, g));
-    let damage = hasProp(g.troop, "HitsTwice") ? 2 : 1;
+    // "Hits Twice" is already in the troop's damage (Feral Kin, measured in game)
+    let damage = 1;
     let life = 1;
     if (from("MotivatingPercent", aligned)) damage *= 1.5;
     if (from("BuffsAllies", inFront)) damage *= 2;
@@ -160,6 +163,13 @@ const TURNS = 200;
 const GARGANTUAN_ROOM = 2.5;
 const MAX_DAZE = 0.85;
 
+/** most of a physical hit armour can take */
+const MAX_ARMOUR = 0.75;
+
+/** Share of a hit of `element` that gets through the troop's armour. */
+const throughArmour = (t: Troop, element: string) =>
+  element === "Physical" ? 1 - Math.min(MAX_ARMOUR, (t.armour ?? 0) / 100) : 1;
+
 const isHealer = (t: Troop) => /heals adjacent allies/i.test(t.description);
 
 export interface Fighter extends Stack {
@@ -209,6 +219,7 @@ export function prepareBattle(opts: {
           (f, j) =>
             (s.troop.damage ?? 0) *
             mods.damage *
+            throughArmour(f.troop, mods.element) *
             damageFactor(
               s.troop,
               f.troop,

@@ -40,6 +40,7 @@ column makes the run fail instead of writing wrong numbers.
 | | 23 | rank (row in ConquerorsTroopVeterancy: Regular / Veteran / Elite) | `…GiantElite` = Elite |
 | | 24 | Bastion recruit cost, Gold (0 = not recruitable there) | Ezomyte Soldier = 38 |
 | ConquerorsUnitTypes | 3, 4 | Life, Damage | Ezomyte Soldier = 512, 26 |
+| ConquerorsUnitTypes | 1 | The monster it fights as: MonsterVarieties, then MonsterTypes `Armour` | Ezomyte Soldier = 0, Karui Warrior = 25 |
 | ConquerorsAtlasRecruits | 4 | Atlas recruit cost, Gold | Azak Spearfighter = 175 |
 | ConquerorsMissions | 5, 6 | required Army Power, Supplies | Forest Outpost = 42, 10 |
 | ConquerorsMissionEnemyTroops | 4 | troop count | Forest Outpost = 7, 8, 9 |
