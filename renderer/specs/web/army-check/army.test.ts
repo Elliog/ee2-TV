@@ -586,7 +586,7 @@ describe("recommendation", () => {
     expect(f.wins).toBeGreaterThan(f.scenarios / 2);
     const error =
       f.lost.reduce((s, l, i) => s + Math.abs(l - lost[i]), 0) / lost.length;
-    expect(error).toBeLessThan(0.35);
+    expect(error).toBeLessThan(0.25);
   });
 
   it("Frozen Lake: the reserve still meets the requirement", () => {
@@ -674,6 +674,41 @@ describe("recommendation", () => {
     expect(f.wins).toBe(0);
     expect(f.enemyLeft).toBeGreaterThan(0.1);
     expect(f.enemyLeft).toBeLessThan(0.4);
+  });
+
+  it("Lost Men Ritual Site: tells the army that won from the one crushed", () => {
+    const m = data.missions.find((x) => x.name === "Lost Men Ritual Site")!;
+    const against = (army: ReturnType<typeof grid>) =>
+      forecast({
+        army,
+        enemies: m.enemies.map((e) => ({ ...e, troop: byId.get(e.troop)! })),
+        advantages: data.advantages,
+      });
+    const won = against(
+      grid(
+        [
+          ["Honoured Warmaster", 25],
+          ["Adventurer", 6],
+          ["Honoured Warmaster", 25],
+          ["Ancestral Hornbearer", 6],
+        ],
+        [
+          ["Faridun Impaler", 14],
+          ["Ancestral Hornbearer", 6],
+          ["Skeleton Spriggan", 25],
+        ],
+      ),
+    );
+    expect(won.wins).toBe(won.scenarios);
+    const four = (n: string, count: number) =>
+      [0, 1, 2, 3].map((): [string, number] => [n, count]);
+    const crushed = against(
+      grid(four("Tasalio Trawler", 22), four("Ancestral Channeler", 13)),
+    );
+    expect(crushed.wins).toBe(0);
+    // 80% of the enemy power was left
+    expect(crushed.enemyLeft).toBeGreaterThan(0.7);
+    expect(crushed.enemyLeft).toBeLessThan(0.9);
   });
 
   it("the grids face each other mirrored", () => {

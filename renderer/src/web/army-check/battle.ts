@@ -39,6 +39,12 @@ export interface Rules {
   daze: number;
   /** life a healer restores per turn, in multiples of its damage */
   heal: number;
+  /** pace of ranged attacks, against melee's */
+  shoot: number;
+  /** enemies a Gargantuan hits at once */
+  sweep: number;
+  /** the `behind` share of a row II melee stack can also be struck */
+  exposed: boolean;
 }
 
 export interface Slot {
@@ -59,33 +65,51 @@ interface Mods {
 
 /**
  * Twelve hypotheses, spread among those that best retell what was read in game
- * (2026-12): two filmed defeats without the player (all twelve say lost, with
- * the enemy power left within 5 points), three older battles and 28 fights of
- * one small mission. Losses per cell in the older battles are off by 21 points
- * on average. A battle against boosted vampires was left out: these rules win it.
+ * (2026-12): four filmed fights without the player, three older battles and 28
+ * fights of one small mission. They call the outcome of the filmed fights
+ * right; the army left after the one won is overrated (65% on average for 54%).
+ * Slow ranged attacks and Gargantuans hitting several enemies were kept because,
+ * fitted without the last two films, they told those far better. The fights do
+ * not settle whether row II melee is exposed when it strikes: half say yes.
  */
 export const SCENARIOS: Rules[] = [
-  [6.5, 17, 1, 1.8, 1.6, 0.00022, 1.5],
-  [1.4, 20, 0.63, 3.9, 0.87, 0, 0.27],
-  [0.54, 16, 0.95, 2.6, 1.4, 0.026, 2.5],
-  [0.29, 15, 0.86, 3.1, 3.9, 0, 1.6],
-  [3, 14, 0.82, 0.73, 0.021, 0, 0.13],
-  [3, 19, 0.85, 2.1, 0.7, 0.017, 0.25],
-  [1.1, 18, 0.98, 2.6, 1.7, 0.005, 3.6],
-  [5.9, 16, 1, 3.2, 4.3, 0.0051, 3.1],
-  [2.7, 13, 1, 1.5, 3.6, 0, 0.19],
-  [4.6, 18, 0.78, 2.5, 1.3, 0, 0.18],
-  [0, 14, 0.85, 1.7, 1.1, 0, 1.6],
-  [4.1, 18, 0.88, 3.2, 2.2, 0, 2.4],
-].map(([approach, width, behind, focus, depth, daze, heal]) => ({
-  approach,
-  width,
-  behind,
-  focus,
-  depth,
-  daze,
-  heal,
-}));
+  [6.8, 20, 0.92, 1.7, 5, 0, 0.11, 0.71, 1.7, 0],
+  [6.7, 23, 0.031, 3.4, 5, 0, 2.9, 0.71, 2.5, 1],
+  [7.7, 20, 0.49, 0.37, 3.2, 0, 2.9, 0.72, 2.6, 0],
+  [7.8, 25, 0, 2, 1.3, 0.043, 2.6, 0.76, 3.3, 1],
+  [8.3, 18, 1, 1.7, 2.6, 0.044, 1.1, 0.71, 2, 0],
+  [7.2, 22, 0.29, 1.7, 2.8, 0, 3.3, 0.68, 2, 1],
+  [6, 18, 0.41, 3.8, 5, 0.013, 0.64, 0.73, 2, 0],
+  [11, 26, 0.058, 1.9, 3, 0, 3.4, 0.65, 2.8, 1],
+  [7.2, 20, 0.69, 0.17, 3.7, 0, 0.18, 0.6, 2.4, 0],
+  [6.4, 19, 0.14, 3.5, 4, 0, 0.47, 0.7, 2, 1],
+  [7.9, 20, 0.47, 2.5, 3.6, 0.038, 1.4, 0.73, 2.4, 0],
+  [6.8, 21, 0.099, 1.7, 2.8, 0.043, 2.9, 0.67, 3.1, 1],
+].map(
+  ([
+    approach,
+    width,
+    behind,
+    focus,
+    depth,
+    daze,
+    heal,
+    shoot,
+    sweep,
+    exposed,
+  ]) => ({
+    approach,
+    width,
+    behind,
+    focus,
+    depth,
+    daze,
+    heal,
+    shoot,
+    sweep,
+    exposed: exposed === 1,
+  }),
+);
 
 const same = (a: Slot, b: Slot) => a.row === b.row && a.column === b.column;
 /** directly in front of, behind, left or right of */
@@ -179,6 +203,8 @@ const throughArmour = (t: Troop, element: string) =>
 const withEscort = (t: Troop, stat: "life" | "damage") =>
   (t[stat] ?? 0) + (t.escort ? t.escort.count * t.escort[stat] : 0);
 
+const isGargantuan = (t: Troop) => t.tags.includes("Gargantuan");
+
 const isHealer = (t: Troop) => /heals adjacent allies/i.test(t.description);
 
 export interface Fighter extends Stack {
@@ -228,7 +254,7 @@ export function prepareBattle(opts: {
         ...s,
         ranged: s.troop.tags.includes("Ranged"),
         thrown: hasProp(s.troop, "ThrownWeapon"),
-        room: s.troop.tags.includes("Gargantuan") ? GARGANTUAN_ROOM : 1,
+        room: isGargantuan(s.troop) ? GARGANTUAN_ROOM : 1,
         heals: isHealer(s.troop),
         maxLife,
         life: maxLife,
@@ -265,11 +291,13 @@ function takeAim(own: Fighter[], foes: Fighter[], rules: Rules) {
     const farFirst = hasProp(s.troop, "TargetsBackLine");
     let total = 0;
     s.aim = foes.map((f) => {
-      if (!alive(f) || (!s.ranged && !farFirst && covered(f))) return 0;
+      if (!alive(f)) return 0;
+      const reach = rules.exposed && !f.ranged && covered(f) ? rules.behind : 0;
+      if (!s.ranged && !farFirst && covered(f) && !reach) return 0;
       const far = f.row === (farFirst ? "front" : "back");
-      const w = Math.exp(
-        -rules.focus * Math.abs(f.column - s.column) - (far ? rules.depth : 0),
-      );
+      const w =
+        Math.exp(-rules.focus * Math.abs(f.column - s.column)) *
+        (far ? reach + (1 - reach) * Math.exp(-rules.depth) : 1);
       total += w;
       return w;
     });
@@ -312,6 +340,8 @@ function strike(
         troops *= rules.behind;
     }
     troops *= awake(s, foes, rules);
+    if (s.ranged) troops *= rules.shoot;
+    if (isGargantuan(s.troop)) troops *= rules.sweep;
     for (let j = 0; j < foes.length; j++)
       if (s.aim[j]) taken[j] += troops * s.aim[j] * s.hits[j];
   }
