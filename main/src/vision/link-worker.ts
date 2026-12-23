@@ -4,9 +4,11 @@ import nodeEndpoint from "comlink/dist/umd/node-adapter";
 import * as Bindings from "./wasm-bindings";
 import { createEngines } from "./vision-engines";
 import { ImageData, FractionRect } from "./utils";
+import { StashReader } from "./stash/StashReader";
 import { detectExpeditionRunes } from "./expedition-runes/RuneDetector";
 
 const engines = createEngines({ initCv: Bindings.initCv });
+let stashReader: StashReader | undefined;
 
 // Expedition Price Check's OCR (WindowsOcr.ts) is NOT here - it doesn't use the
 // OpenCV.js WASM engine this worker thread exists to isolate, so it's called
@@ -34,6 +36,11 @@ const WorkerBody = {
       };
     }
     return detectExpeditionRunes(screenshot, rect);
+  },
+  async readStashTab(screenshot: ImageData) {
+    await engines.ensureCv();
+    stashReader ??= StashReader.create();
+    return stashReader.read(screenshot);
   },
 };
 Comlink.expose(WorkerBody, nodeEndpoint(parentPort!));

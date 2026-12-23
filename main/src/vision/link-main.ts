@@ -49,4 +49,11 @@ export class OcrWorker {
   async detectExpeditionRunes(image: ImageData, rect: FractionRect) {
     return await this.api.detectExpeditionRunes(image, rect);
   }
+
+  // The screenshot is used for nothing else, so its buffer can be handed over.
+  async readStashTab(image: ImageData) {
+    return await this.api.readStashTab(
+      Comlink.transfer(image, [image.data.buffer as ArrayBuffer]),
+    );
+  }
 }

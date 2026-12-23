@@ -172,6 +172,10 @@ export const usePoeninja = createGlobalState(() => {
   );
 
   const isLoading = shallowRef(false);
+  /** bumped whenever a new price database is loaded, so callers can memoise lookups */
+  const pricesVersion = shallowRef(0);
+  /** league the loaded prices are for; null while there are none (e.g. after switching) */
+  const pricesLeague = shallowRef<string | null>(null);
   let PRICES_DB: PriceDatabase = [];
   // Full parse of the same overview blob PRICES_DB is built from, kept only for
   // features that need to iterate every entry of a category (PRICES_DB itself stores
@@ -243,7 +247,12 @@ export const usePoeninja = createGlobalState(() => {
       } catch {
         // keep previous PARSED_OVERVIEWS snapshot
       }
-      await addMissingExchangeTypes(downloadController.signal);
+      pricesLeague.value = league.id;
+      pricesVersion.value++;
+      const { signal } = downloadController;
+      await addMissingExchangeTypes(signal);
+      // The league may have changed meanwhile: its own load takes over.
+      signal.throwIfAborted();
 
       // TODO: update to search for requested currency instead of divine
       const divineRates = ninjaXchg.rates;
@@ -283,7 +292,9 @@ export const usePoeninja = createGlobalState(() => {
     for (const type of EXTRA_EXCHANGE_TYPES) {
       if (have.has(type)) continue;
       try {
-        const r = await Host.proxy(exchangeOverviewUrl(league, type), { signal });
+        const r = await Host.proxy(exchangeOverviewUrl(league, type), {
+          signal,
+        });
         const lines = exchangeToFlat(await r.json());
         if (lines.length) PARSED_OVERVIEWS.push({ type, lines });
       } catch (e) {
@@ -507,6 +518,8 @@ export const usePoeninja = createGlobalState(() => {
   watch(leagues.selectedId, () => {
     xchgRate.value = undefined;
     PRICES_DB = [];
+    pricesLeague.value = null;
+    pricesVersion.value++;
     load(true);
   });
 
@@ -525,6 +538,8 @@ export const usePoeninja = createGlobalState(() => {
     getFlatPriceEntries,
     autoCurrency,
     queuePricesFetch,
+    pricesVersion: readonly(pricesVersion),
+    pricesLeague: readonly(pricesLeague),
     cachedCurrencyByQuery,
     initialLoading: () => isLoading.value && !PRICES_DB.length,
     availableCoreCurrencies: readonly(availableCoreCurrencies),

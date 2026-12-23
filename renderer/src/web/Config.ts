@@ -922,6 +922,15 @@ function getConfigForHost(): HostConfig {
           },
         });
       }
+    } else if (widget.wmType === "stash-value") {
+      const stashValue = widget as widget.StashValueWidget;
+      if (stashValue.readKey) {
+        actions.push({
+          shortcut: stashValue.readKey,
+          keepModKeys: true,
+          action: { type: "stash-read" },
+        });
+      }
     }
   }
 

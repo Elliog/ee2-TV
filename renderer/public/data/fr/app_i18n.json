@@ -775,5 +775,43 @@
       "rush": "Garder un Breachstone et un Audience with the King dans l'inventaire.\nDescendre si un Abyss ouvre les Depths, passer les remnants pauvres.\nSans intérêt pour les Grand Mirrors, une Irradiated Tablet remplace Delirium.",
       "essence": "Vaal Orb sur les mauvaises essences, Exalted Orb pour en ajouter une aux autres.\nTrois essences inutiles en font une nouvelle à l'établi."
     }
+  },
+  "unique_rolls": {
+    "quality": "Qualité des rolls",
+    "key_quality": "mods importants",
+    "key": "Mod clé",
+    "valued": "Mod recherché",
+    "range": "Position de ce roll entre le pire et le meilleur possible"
+  },
+  "stash_value": {
+    "name": "Valeur du stash",
+    "read_key": "Évaluer l'onglet de stash ouvert",
+    "help": "Ouvre un onglet à cases fixes (Currency, Essence, Fragments…) et appuie sur la touche. Fonctionne en 2560x1440 ou 1920x1080, avec l'interface à la taille par défaut. Pour nommer une case inconnue, fais un price check de l'objet pendant que l'onglet est ouvert.",
+    "net_worth": "Valeur totale",
+    "mode_tabs": "Onglets",
+    "mode_sessions": "Sessions",
+    "session": "Session",
+    "session_open": "en cours",
+    "end_session": "Finir la session",
+    "revenue": "Gains",
+    "cost": "Coûts",
+    "net": "Net",
+    "per_hour": "/h",
+    "hint": "Ouvre un onglet à cases fixes et appuie sur la touche.",
+    "no_tab": "Aucun onglet pris en charge à l'écran.",
+    "col_item": "Objet",
+    "col_tab": "Onglet",
+    "col_count": "Nombre",
+    "col_price": "Prix",
+    "col_change": "Écart",
+    "no_changes": "Aucun changement.",
+    "history": "Relevés gardés par type d'onglet",
+    "history_hint": "Les plus anciens sont supprimés au-delà.",
+    "session_idle": "Finir une session après (minutes sans relevé)",
+    "open_backups": "Ouvrir le dossier des sauvegardes",
+    "unnamed": "{0} cases sans nom : fais un price check de l'objet pour les nommer.",
+    "hidden": "{0} cases cachées (infobulle ?) : ancien nombre gardé.",
+    "unreadable": "{0} cases illisibles : ancien nombre gardé.",
+    "history_no_league": "Aucune ligue choisie : les relevés ne sont pas enregistrés. Choisis-la dans les réglages du price check."
   }
 }

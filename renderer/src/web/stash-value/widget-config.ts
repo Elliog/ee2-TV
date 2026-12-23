@@ -1,0 +1,1 @@
+export const DEFAULT_SESSION_IDLE_MINUTES = 10;

@@ -40,6 +40,9 @@ export interface ShortcutAction {
         type: "army-capture";
       }
     | {
+        type: "stash-read";
+      }
+    | {
         type: "trigger-event";
         target: string;
         // Also flip the overlay between focused and click-through, like the
@@ -113,6 +116,7 @@ export type IpcEvent =
   | IpcArmyCapture
   | IpcArmyGrid
   | IpcArmyPortraits
+  | IpcStashRead
   | IpcConfigChanged
   | IpcUserAction
   | IpcWriteToFile
@@ -384,6 +388,47 @@ type IpcExpeditionRunes = Event<
   }
 >;
 
+export interface StashReadSlot {
+  /** "x,y" offset within the layout, stable across reads */
+  key: string;
+  /** item name if the layout knows it */
+  name: string | null;
+  /** 0 = empty, null = not read: covered (tooltip, cursor item) or `unreadable` */
+  count: number | null;
+  /** the cell was visible but its digits could not be recognised */
+  unreadable?: boolean;
+  /** count shown abbreviated ("21.6K", truncated to the hundred): the true count is up to 99 more */
+  approx?: boolean;
+  /** cell top-left in game window coordinates */
+  x: number;
+  y: number;
+}
+
+export interface StashReadResult {
+  /** layout name, e.g. "currency"; null when no known stash tab is open */
+  tab: string | null;
+  /** share of the layout's cells that were seen */
+  score: number;
+  /** share of detected cells the layout explains */
+  precision: number;
+  cellsDetected: number;
+  /** "fixed": checked at the tab's known position; "search": found by scanning the panel */
+  method?: "fixed" | "search";
+  /** game window height / 1440: the UI scale; slot cells are 85 px at 1440, times this */
+  scale?: number;
+  slots: StashReadSlot[];
+  elapsed: number;
+}
+
+type IpcStashRead = Event<
+  "MAIN->CLIENT::stash-read",
+  {
+    pressTime: number;
+    result: StashReadResult | null;
+    error: string | null;
+  }
+>;
+
 type IpcGameLog = Event<
   "MAIN->CLIENT::game-log",
   {
@@ -400,7 +445,11 @@ type IpcUpdaterState = Event<"MAIN->CLIENT::updater-state", UpdateInfo>;
 type IpcUserAction = Event<
   "CLIENT->MAIN::user-action",
   | {
-      action: "check-for-update" | "update-and-restart" | "quit";
+      action:
+        | "check-for-update"
+        | "update-and-restart"
+        | "quit"
+        | "open-stash-backups";
     }
   | {
       action: "stash-search";

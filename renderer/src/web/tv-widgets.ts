@@ -7,6 +7,7 @@ const TV_WIDGET_ICONS: Record<string, string> = {
   "army-check": "fa-chess-rook",
   "craft-check": "fa-hammer",
   "farm-guide": "fa-map",
+  "stash-value": "fa-sack-dollar",
 };
 export const TV_WIDGETS = Object.keys(TV_WIDGET_ICONS);
 

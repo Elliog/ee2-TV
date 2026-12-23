@@ -21,15 +21,15 @@ describe("ensureTvWidgets", () => {
 
   it("keeps the oldest copy", () => {
     const config = {
-      widgets: [w(7, "market-prices"), w(4, "market-prices"), w(8, "army-check"), w(9, "expedition-check"), w(10, "craft-check"), w(11, "farm-guide")],
+      widgets: [w(7, "market-prices"), w(4, "market-prices"), w(8, "army-check"), w(9, "expedition-check"), w(10, "craft-check"), w(11, "farm-guide"), w(12, "stash-value")],
     } as unknown as Config;
     ensureTvWidgets(config);
-    expect(config.widgets.map((x) => x.wmId)).toEqual([4, 8, 9, 10, 11]);
+    expect(config.widgets.map((x) => x.wmId)).toEqual([4, 8, 9, 10, 11, 12]);
   });
 
   it("titles untitled TV widgets with their icon, keeps user titles", () => {
     const config = { widgets: [w(1, "market-prices"), { ...w(2, "army-check"), wmTitle: "Mine" }] } as unknown as Config;
     ensureTvWidgets(config);
-    expect(config.widgets.map((x) => x.wmTitle)).toEqual(["{icon=fa-coins}", "Mine", "{icon=fa-route}", "{icon=fa-hammer}", "{icon=fa-map}"]);
+    expect(config.widgets.map((x) => x.wmTitle)).toEqual(["{icon=fa-coins}", "Mine", "{icon=fa-route}", "{icon=fa-hammer}", "{icon=fa-map}", "{icon=fa-sack-dollar}"]);
   });
 });

@@ -42,6 +42,7 @@ import {
   ArmyCheckWidget,
   CraftCheckWidget,
   FarmGuideWidget,
+  StashValueWidget,
   ExpeditionWidget,
 } from "@/web/overlay/interfaces";
 import { ItemCheckWidget } from "../item-check/widget.js";
@@ -130,6 +131,12 @@ const hotkeys = computed<HotkeySchema[]>(() => {
       .map((w) => ({
         translationKey: "farm_guide.name",
         config: _configModelValue(w, "hotkey"),
+      })),
+    ...props.config.widgets
+      .filter((w): w is StashValueWidget => w.wmType === "stash-value")
+      .map((w) => ({
+        translationKey: "stash_value.read_key",
+        config: _configModelValue(w, "readKey"),
       })),
   ];
 });
