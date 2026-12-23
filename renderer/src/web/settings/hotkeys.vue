@@ -41,6 +41,7 @@ import {
   MarketPricesWidget,
   ArmyCheckWidget,
   CraftCheckWidget,
+  FarmGuideWidget,
   ExpeditionWidget,
 } from "@/web/overlay/interfaces";
 import { ItemCheckWidget } from "../item-check/widget.js";
@@ -122,6 +123,12 @@ const hotkeys = computed<HotkeySchema[]>(() => {
       .filter((w): w is CraftCheckWidget => w.wmType === "craft-check")
       .map((w) => ({
         translationKey: "craft_check.name",
+        config: _configModelValue(w, "hotkey"),
+      })),
+    ...props.config.widgets
+      .filter((w): w is FarmGuideWidget => w.wmType === "farm-guide")
+      .map((w) => ({
+        translationKey: "farm_guide.name",
         config: _configModelValue(w, "hotkey"),
       })),
   ];

@@ -881,6 +881,18 @@ function getConfigForHost(): HostConfig {
           },
         });
       }
+    } else if (widget.wmType === "farm-guide") {
+      const guide = widget as widget.FarmGuideWidget;
+      if (guide.hotkey) {
+        actions.push({
+          shortcut: guide.hotkey,
+          action: {
+            type: "copy-item",
+            target: "farm-guide",
+            focusOverlay: true,
+          },
+        });
+      }
     } else if (widget.wmType === "item-search") {
       const itemSearch = widget as ItemSearchWidget;
       if (itemSearch.ocrGemsKey) {

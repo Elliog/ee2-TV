@@ -1,3 +1,4 @@
+import type { Minimums } from "@/web/farm-guide/profiles";
 export interface Widget {
   wmId: number;
   wmType: string;
@@ -163,6 +164,16 @@ export interface CraftCheckWidget extends Widget {
   anchor: Anchor;
   /** Opens the widget on the item under the cursor. */
   hotkey: string | null;
+}
+
+export interface FarmGuideWidget extends Widget {
+  anchor: Anchor;
+  /** Opens the widget and grades the waystone or tablet under the cursor. */
+  hotkey: string | null;
+  profile: string;
+  /** The user's own waystone minimums and notes, by profile. */
+  minimums: Record<string, Minimums>;
+  notes: Record<string, string>;
 }
 
 export interface NotepadWidget extends Widget {

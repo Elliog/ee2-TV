@@ -16,6 +16,7 @@ import WidgetExpedition from "../expedition-check/WidgetExpedition.vue";
 import WidgetMarketPrices from "../market-prices/WidgetMarketPrices.vue";
 import WidgetArmyCheck from "../army-check/WidgetArmyCheck.vue";
 import WidgetCraftCheck from "../craft-check/WidgetCraftCheck.vue";
+import WidgetFarmGuide from "../farm-guide/WidgetFarmGuide.vue";
 
 type WidgetComponent = Component & { widget: WidgetSpec };
 
@@ -45,3 +46,4 @@ registry.widgets.push(WidgetExpedition as unknown as WidgetComponent);
 registry.widgets.push(WidgetMarketPrices as unknown as WidgetComponent);
 registry.widgets.push(WidgetArmyCheck as unknown as WidgetComponent);
 registry.widgets.push(WidgetCraftCheck as unknown as WidgetComponent);
+registry.widgets.push(WidgetFarmGuide as unknown as WidgetComponent);

@@ -145,6 +145,7 @@ import SettingsExpedition from "../expedition-check/settings-expedition.vue";
 import SettingsMarketPrices from "../market-prices/settings-market-prices.vue";
 import SettingsArmyCheck from "../army-check/settings-army-check.vue";
 import SettingsCraftCheck from "../craft-check/settings-craft-check.vue";
+import SettingsFarmGuide from "../farm-guide/settings-farm-guide.vue";
 import { disableWidget, enableWidget, findWidget } from "./utils";
 
 function shuffle<T>(array: T[]): T[] {
@@ -360,6 +361,8 @@ function menuByType(type?: string) {
       return [[SettingsArmyCheck]];
     case "craft-check":
       return [[SettingsCraftCheck]];
+    case "farm-guide":
+      return [[SettingsFarmGuide]];
     default:
       return [
         [SettingsHotkeys, SettingsChat],
