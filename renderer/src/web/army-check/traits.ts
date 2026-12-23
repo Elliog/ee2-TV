@@ -100,6 +100,7 @@ function glyph(r: Reason): [string, string] {
     blocks_ranged: "fa-shield-halved",
     protected: "fa-shield-halved",
     tough: "fa-shield",
+    boosted: "fa-users",
   };
   return [own[v] ?? own[r.code] ?? "fa-circle-question", "text-gray-200"];
 }

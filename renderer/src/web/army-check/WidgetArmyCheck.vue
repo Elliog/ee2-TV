@@ -298,7 +298,11 @@
                     :title="t(p.edge > 0 ? ':edge_up' : ':edge_down')"
                     ><i
                       class="fas"
-                      :class="p.edge > 0 ? 'fa-arrow-up' : 'fa-arrow-down'"
+                      :class="
+                        'fa-angle' +
+                        (Math.abs(p.edge) > 1 ? 's' : '') +
+                        (p.edge > 0 ? '-up' : '-down')
+                      "
                     ></i
                   ></span>
                   <span

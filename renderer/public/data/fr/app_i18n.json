@@ -587,7 +587,8 @@
       "corpses": "explose les corps ({v})",
       "tough": "encaisse le physique",
       "advantage": "avantage du jeu",
-      "protected": "protégé ({v})"
+      "protected": "protégé ({v})",
+      "boosted": "renforcé par ton armée"
     },
     "reserve": "Troupes en réserve",
     "reserve_total": "{n} types de troupes en réserve",
@@ -608,8 +609,8 @@
     },
     "siege": "Arme de siège",
     "siege_slot": "La mission exige une arme de siège : elle prend cette case de la ligne II.",
-    "edge_up": "Avantage sur l'ennemi en face",
-    "edge_down": "Désavantage face à l'ennemi en face",
+    "edge_up": "Flèche jaune en jeu : renforcé par ton armée ou résiste à sa colonne",
+    "edge_down": "Flèche rouge en jeu : un ennemi de sa colonne frappe sa faiblesse ou le bloque",
     "counters": "Meilleurs contres du jeu, sans tenir compte de ta réserve",
     "reserve_clear": "Vider",
     "reserve_scroll": "Faire défiler la réserve et rappuyer pour ajouter le reste. Effectifs modifiables à la main (0 retire). Les suggestions utilisent ces troupes et effectifs.",

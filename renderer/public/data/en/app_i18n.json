@@ -616,7 +616,8 @@
       "corpses": "explodes corpses ({v})",
       "tough": "shrugs off physical",
       "advantage": "game advantage",
-      "protected": "protected ({v})"
+      "protected": "protected ({v})",
+      "boosted": "boosted by an ally"
     },
     "reserve": "Reserve troops",
     "reserve_total": "{n} troop types in reserve",
@@ -637,8 +638,8 @@
     },
     "siege": "Siege weapon",
     "siege_slot": "The mission requires a siege weapon: it takes this row II slot.",
-    "edge_up": "Advantage over the facing enemy",
-    "edge_down": "Disadvantage against the facing enemy",
+    "edge_up": "Arrow up in game: boosted by its army or resists its column",
+    "edge_down": "Arrow down in game: an enemy of its column hits its weakness or blocks it",
     "counters": "Best counters in the game, whatever your reserve holds",
     "reserve_clear": "Clear",
     "reserve_scroll": "Scroll the reserve and press the key again to add the rest. Counts can be typed in (0 removes). Suggestions use these troops and counts.",

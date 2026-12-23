@@ -99,13 +99,13 @@ export const SCENARIOS: Rules[] = [
 
 const same = (a: Slot, b: Slot) => a.row === b.row && a.column === b.column;
 /** directly in front of, behind, left or right of */
-const adjacent = (a: Slot, b: Slot) =>
+export const adjacent = (a: Slot, b: Slot) =>
   a.row === b.row ? Math.abs(a.column - b.column) === 1 : a.column === b.column;
 /** anywhere in a straight line in those four directions */
 const aligned = (a: Slot, b: Slot) =>
   !same(a, b) && (a.row === b.row || a.column === b.column);
 /** `taker` is the ally in front of `giver` */
-const inFront = (giver: Slot, taker: Slot) =>
+export const inFront = (giver: Slot, taker: Slot) =>
   giver.row === "back" &&
   taker.row === "front" &&
   giver.column === taker.column;

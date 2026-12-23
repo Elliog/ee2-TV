@@ -4,13 +4,12 @@
 // beyond that makes the next enemy armies stronger.
 import { armyPower, type Troop } from "./data";
 import {
-  matchup,
-  strongOf,
   type Advantage,
   type EnemyStack,
   type Reason,
   type Row,
 } from "./matchup";
+import { arrows } from "./arrows";
 import { forecast, SCENARIOS, type Forecast, type Stack } from "./battle";
 
 export interface Pick {
@@ -18,7 +17,7 @@ export interface Pick {
   count: number;
   /** 0..3 from the player's left; it faces the same enemy column */
   column: number;
-  /** net matchup against the facing enemy, in doublings of damage (0 = even) */
+  /** the game's arrows on the battlefield, -2..2 */
   edge: number;
   reasons: Reason[];
   /** troops this cell is expected to lose */
@@ -62,13 +61,11 @@ const MAX_TRIES = 2500;
 const ODD_ROW = 0.02;
 /** what a row II stack costs with nobody in front of it */
 const EXPOSED = 0.05;
-/** what a cell costs for a troop at a disadvantage against the one it faces */
-const OUTMATCHED = 0.03;
 /**
- * what an army all at an advantage against the troops it faces gains: the game
- * shows those edges for sure, the simulated losses are far less certain
+ * what one arrow on a whole army is worth, up for us or down for the enemy: the
+ * game shows them for sure, the simulated losses are far less certain
  */
-const FAVOURED = 0.2;
+const FAVOURED = 0.15;
 /**
  * the shape of the armies that won on film: 38 to 68% of their power in melee
  * troops in row I, at most 30% in one cell. The simulation is not trusted
@@ -158,6 +155,17 @@ const powerOf = (army: Stack[]) =>
 const lostPowerOf = (army: Stack[], f: Forecast) =>
   army.reduce((s, a, i) => s + f.lost[i] * a.count * armyPower(a.troop), 0);
 
+/** Matchups of an army, weighed by the power of its stacks; the fight counts its buffs. */
+function meanMatchup(own: Stack[], foes: Stack[]): number {
+  const drawn = arrows(own, foes);
+  return (
+    own.reduce(
+      (s, a, i) => s + drawn[i].matchup * a.count * armyPower(a.troop),
+      0,
+    ) / (powerOf(own) || 1)
+  );
+}
+
 /** How far an army is from the shape that won on film, in shares of its power. */
 function misshape(army: Stack[], power: number): number {
   let front = 0;
@@ -199,23 +207,10 @@ export function suggestArmy(opts: {
   const target = targetPower(opts.enemyPower, opts.requiredPower, opts.margin);
   const seen = opts.enemies.filter((e) => e.count > 0);
   const enemies = withStandIns(seen);
-  const strong = strongOf(opts.advantages ?? []);
   const siegeColumn = opts.siege ? SIEGE_COLUMN : null;
   const stock = (t: Troop) =>
     opts.available ? (opts.available.get(t.id) ?? 0) : Infinity;
   const pool = opts.pool.filter((t) => stock(t) > 0);
-  const facing = (s: { row: Row; column: number }) =>
-    enemies.find((e) => e.row === s.row && e.column === s.column);
-
-  const edges = new Map<string, number>();
-  const edgeOf = (troop: Troop, enemy: Troop) => {
-    const key = `${troop.id}>${enemy.id}`;
-    let edge = edges.get(key);
-    if (edge === undefined)
-      edges.set(key, (edge = matchup(troop, enemy, strong).edge));
-    return edge;
-  };
-
   const simulate = (army: Stack[], scenarios = SCENARIOS) =>
     forecast({ army, enemies, advantages: opts.advantages }, scenarios);
 
@@ -238,13 +233,11 @@ export function suggestArmy(opts: {
         !army.some((o) => o.row === "front" && o.column === s.column)
       )
         cost += EXPOSED;
-      const enemy = facing(s);
-      const edge = enemy ? edgeOf(s.troop, enemy.troop) : 0;
-      if (edge < 0) cost += OUTMATCHED;
-      else if (edge > 0)
-        cost -= (FAVOURED * s.count * armyPower(s.troop)) / power;
     }
-    return cost;
+    return (
+      cost +
+      FAVOURED * (meanMatchup(enemies, army) - meanMatchup(army, enemies))
+    );
   };
 
   // Start: the largest reserves, melee in front and ranged behind.
@@ -328,23 +321,15 @@ export function suggestArmy(opts: {
 
   const result = simulate(army);
   const power = powerOf(army);
+  const shown = arrows(army, enemies);
+  const picks = army.map((s, i) => ({
+    ...s,
+    edge: shown[i].level,
+    reasons: shown[i].reasons,
+    lost: Math.round(result.lost[i] * s.count),
+  }));
   const row = (r: Row): Pick[] =>
-    army
-      .map((s, i) => ({ s, lost: Math.round(result.lost[i] * s.count) }))
-      .filter(({ s }) => s.row === r)
-      .sort((a, b) => a.s.column - b.s.column)
-      .map(({ s, lost }) => {
-        const enemy = facing(s);
-        return {
-          troop: s.troop,
-          count: s.count,
-          column: s.column,
-          ...(enemy
-            ? matchup(s.troop, enemy.troop, strong)
-            : { edge: 0, reasons: [] }),
-          lost,
-        };
-      });
+    picks.filter((p) => p.row === r).sort((a, b) => a.column - b.column);
   const known = seen.reduce((s, e) => s + stackPower(e), 0);
   const unknown = opts.enemyPower > 0 ? 1 - known / opts.enemyPower : 0;
   return {

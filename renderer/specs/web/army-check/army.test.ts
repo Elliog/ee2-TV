@@ -1,3 +1,4 @@
+import { arrows } from "@/web/army-check/arrows";
 import { reasonChips, troopChips } from "@/web/army-check/traits";
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "fs";
@@ -744,6 +745,198 @@ describe("recommendation", () => {
       s.power * 0.38,
     );
     for (const p of picksOf(s)) expect(power(p)).toBeLessThan(s.power * 0.33);
+  });
+
+  it("draws the arrows the game drew on both armies", () => {
+    const _ = null;
+    type Row4 = Array<[string, number] | null>;
+    const of = (...names: Array<string | null>): Row4 =>
+      names.map((n) => (n ? [n, 1] : null));
+    const mission = (name: string) =>
+      fieldOf(data.missions.find((x) => x.name === name)!);
+    const LOST_MEN = "Lost Men Ritual Site";
+    const frenzied = grid(
+      of(
+        "Honoured Warmaster",
+        "Spearfisher",
+        "Honoured Warmaster",
+        "Ngamahu Ravager",
+      ),
+      of("Cultist Witch", "Spearfisher", "Spearfisher", "Ancestral Channeler"),
+    );
+    // rows I and II of each side, from the left; null = empty or off screen
+    const seen: Array<
+      [Row4, Row4, ReturnType<typeof grid>, Array<Array<number | null>>]
+    > = [
+      [
+        of(
+          "Tasalio Trawler",
+          "Tasalio Trawler",
+          "Tasalio Trawler",
+          "Tasalio Trawler",
+        ),
+        of(
+          "Ancestral Channeler",
+          "Ancestral Channeler",
+          "Ancestral Channeler",
+          "Ancestral Channeler",
+        ),
+        mission(LOST_MEN),
+        [
+          [0, 0, 0, 0],
+          [0, 1, -1, 0],
+          [0, -1, 1, 0],
+          [_, 1, 0, 0],
+        ],
+      ],
+      [
+        of(
+          "Honoured Warmaster",
+          "Adventurer",
+          "Honoured Warmaster",
+          "Ancestral Hornbearer",
+        ),
+        of("Faridun Impaler", "Ancestral Hornbearer", "Skeleton Spriggan", _),
+        mission(LOST_MEN),
+        [
+          [2, 1, 2, 1],
+          [0, 2, -1, _],
+          [0, 0, 1, 0],
+          [_, 2, 0, 1],
+        ],
+      ],
+      [
+        of(
+          "Karui Warrior",
+          "Honoured Warmaster",
+          "Adventurer",
+          "Lost Men Brute",
+        ),
+        of(
+          "Adventurer",
+          "Serpent Clan",
+          "Tasalio Trawler",
+          "Ancestral Hornbearer",
+        ),
+        mission(LOST_MEN),
+        [
+          [1, 1, 0, 2],
+          [0, 1, 1, 1],
+          [1, 0, 1, 0],
+          [_, 2, 0, 1],
+        ],
+      ],
+      [
+        of(
+          "Azak Mauler",
+          "Primal Spirit",
+          "Ancestral Hornbearer",
+          "Drudge Osseodon",
+        ),
+        of("Skeleton Spriggan", _, "Skeleton Spriggan", "Faridun Impaler"),
+        mission("Menacing Ritual Site"),
+        [
+          [0, 0, 1, -1],
+          [0, _, 1, 0],
+          [0, 0, 0, -1],
+          [_, 0, 0, 0],
+        ],
+      ],
+      [
+        of("Primal Spirit", "Adventurer", "Drudge Osseodon", "Primal Spirit"),
+        of(
+          "Iron Thaumaturgist",
+          "Ancestral Channeler",
+          _,
+          "Ancestral Hornbearer",
+        ),
+        mission("Azak Village"),
+        [
+          [1, 0, 1, 1],
+          [0, 2, _, 1],
+          [-1, 1, 0, 1],
+          [_, 0, _, 0],
+        ],
+      ],
+      [
+        of("Ancestral Hornbearer", _, "Primal Spirit", "Primal Spirit"),
+        of("Iron Thaumaturgist", _, "Adventurer", "Adventurer"),
+        mission("Imperilled Encampment"),
+        [
+          [1, _, 1, 1],
+          [1, _, 1, 1],
+          [-1, 0, 1, 1],
+          [_, 1, 1, 1],
+        ],
+      ],
+      [
+        of("Primal Spirit", "Wardrum Kin", "Primal Spirit", "Subdued Behemoth"),
+        of(
+          "Ancestral Channeler",
+          "Ancestral Channeler",
+          _,
+          "Ancestral Channeler",
+        ),
+        frenzied,
+        [
+          [0, 1, -1, 0],
+          [1, 2, _, -2],
+          [0, 0, 0, 0],
+          [_, 0, 0, 0],
+        ],
+      ],
+      [
+        of("Drudge Osseodon", "Wardrum Kin", "Lost Men Brute", _),
+        of(_, "Ancestral Channeler", _, _),
+        frenzied,
+        [
+          [0, 1, 0, _],
+          [_, 2, _, _],
+          [0, 0, 0, _],
+          [_, 0, 0, _],
+        ],
+      ],
+      [
+        of(_, _, "Karui Warrior", "Karui Warrior"),
+        of(_, _, "Skeleton Spriggan", "Skeleton Spriggan"),
+        mission("Forest Outpost"),
+        [
+          [_, _, 0, -1],
+          [_, _, -1, -2],
+          [_, _, 0, 0],
+          [_, _, _, 0],
+        ],
+      ],
+      [
+        of(_, _, "Primal Spirit", "Primal Spirit"),
+        of(_, _, "Iron Thaumaturgist", "Iron Thaumaturgist"),
+        mission("Forest Outpost"),
+        [
+          [_, _, 0, 0],
+          [_, _, -1, -2],
+          [_, _, -1, -1],
+          [_, _, _, -1],
+        ],
+      ],
+    ];
+    for (const [front, back, foes, levels] of seen) {
+      const own = grid(front, back);
+      for (const [side, other, rows] of [
+        [own, foes, levels.slice(0, 2)],
+        [foes, own, levels.slice(2)],
+      ] as const) {
+        const drawn = arrows(side, other);
+        const at = [0, 1].map((r) =>
+          [0, 1, 2, 3].map((c) => {
+            const i = side.findIndex(
+              (s) => s.column === c && s.row === (r ? "back" : "front"),
+            );
+            return i < 0 || rows[r][c] === null ? null : drawn[i].level;
+          }),
+        );
+        expect(at).toEqual(rows);
+      }
+    }
   });
 
   it("faces most of the enemy with troops that have the edge", () => {
