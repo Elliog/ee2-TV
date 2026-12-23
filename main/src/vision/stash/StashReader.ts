@@ -43,7 +43,8 @@ import type {
   StashReadSlot as StashSlot,
 } from "../../../../ipc/types";
 export type { StashReadResult, StashSlot };
-import { STASH_TAB_TYPES } from "../../../../ipc/stash-tab-types";
+import { AREA_TAB, FIXED_TAB_TYPES } from "../../../../ipc/stash-tab-types";
+import { areaKey, type StashArea } from "../../../../ipc/stash-area";
 import framesJson from "./assets/frames.json";
 import layoutsJson from "./assets/layouts.json";
 import digitsJson from "./assets/digits.json";
@@ -57,6 +58,7 @@ import {
   type GrayImage,
 } from "./glyphs";
 import { readSmallCount, type SmallReadContext } from "./small-digits";
+import { findAreaCells } from "./stash-area";
 
 const RING = 12; // frame ring thickness used for matching
 const CELL_THRESHOLD = 0.85; // TM_CCORR_NORMED score for a frame hit
@@ -67,6 +69,8 @@ const RECHECK_THRESHOLD = 0.8;
 const RECHECK_SLACK = 3; // px
 const PANEL_WIDTH = 900; // the stash panel lives at the left of the screen
 const REF_HEIGHT = 1440; // window height all constants are measured at
+// Special tabs' cells include a frame that starts this far outside a normal tab's cell
+const FRAME_MARGIN = 10;
 
 /** Game window height relative to 1440 px: the factor the UI is drawn at. */
 export function screenScale(image: { height: number }): number {
@@ -130,7 +134,7 @@ export class StashReader {
   ) {}
 
   static create(): StashReader {
-    const known = new Set<string>(STASH_TAB_TYPES);
+    const known = new Set<string>(FIXED_TAB_TYPES);
     const missing = LAYOUTS.filter((l) => !known.has(l.name)).map(
       (l) => l.name,
     );
@@ -232,9 +236,7 @@ export class StashReader {
     const started = performance.now();
     const scale = screenScale(image);
     const gray = toGray(image);
-    // layout coordinates (at 1440 px) to game window coordinates
-    const px = (v: number) => Math.round(v * scale);
-    const small: SmallReadContext = {}; // the text size, once a count shows it
+    const slot = this.slotReader(image, scale);
     const fixed = this.readFixed(gray);
     if (fixed) {
       const { layout, seen, hits } = fixed;
@@ -243,17 +245,7 @@ export class StashReader {
         const key = `${rx},${ry}`;
         const x = rx + dx;
         const y = ry + dy;
-        // a slot whose frame wasn't seen is covered (tooltip, cursor item): don't guess
-        const read = seen[i] ? this.readCount(image, x, y, scale, small) : null;
-        return {
-          key,
-          name: layout.slots[key] ?? null,
-          count: read ? read.count : null,
-          ...(read && read.count === null ? { unreadable: true } : {}),
-          ...(read?.approx ? { approx: true } : {}),
-          x: px(x),
-          y: px(y),
-        };
+        return slot(key, layout.slots[key] ?? null, x, y, seen[i]);
       });
       return {
         tab: layout.name,
@@ -283,17 +275,7 @@ export class StashReader {
             this.frameScoreAt(src, x, y) >= RECHECK_THRESHOLD &&
             hasDarkMargin(gray, x, y);
         }
-        // a slot whose frame wasn't seen is covered (tooltip, cursor item): don't guess
-        const read = seen ? this.readCount(image, x, y, scale, small) : null;
-        slots.push({
-          key,
-          name: layout.slots[key] ?? null,
-          count: read ? read.count : null,
-          ...(read && read.count === null ? { unreadable: true } : {}),
-          ...(read?.approx ? { approx: true } : {}),
-          x: px(x),
-          y: px(y),
-        });
+        slots.push(slot(key, layout.slots[key] ?? null, x, y, seen));
       }
     }
     src?.delete();
@@ -303,6 +285,62 @@ export class StashReader {
       precision: match ? match.precision : 0,
       cellsDetected: cells.length,
       method: "search",
+      scale,
+      slots,
+      elapsed: performance.now() - started,
+    };
+  }
+
+  /** Reads the slots of one screenshot; `x`, `y`: cell origin in layout coordinates. */
+  private slotReader(image: ImageData, scale: number) {
+    const small: SmallReadContext = {}; // the text size, once a count shows it
+    return (
+      key: string,
+      name: string | null,
+      x: number,
+      y: number,
+      seen: boolean,
+    ): StashSlot => {
+      // a slot whose frame wasn't seen is covered (tooltip, cursor item): don't guess
+      const read = seen ? this.readCount(image, x, y, scale, small) : null;
+      return {
+        key,
+        name,
+        count: read ? read.count : null,
+        ...(read && read.count === null ? { unreadable: true } : {}),
+        ...(read?.approx ? { approx: true } : {}),
+        // game window coordinates
+        x: Math.round(x * scale),
+        y: Math.round(y * scale),
+      };
+    };
+  }
+
+  /**
+   * Read the marked area of a normal tab. Slots are keyed "column,row" and unnamed: what each
+   * cell holds is the player's choice.
+   */
+  readArea(image: ImageData, area: StashArea): StashReadResult {
+    const started = performance.now();
+    const scale = screenScale(image);
+    const slot = this.slotReader(image, scale);
+    const cells = findAreaCells(image, area, scale) ?? [];
+    const seen = cells.filter((c) => c.visible).length;
+    const slots = cells.map((cell, i) =>
+      slot(
+        areaKey(i),
+        null,
+        cell.x - FRAME_MARGIN,
+        cell.y - FRAME_MARGIN,
+        cell.visible,
+      ),
+    );
+    return {
+      tab: cells.length ? AREA_TAB : null,
+      score: cells.length ? seen / cells.length : 0,
+      precision: 1,
+      cellsDetected: seen,
+      method: "area",
       scale,
       slots,
       elapsed: performance.now() - started,

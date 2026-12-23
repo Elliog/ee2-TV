@@ -1,3 +1,5 @@
+import type { StashArea } from "./stash-area";
+
 export interface HostConfig {
   shortcuts: ShortcutAction[];
   restoreClipboard: boolean;
@@ -41,6 +43,8 @@ export interface ShortcutAction {
       }
     | {
         type: "stash-read";
+        // Read this area of a normal tab instead of recognising a special one.
+        area?: StashArea;
       }
     | {
         type: "trigger-event";
@@ -412,8 +416,9 @@ export interface StashReadResult {
   /** share of detected cells the layout explains */
   precision: number;
   cellsDetected: number;
-  /** "fixed": checked at the tab's known position; "search": found by scanning the panel */
-  method?: "fixed" | "search";
+  /** "fixed": checked at the tab's known position; "search": found by scanning the panel;
+   * "area": the marked area of a normal tab */
+  method?: "fixed" | "search" | "area";
   /** game window height / 1440: the UI scale; slot cells are 85 px at 1440, times this */
   scale?: number;
   slots: StashReadSlot[];

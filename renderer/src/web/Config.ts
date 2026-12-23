@@ -931,6 +931,13 @@ function getConfigForHost(): HostConfig {
           action: { type: "stash-read" },
         });
       }
+      if (stashValue.areaKey) {
+        actions.push({
+          shortcut: stashValue.areaKey,
+          keepModKeys: true,
+          action: { type: "stash-read", area: stashValue.area },
+        });
+      }
     }
   }
 

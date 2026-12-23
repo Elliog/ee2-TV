@@ -134,10 +134,16 @@ const hotkeys = computed<HotkeySchema[]>(() => {
       })),
     ...props.config.widgets
       .filter((w): w is StashValueWidget => w.wmType === "stash-value")
-      .map((w) => ({
-        translationKey: "stash_value.read_key",
-        config: _configModelValue(w, "readKey"),
-      })),
+      .flatMap((w) => [
+        {
+          translationKey: "stash_value.read_key",
+          config: _configModelValue(w, "readKey"),
+        },
+        {
+          translationKey: "stash_value.area_key",
+          config: _configModelValue(w, "areaKey"),
+        },
+      ]),
   ];
 });
 

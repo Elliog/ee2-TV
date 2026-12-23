@@ -5,6 +5,7 @@ import * as Bindings from "./wasm-bindings";
 import { createEngines } from "./vision-engines";
 import { ImageData, FractionRect } from "./utils";
 import { StashReader } from "./stash/StashReader";
+import type { StashArea } from "../../../ipc/stash-area";
 import { detectExpeditionRunes } from "./expedition-runes/RuneDetector";
 
 const engines = createEngines({ initCv: Bindings.initCv });
@@ -37,10 +38,12 @@ const WorkerBody = {
     }
     return detectExpeditionRunes(screenshot, rect);
   },
-  async readStashTab(screenshot: ImageData) {
+  async readStashTab(screenshot: ImageData, area?: StashArea) {
     await engines.ensureCv();
     stashReader ??= StashReader.create();
-    return stashReader.read(screenshot);
+    return area
+      ? stashReader.readArea(screenshot, area)
+      : stashReader.read(screenshot);
   },
 };
 Comlink.expose(WorkerBody, nodeEndpoint(parentPort!));

@@ -43,7 +43,7 @@
       </div>
       <div v-if="error" class="rounded bg-red-900 px-2 py-1">{{ error }}</div>
       <div v-else-if="lastRead && !lastRead.tab" class="text-orange-400">
-        {{ t(":no_tab") }}
+        {{ t(lastRead.method === "area" ? ":no_area" : ":no_tab") }}
       </div>
       <div v-else-if="!tabList.length && !problem" class="text-gray-400">
         {{ t(":hint") }}
@@ -457,6 +457,8 @@ import type {
 } from "@/web/overlay/interfaces";
 import type { StashReadResult } from "@ipc/types";
 import { STASH_TAB_TYPES } from "@ipc/stash-tab-types";
+import { DEFAULT_AREA } from "@ipc/stash-area";
+import { DEFAULT_AREA_ITEMS, nameAreaSlots } from "./area";
 import {
   useStashHistory,
   type StashHistoryData,
@@ -536,6 +538,9 @@ export default defineComponent({
     }
     props.config.wmFlags = ["invisible-on-blur"];
     props.config.readKey ??= null;
+    props.config.areaKey ??= null;
+    props.config.area ??= { ...DEFAULT_AREA };
+    props.config.areaItems ??= [...DEFAULT_AREA_ITEMS];
     if (props.config.wmZorder === "exclusive") {
       props.config.wmZorder = null; // from an earlier version; bringToTop assigns one
     }
@@ -669,16 +674,17 @@ export default defineComponent({
         const data = await loadHistory();
         now.value = Date.now();
         error.value = e.error;
+        const result =
+          e.result && nameAreaSlots(e.result, props.config.areaItems);
         // without the history a read can't be recorded: the widget says why
-        lastRead.value =
-          data && e.result ? { ...e.result, at: Date.now() } : null;
+        lastRead.value = data && result ? { ...result, at: Date.now() } : null;
         unchanged.value = null;
-        if (data && e.result?.tab) {
-          const tab = e.result.tab;
+        if (data && result?.tab) {
+          const tab = result.tab;
           selectedTab.value = tab;
           showAll.value = false;
           selectedSession.value = null;
-          if (mergeRead(data, e.result)) {
+          if (mergeRead(data, result)) {
             queuePricesFetch();
           } else {
             const history = data.history[tab];

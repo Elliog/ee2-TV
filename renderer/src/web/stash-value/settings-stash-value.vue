@@ -2,6 +2,7 @@
   <div class="flex max-w-md flex-col gap-4 p-2">
     <HotkeysGeneric :hotkeys="hotkeys" />
     <p class="text-gray-500">{{ t("stash_value.help") }}</p>
+    <AreaSettings :widget="configWidget" />
     <div class="flex flex-col gap-1">
       <div>{{ t("stash_value.history") }}</div>
       <div
@@ -81,6 +82,7 @@ import { DEFAULT_SESSION_IDLE_MINUTES } from "./widget-config";
 import { STASH_TAB_TYPES } from "@ipc/stash-tab-types";
 import { MainProcess } from "@/web/background/IPC";
 import { useStashHistory } from "./history";
+import AreaSettings from "./AreaSettings.vue";
 
 const props = defineProps(configProp<StashValueWidget>());
 const { t } = useI18n();
@@ -95,6 +97,10 @@ const hotkeys = computed<HotkeySchema[]>(() => [
   {
     translationKey: "stash_value.read_key",
     config: _configModelValue(props.configWidget, "readKey"),
+  },
+  {
+    translationKey: "stash_value.area_key",
+    config: _configModelValue(props.configWidget, "areaKey"),
   },
 ]);
 

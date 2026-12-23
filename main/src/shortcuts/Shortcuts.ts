@@ -377,11 +377,14 @@ export class Shortcuts {
             // Open the overlay to show the result; only after the capture, so it isn't in it.
             this.overlay.assertOverlayActive();
             this.ocrWorker
-              .readStashTab({
-                width: this.poeWindow.bounds.width,
-                height: this.poeWindow.bounds.height,
-                data: imageData,
-              })
+              .readStashTab(
+                {
+                  width: this.poeWindow.bounds.width,
+                  height: this.poeWindow.bounds.height,
+                  data: imageData,
+                },
+                entry.action.area,
+              )
               .then((result) => {
                 this.logger.write(
                   `info [StashRead] tab=${result.tab} score=${result.score.toFixed(2)} cells=${result.cellsDetected} ${result.method ?? ""} ${Math.round(result.elapsed)}ms`,

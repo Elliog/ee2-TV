@@ -3,6 +3,7 @@ import * as Comlink from "comlink";
 import nodeEndpoint from "comlink/dist/umd/node-adapter";
 import type { WorkerAPI } from "./link-worker";
 import type { FractionRect, ImageData } from "./utils";
+import type { StashArea } from "../../../ipc/stash-area";
 import * as WindowsOcr from "./WindowsOcr";
 import { app } from "electron";
 import path from "path";
@@ -51,9 +52,10 @@ export class OcrWorker {
   }
 
   // The screenshot is used for nothing else, so its buffer can be handed over.
-  async readStashTab(image: ImageData) {
+  async readStashTab(image: ImageData, area?: StashArea) {
     return await this.api.readStashTab(
       Comlink.transfer(image, [image.data.buffer as ArrayBuffer]),
+      area,
     );
   }
 }

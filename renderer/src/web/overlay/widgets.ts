@@ -1,3 +1,5 @@
+import type { StashArea } from "@ipc/stash-area";
+import type { AreaItems } from "@/web/stash-value/area";
 import type { Minimums } from "@/web/farm-guide/profiles";
 export interface Widget {
   wmId: number;
@@ -89,6 +91,10 @@ export interface LegacyStashValueData {
 export interface StashValueWidget extends Widget, LegacyStashValueData {
   anchor: Anchor;
   readKey: string | null;
+  /** reads the marked area of a normal tab; null: not used */
+  areaKey: string | null;
+  area: StashArea;
+  areaItems: AreaItems;
   /** layout name -> how many snapshots to keep (default 20) */
   historyLimit: Record<string, number>;
   /** a session ends once no tab has been read for this many minutes (default 10) */
