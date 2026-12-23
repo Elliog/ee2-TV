@@ -210,6 +210,7 @@
         </div>
         <div class="flex-1 border-b border-gray-700" />
       </div>
+      <unique-roll-summary :stats="stats" :item="item" />
       <form @submit.prevent="handleStatsSubmit">
         <filter-modifier
           v-for="filter of filteredStats"
@@ -301,6 +302,7 @@ import FilterModifier from "./FilterModifier.vue";
 import FilterBtnNumeric from "./FilterBtnNumeric.vue";
 import FilterBtnLogical from "./FilterBtnLogical.vue";
 import UnknownModifier from "./UnknownModifier.vue";
+import UniqueRollSummary from "./UniqueRollSummary.vue";
 import { ItemFilters, StatFilter } from "./interfaces";
 import {
   ParsedItem,
@@ -325,6 +327,7 @@ export default defineComponent({
     FilterBtnDropdown,
     ItemEditorV2,
     UnknownModifier,
+    UniqueRollSummary,
     Popover,
     UiToggle,
   },

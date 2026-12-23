@@ -114,6 +114,7 @@
                 filter.sources.length > 1 ? ` x ${filter.sources.length}` : null
               }}</span
             >
+            <unique-roll-badge :filter="filter" :item="item" />
             <filter-modifier-tiers :filter="filter" :item="item" />
             <filter-modifier-item-has-empty
               :filter="filter"
@@ -162,6 +163,7 @@ import {
 } from "@/parser";
 import { FilterTag, StatFilter, INTERNAL_TRADE_IDS } from "./interfaces";
 import SourceInfo from "./SourceInfo.vue";
+import UniqueRollBadge from "./UniqueRollBadge.vue";
 import FilterModifierItemIsElemental from "./FilterModifierItemIsElemental.vue";
 import { CLIENT_STRINGS as _$ } from "@/assets/data";
 
@@ -175,6 +177,7 @@ export default defineComponent({
     StatRollSlider,
     UiPopover,
     FilterModifierItemIsElemental,
+    UniqueRollBadge,
   },
   emits: ["submit"],
   props: {

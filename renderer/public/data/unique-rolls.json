@@ -1,0 +1,711 @@
+{
+ "source": "https://github.com/cybergrind/Exiled-Exchange-2 (MIT), renderer/public/data/poe-source/unique-rolls.json, key and valued mods only",
+ "researched": "2026-11-03",
+ "uniques": {
+  "Against the Darkness": [
+   {
+    "ref": "Notable Passive Skills in Radius also grant Gain #% of Damage as Extra Cold Damage",
+    "good": 3,
+    "great": 4,
+    "why": "Odealo Ice Shot guide: look for Extra Damage as Cold or another element. No breakpoint given; 70%/90% default of 2-4, rounded."
+   },
+   {
+    "ref": "Notable Passive Skills in Radius also grant Gain #% of Damage as Extra Fire Damage",
+    "good": 3,
+    "great": 4,
+    "why": "Covered by Odealo's 'Extra Damage as Cold or other Element'. 70%/90% default of 2-4, rounded."
+   },
+   {
+    "ref": "Notable Passive Skills in Radius also grant Gain #% of Damage as Extra Lightning Damage",
+    "good": 3,
+    "great": 4,
+    "why": "Covered by Odealo's 'Extra Damage as Cold or other Element'. 70%/90% default of 2-4, rounded."
+   }
+  ],
+  "Atziri's Contempt": [
+   {
+    "ref": "#% increased Elemental Damage with Attacks",
+    "good": 135,
+    "great": 145,
+    "why": "Cultivated line; a 0.5.5-era Blood Mage guide says cultivating it in gives a significant damage boost. 70%/90% default of the 100-150 range; only one guide."
+   }
+  ],
+  "Blackflame": [
+   {
+    "ref": "#% increased Ignite Duration on Enemies",
+    "good": 65,
+    "great": 62,
+    "why": "The (60-75)% reduced drawback: a smaller reduction keeps Ignite up longer. A 0.5.x Flame Blast guide (seller site) says to look for 'relatively low Ignite Duration reduction'. Breakpoints on the shown number, lower is better."
+   }
+  ],
+  "Bones of Ullr": [
+   {
+    "ref": "#% increased Reservation Efficiency of Skills which create Undead Minions",
+    "key": true,
+    "good": 29,
+    "great": 30,
+    "why": "Both minion guides name Reservation Efficiency as the roll to look for; Maxroll asks for 29-30%, used as the breakpoints."
+   },
+   {
+    "ref": "#% increased Movement Speed",
+    "good": 14,
+    "great": 15,
+    "why": "Maxroll's late-game boots want 14-15% movement speed (plus runeforging and corruption for more); only one guide names it."
+   }
+  ],
+  "Cloak of Defiance": [
+   {
+    "ref": "#% increased Energy Shield",
+    "good": 85,
+    "great": 95,
+    "why": "poe-vault's Archmage guide lists 'High ES/Mana' as the first roll priority for this chest (one guide, written 0.4-era; ranges unchanged since 0.4.0). 70%/90% default of 50-100."
+   },
+   {
+    "ref": "# to maximum Mana",
+    "good": 135,
+    "great": 145,
+    "why": "poe-vault's Archmage guide lists 'High ES/Mana' as the first roll priority (one guide, 0.4-era). 70%/90% default of 100-150."
+   },
+   {
+    "ref": "#% increased Mana Regeneration Rate",
+    "good": 85,
+    "great": 95,
+    "why": "poe-vault's Archmage guide lists 'High Mana Regeneration' as the second roll priority (one guide, 0.4-era). 70%/90% default of 50-100."
+   }
+  ],
+  "Constricting Command": [
+   {
+    "ref": "Require # additional enemies to be Surrounded",
+    "good": 4,
+    "great": 4,
+    "why": "A Grenade Gemling guide uses the helmet to keep Surrounded bonuses up in small packs and boss fights. No guide breakpoint: the 70%/90% default of the 2-4 range rounds to 4 fewer."
+   }
+  ],
+  "Controlled Metamorphosis": [
+   {
+    "ref": "Only affects Passives in # Ring",
+    "why": "A guide says larger rings are worth more and Massive sells highest. The best ring still depends on which notables a build wants, and the stat has no better direction, so no thresholds. Only one guide, from 2025 (pre-0.4)."
+   }
+  ],
+  "Darkness Enthroned": [
+   {
+    "ref": "#% increased effect of Socketed Augment Items",
+    "key": true,
+    "good": 90,
+    "great": 95,
+    "why": "Odealo: aim for at least 90% (good = 90); great is the 90%-of-range default. Maxroll Grim Pillars warns total Socketed Item Effect above 99% stops Rune of the Blossom giving Spirit."
+   }
+  ],
+  "Decree of Flight": [
+   {
+    "ref": "#% faster Dodge Roll",
+    "key": true,
+    "good": 27,
+    "great": 30,
+    "why": "Maxroll's 0.5.5 guide says to aim for a high faster Dodge Roll value; a 0.5.5 forum guide asks for 30+%. great = 30 (top of 20-30, per the forum guide); good = 27 is the 70% default."
+   },
+   {
+    "ref": "Gain Guard equal to #% of missing Energy Shield for 4 seconds when you Dodge Roll",
+    "good": 17,
+    "great": 19,
+    "why": "One 0.5 forum guide (pre-0.5.5, item unchanged since) lists the 20% Guard on dodge as a defence highlight. Thresholds are the 70%/90% default of 10-20."
+   }
+  ],
+  "Duality": [
+   {
+    "ref": "#% increased Physical Damage",
+    "good": 270,
+    "great": 290,
+    "why": "A Duality guide calls physical damage one of the most important stats and sets 290-300% as near-perfect; good is the 70% default of 200-300. One guide (0.5) only."
+   },
+   {
+    "ref": "#% to Critical Damage Bonus",
+    "good": 27,
+    "great": 28,
+    "why": "Same guide puts 28-30% crit damage next to phys as the near-perfect roll; good is the 70% default of 20-30. One guide only."
+   }
+  ],
+  "Effigy of Cruelty": [
+   {
+    "ref": "Critical Hits with Spells apply # Stack of Critical Weakness",
+    "key": true,
+    "good": 2,
+    "great": 3,
+    "why": "Every guide wears it in weapon set II only to apply Critical Weakness for boss burst. No guide gives a breakpoint; the 1-3 range has three values, so 2 is good and 3 great (70%/90% default rounds both to 3). Fast-hitting Entangle reaches 20 stacks anyway."
+   }
+  ],
+  "Eshtera's Path": [
+   {
+    "ref": "#% to Fire and Cold Resistances per Equipped Item with a Lightning Resistance Modifier",
+    "good": 9,
+    "great": 10,
+    "why": "A 0.5 resistance-stacking guide uses the Sekhema rings for the two resistances they give per equipped item. It gives no breakpoint, so good/great are the 70%/90% default of the 5-10 range; only one guide."
+   }
+  ],
+  "Evergrasping Ring": [
+   {
+    "ref": "Allies in your Presence Gain #% of Damage as Extra Chaos Damage",
+    "key": true,
+    "good": 22,
+    "great": 24,
+    "why": "The reason to wear it: minions/allies deal extra Chaos damage (two Maxroll minion guides and Odealo Barya). No guide breakpoint; thresholds are the 70%/90% default of 15-25."
+   }
+  ],
+  "Forgotten Warden": [
+   {
+    "ref": "# to Deflection Rating per 50 missing Energy Shield",
+    "good": 91,
+    "great": 97,
+    "why": "Odealo names extra Deflection as one of its defensive mods and Maxroll asks for a better-rolled copy for survivability (no mod named), so only one guide is specific. 70%/90% default of 70-100."
+   },
+   {
+    "ref": "#% of Damage from Deflected Hits is taken from Damageable Companion's Life before you",
+    "good": 14,
+    "great": 15,
+    "why": "Odealo names shifting damage to the companion as one of its defensive mods; Maxroll only says better rolls help survivability. 70%/90% default of 10-15."
+   }
+  ],
+  "Fury of the King": [
+   {
+    "ref": "Skills which require Glory generate # Glory every 2 seconds",
+    "good": 4,
+    "great": 5,
+    "why": "A 0.5 Smith of Kitava guide says to get the 5 Glory per 2 seconds copy for the uber bear variant; great 5 per that guide, good 4 is the 70% default of 2-5. Only a boosting-site guide, so not key."
+   }
+  ],
+  "Hateforge": [
+   {
+    "ref": "# to Maximum Rage",
+    "good": 4,
+    "great": 8,
+    "why": "A 0.5 rage-stack Shaman guide (pre-0.5.5) names +X to maximum Rage as a required mod. Thresholds are the 70%/90% default of the -10 to 10 range."
+   }
+  ],
+  "Heart of the Well": [
+   {
+    "ref": "Gain #% of Damage as Extra Cold Damage",
+    "key": true,
+    "good": 13,
+    "great": 14,
+    "why": "Extra element is the top priority in two 0.5.5 Maxroll guides (Falling Thunder names Cold), Odealo and Timesaver. No breakpoint given; 70%/90% default of 9-15."
+   },
+   {
+    "ref": "Gain #% of Damage as Extra Fire Damage",
+    "key": true,
+    "good": 13,
+    "great": 14,
+    "why": "Maxroll: extra damage of any element first, ideally twice; Odealo recommends Extra Fire; Timesaver ranks it top tier. 70%/90% default of 9-15."
+   },
+   {
+    "ref": "Gain #% of Damage as Extra Lightning Damage",
+    "key": true,
+    "good": 13,
+    "great": 14,
+    "why": "Maxroll: extra damage of any element first; Odealo Arc Totem and Timesaver name it. 70%/90% default of 9-15."
+   },
+   {
+    "ref": "Gain #% of Damage as Extra Chaos Damage",
+    "good": 11,
+    "great": 12,
+    "why": "Only a 0.5.0 Odealo chaos build asks for it; Timesaver calls it situational. 70%/90% default of the current 7-13 range."
+   },
+   {
+    "ref": "#% increased Critical Hit Chance",
+    "key": true,
+    "good": 7,
+    "great": 8,
+    "why": "Maxroll names Crit Chance among the most useful suffixes; Timesaver puts crit mods in the top tier. 70%/90% default of 4-8."
+   },
+   {
+    "ref": "#% increased Critical Damage Bonus",
+    "key": true,
+    "good": 10,
+    "great": 11,
+    "why": "Maxroll names Critical Damage among the most useful suffixes; Timesaver: double crit with extra element is the valuable copy. 70%/90% default of 6-12."
+   },
+   {
+    "ref": "#% increased Movement Speed",
+    "key": true,
+    "good": 2,
+    "great": 2,
+    "why": "Maxroll lists Movement Speed among the best suffixes; Timesaver rates it good. Range is only 1-2, so 2 is the roll to want (70%/90% default rounds to 2)."
+   },
+   {
+    "ref": "#% increased Cooldown Recovery Rate",
+    "good": 16,
+    "great": 17,
+    "why": "Recommended by one 0.5.0 Odealo grenade guide. Thresholds are the 70%/90% default of the 10-18 prefix; the 2-3 suffix shares this ref and will grade low."
+   },
+   {
+    "ref": "#% increased Energy Shield from Equipped Body Armour",
+    "good": 54,
+    "great": 58,
+    "why": "Recommended for ES builds in two 0.5.0 Odealo guides (same host). 70%/90% default of 40-60."
+   }
+  ],
+  "Heroic Tragedy": [
+   {
+    "ref": "Remembrancing # songworthy deeds by the line of Vorana",
+    "why": "Vorana gives Black Scythe Training; the 0.5.5 Supporting Fire Tactician guide says the jewel must say Vorana and 'the number doesn't matter', so no seed thresholds. Only one guide host, so not key."
+   }
+  ],
+  "Hyrri's Ire": [
+   {
+    "ref": "Gain #% of Damage as Extra Cold Damage",
+    "good": 17,
+    "great": 19,
+    "why": "Both guides credit the armour with big damage, and Extra Cold is its only variable damage line. No guide gives a breakpoint, so this uses the 70%/90% default of the 10-20 range. Downgraded from key on review: the guides praise the armour's damage but neither names this line."
+   },
+   {
+    "ref": "# to Dexterity",
+    "good": 37,
+    "great": 39,
+    "why": "Odealo calls out the Dexterity alongside the offensive mods. No breakpoint is given, so this uses the 70%/90% default of the 30-40 range."
+   }
+  ],
+  "Ingenuity": [
+   {
+    "ref": "#% increased bonuses gained from left Equipped Ring",
+    "key": true,
+    "good": 28,
+    "great": 30,
+    "why": "This is the belt's purpose. Timesaver says only near-perfect copies (55%+ across both rings, so about 28 each) sell at a premium, and 30 + 30 is perfect."
+   },
+   {
+    "ref": "#% increased bonuses gained from right Equipped Ring",
+    "key": true,
+    "good": 28,
+    "great": 30,
+    "why": "Same as the left ring line: 55%+ combined is the premium point and 30 is the cap."
+   }
+  ],
+  "Liminal Coil": [
+   {
+    "ref": "Spell Hits Gain #% of Damage as Extra Chaos Damage per Curse on target",
+    "good": 29,
+    "great": 31,
+    "why": "Blood Mage guide: 'Try to get the maximum rolls on both Extra Damage modifiers.' Thresholds are the 70%/90% default of 23-31 (rounded up). Only one guide, written for 0.5.0, but the item has not changed since."
+   },
+   {
+    "ref": "Spell Hits Gain #% of Damage as Extra Physical Damage per Curse on target",
+    "good": 29,
+    "great": 31,
+    "why": "Same guide line as the Chaos version: max rolls on both Extra Damage modifiers. Thresholds are the 70%/90% default of 23-31 (rounded up)."
+   }
+  ],
+  "Loreweave": [
+   {
+    "ref": "#% to Quality of all Skills",
+    "good": 5,
+    "great": 7,
+    "why": "Gamerblurb calls the skill quality roll worth attention; mmoexp says 7% is needed for top value. 5 is the top of the listed 2-5 range, 7 the guide breakpoint (reached via widened ranges). Downgraded from key on review: both sources are 0.5.0-era pages (one a currency seller), no current build guide names it."
+   },
+   {
+    "ref": "Your Maximum Resistances are #%",
+    "good": 79,
+    "great": 80,
+    "why": "Gamerblurb: max resistances is the most important fixed roll and 80% is the one to want. good is the 70%/90% default of 75-80."
+   },
+   {
+    "ref": "#% increased Rarity of Items found",
+    "good": 12,
+    "great": 14,
+    "why": "Gamerblurb says the rarity roll can free other gear slots. 70%/90% default of 6-15."
+   },
+   {
+    "ref": "Enemies Chilled by your Hits can be Shattered as though Frozen",
+    "good": 1,
+    "great": 1,
+    "why": "Polcirkeln pool mod; Maxroll's 0.5.5 Twister Gemling guide says it 'supercharges your map clear'. Fixed text, no roll. Thresholds mark presence only."
+   },
+   {
+    "ref": "You have Consecrated Ground around you while stationary",
+    "good": 1,
+    "great": 1,
+    "why": "Gifts from Above pool mod; Maxroll names it as an endgame option for life regen. Fixed text. Thresholds mark presence only."
+   },
+   {
+    "ref": "Projectiles from Spells Chain +# times",
+    "good": 1,
+    "great": 1,
+    "why": "Snakepit pool mod; mmoexp calls spell projectile chain the most valuable Loreweave modifier. Fixed +1. Thresholds mark presence only."
+   },
+   {
+    "ref": "Projectiles from Spells Fork",
+    "good": 1,
+    "great": 1,
+    "why": "Snakepit pool mod; mmoexp lists fork among the valuable mods. Fixed text. Thresholds mark presence only."
+   },
+   {
+    "ref": "You gain Onslaught for # seconds on Kill",
+    "good": 4,
+    "great": 4,
+    "why": "Death Rush pool mod; mmoexp: Onslaught gives a lot of speed and damage. Fixed 4 seconds. Thresholds mark presence only."
+   },
+   {
+    "ref": "Lightning Skills Chain # times",
+    "good": 1,
+    "great": 1,
+    "why": "Levinstone pool mod; mmoexp: valuable for lightning builds. Fixed +1. Thresholds mark presence only."
+   },
+   {
+    "ref": "#% increased Spirit Reservation Efficiency of Skills",
+    "good": 9,
+    "great": 10,
+    "why": "Grip of Kulemak pool mod; mmoexp: strong for aura stacking. Thresholds are the 70%/90% default of the normal 6-10 range; widened copies can roll 0-20."
+   },
+   {
+    "ref": "Gain #% of Damage as Extra Chaos Damage",
+    "good": 14,
+    "great": 15,
+    "why": "Ming's Heart pool mod; mmoexp names extra chaos damage as useful. Thresholds are the 70%/90% default of the normal 10-15 range; widened copies can roll 0-25."
+   }
+  ],
+  "Mjölner": [
+   {
+    "ref": "# to Level of all Lightning Skills",
+    "good": 3,
+    "great": 4,
+    "why": "A Thor Mjölner guide puts Level of all Lightning Skills first among the item's rolls. Thresholds are the 70%/90% default of the 2-4 range. That guide is from patch 0.3, but the range is unchanged since 0.2.1."
+   },
+   {
+    "ref": "#% increased Physical Damage",
+    "good": 320,
+    "great": 340,
+    "why": "Listed second in the same guide's priorities (0.3-era guide). Thresholds are the 70%/90% default of 250-350. It probably matters less on the lightning-base Runemastered variant."
+   },
+   {
+    "ref": "#% increased Attack Speed",
+    "good": 17,
+    "great": 19,
+    "why": "Listed third in the same guide's priorities (0.3-era guide). Thresholds are the 70%/90% default of 10-20."
+   },
+   {
+    "ref": "#% increased Lightning Damage",
+    "good": 54,
+    "great": 58,
+    "why": "Runemastered variant 1 line. A 0.5 seller-site guide names Increased Lightning Damage as a best Rune Forge outcome. Thresholds are the 70%/90% default of 40-60."
+   },
+   {
+    "ref": "#% chance for Lightning Skills to Chain an additional time",
+    "good": 85,
+    "great": 95,
+    "why": "Runemastered variant 2 line. The same seller-site guide names Additional Chain as a best Rune Forge outcome. Thresholds are the 70%/90% default of 50-100."
+   }
+  ],
+  "Morior Invictus": [
+   {
+    "ref": "# to Spirit per Socket filled",
+    "key": true,
+    "good": 13,
+    "great": 14,
+    "why": "Price guide names Spirit as what most builds pay for and +14 as the top; a 0.5.5 Gemling build wears a 14 roll. good/great follow the 70%/90% default of the 10-14 range."
+   },
+   {
+    "ref": "# to maximum Life per Socket filled",
+    "good": 56,
+    "great": 59,
+    "why": "Price guide names max Life with Spirit as the rolls buyers pay for, with +60 as the top. Thresholds are the 70%/90% default of 45-60; only one guide."
+   },
+   {
+    "ref": "#% to all Elemental Resistances per Socket filled",
+    "good": 9,
+    "great": 10,
+    "why": "Resistances are listed among the good bonus mods, and a 0.5.5 build runs ele res per socket. 70%/90% default of the 8-10 range; the build's copy has only 8."
+   },
+   {
+    "ref": "#% increased Global Armour, Evasion and Energy Shield per Socket filled",
+    "good": 11,
+    "great": 12,
+    "why": "A 0.5.5 Gemling build pairs this with Spirit and ele res, at 12 (max). 70%/90% default of the 9-12 range; only one guide."
+   }
+  ],
+  "Nightfall": [
+   {
+    "ref": "#% increased Armour",
+    "key": true,
+    "good": 420,
+    "great": 440,
+    "why": "Two 0.5 Titan guides say to buy the highest-armour copy because the slam adds flat damage per shield Armour. No breakpoint given: 70%/90% default of 350-450. Both guides are from 0.5.0, not 0.5.5."
+   }
+  ],
+  "Olroth's Resolve": [
+   {
+    "ref": "Regenerate #% of maximum Runic Ward per second during Effect",
+    "good": 4.3,
+    "great": 4.8,
+    "why": "Guides place the 0.5 flask in Runic Ward setups, and Ward regen is its only scaling roll; no guide breakpoints, so thresholds are the 70%/90% default of 2.5-5. Downgraded from key on review: the guides tie the flask to Runic Ward builds but neither names this roll."
+   }
+  ],
+  "Rampart Raptor": [
+   {
+    "ref": "#% increased Attack Speed",
+    "good": 37,
+    "great": 39,
+    "why": "Maxroll's leveling list says the crossbow 'gives you massive attack speed' to offset the slower reload. Thresholds are the 70%/90% default of the 30-40 range; only one guide."
+   }
+  ],
+  "Redemption": [
+   {
+    "ref": "Gain 1 Explosive Rhythm every # time you use a Grenade Skill\nRemove all Explosive Rhythm on reaching 10 to gain Explosive Fervour for 10 Seconds",
+    "key": true,
+    "good": 2,
+    "great": 2,
+    "why": "Explosive Rhythm is the reason Grenade builds use this crossbow; one guide says to get the 'every 2 times' roll. Lower is better (2 beats 3), but the stat data marks it higher-is-better, so a 3 may be graded wrongly."
+   },
+   {
+    "ref": "#% increased Physical Damage",
+    "good": 370,
+    "great": 390,
+    "why": "A Grenade Gemling guide says to aim for the top of the physical damage roll. No breakpoint is given, so this uses the 70%/90% default of the 300-400 range."
+   }
+  ],
+  "Rite of Passage": [
+   {
+    "ref": "Possessed by Spirit Of The Cat for # seconds on use",
+    "key": true,
+    "good": 17,
+    "great": 19,
+    "why": "Two Maxroll 0.5.5 guides and urgametips name Cat the best and most expensive Spirit (crit, skill speed, movement speed). No guide gives a duration breakpoint, so this uses the 70%/90% default of the 10-20 range."
+   },
+   {
+    "ref": "Possessed by Spirit Of The Stag for # seconds on use",
+    "good": 17,
+    "great": 19,
+    "why": "Urgametips ranks Stag with Cat as the best for most builds; Maxroll lists it only as a cheaper substitute. Duration uses the 70%/90% default."
+   },
+   {
+    "ref": "Possessed by Spirit Of The Owl for # seconds on use",
+    "good": 17,
+    "great": 19,
+    "why": "Called the strongest plain-damage alternative (especially for Energy Shield) and a cheaper substitute for Cat. Kept at good because no guide calls it a top pick. Duration uses the 70%/90% default."
+   },
+   {
+    "ref": "Possessed by Spirit Of The Wolf for # seconds on use",
+    "good": 17,
+    "great": 19,
+    "why": "Maxroll lists it as a cheaper substitute for Cat. Duration uses the 70%/90% default."
+   }
+  ],
+  "Runeseeker's Call": [
+   {
+    "ref": "#% chance for Spell Skills to fire 2 additional Projectiles",
+    "good": 44,
+    "great": 48,
+    "why": "Runemastered outcome only; one 0.5 guide calls it the best runeforge result. Thresholds are the 70%/90% default of 30-50."
+   },
+   {
+    "ref": "#% increased Mana Regeneration Rate",
+    "good": 44,
+    "great": 48,
+    "why": "Runemastered outcome only; Mana Flare guide calls the mana-regen Runemastered base strongly desirable. Thresholds are the 70%/90% default of 30-50."
+   }
+  ],
+  "Sacred Flame": [
+   {
+    "ref": "Gain #% of Damage as Extra Fire Damage",
+    "good": 54,
+    "great": 58,
+    "why": "A 0.5.5 Twister guide names the large Damage Gained as Extra Fire as the item's value. No guide gives a breakpoint, so good/great are the 70%/90% default of 40-60."
+   }
+  ],
+  "Safrin's Resolve": [
+   {
+    "ref": "#% to Cold and Lightning Resistances per Equipped Item with a Fire Resistance Modifier",
+    "good": 9,
+    "great": 10,
+    "why": "A 0.5 resistance-stacking guide uses the Sekhema rings (it names Safrin's) for the two resistances they give per equipped item. It gives no breakpoint, so good/great are the 70%/90% default of the 5-10 range. Only one guide."
+   }
+  ],
+  "Saitha's Spear": [
+   {
+    "ref": "#% chance to Aggravate Bleeding on Hit",
+    "key": true,
+    "good": 36,
+    "great": 40,
+    "why": "Two guides name this as the roll that matters: 'should be as high as possible' and 'aim for a 40% chance on that roll'. great = the 40% target; good is the 70% default of 25-40."
+   }
+  ],
+  "Silks of Veneration": [
+   {
+    "ref": "# to Spirit",
+    "good": 44,
+    "great": 48,
+    "why": "A 0.5.5 guide picks it as a budget body armour with 'most of the important modifiers', naming Spirit for that slot. No breakpoint given; 70%/90% default of 30-50. One guide only."
+   },
+   {
+    "ref": "#% increased Energy Shield",
+    "good": 185,
+    "great": 195,
+    "why": "Same guide: the body armour is the build's 'biggest source of Energy Shield'. 70%/90% default of 150-200; legacy pre-0.4.0 copies have no such line."
+   },
+   {
+    "ref": "#% increased Energy Shield Recharge Rate",
+    "good": 44,
+    "great": 48,
+    "why": "Same guide names Recharge Rate as a wanted body armour stat. 70%/90% default of 30-50."
+   }
+  ],
+  "Skysliver": [
+   {
+    "ref": "#% increased Attack Speed",
+    "good": 26,
+    "great": 30,
+    "why": "A 0.5 Twister guide asks for Skysliver 'with maximum attack speed' (great 30); good 26 is the 70% default of 15-30. Odealo and Maxroll use it for its speed but do not name the roll."
+   }
+  ],
+  "Svalinn": [
+   {
+    "ref": "You take #% of damage from Blocked Hits",
+    "good": 6,
+    "great": 0,
+    "why": "Lower is better. A 0.5.5 Ward guide says to get the least bypassed damage from Blocked Hits; a second guide asks for 0%. great = 0 per that guide, good = 70% default of the 0-20 range. The second guide is a currency-seller page that also cites a block mod not on the current item. Downgraded from key on review: the second source is a currency-seller page that cites a mod the item no longer has."
+   },
+   {
+    "ref": "# to maximum Runic Ward",
+    "good": 85,
+    "great": 95,
+    "why": "A 0.5.5 Ward-stacker guide picks Svalinn for its Ward and ranks maximum Ward first; it does not name a roll. 70%/90% default of 50-100. Copies made before 0.5.0 have no Ward line."
+   }
+  ],
+  "Sylvan's Effigy": [
+   {
+    "ref": "#% increased Spirit",
+    "good": 68,
+    "great": 73,
+    "why": "Guides say the companion count is 'limited only by your Spirit' and that reservation matters more with this sceptre. They name Spirit, not this roll directly. 70%/90% default of the 50-75 range."
+   }
+  ],
+  "Temporalis": [
+   {
+    "ref": "Skills have # seconds to Cooldown",
+    "key": true,
+    "good": -1.7,
+    "great": -2,
+    "why": "The whole item is bought for this line; a perfect -2.00s commands a premium, and a 0.5.5 guide rates it by its up-to-2s (2.4 corrupted) Blink cooldown cut. great = the -2 perfect roll, good = 70% default of the -1 to -2 range."
+   }
+  ],
+  "The Adorned": [
+   {
+    "ref": "#% increased Effect of Jewel Socket Passive Skills\ncontaining Corrupted Magic Jewels",
+    "key": true,
+    "good": 100,
+    "great": 130,
+    "why": "This is the item's only roll, and it multiplies every corrupted Magic jewel in the tree. Guides call 100% the first desirable breakpoint (each jewel doubles) and 130%+ the chase bracket."
+   }
+  ],
+  "The Brass Dome": [
+   {
+    "ref": "#% to all Maximum Elemental Resistances",
+    "good": -2,
+    "great": -1,
+    "why": "The penalty is what buyers check: Maxroll 0.5.5 says not to use copies with -5/-4/-3%, so -2 is acceptable and -1 best. Rated good on review as an exception to the drawback rule."
+   }
+  ],
+  "The Coming Calamity": [
+   {
+    "ref": "Grants Skill: Level # Herald of Ash",
+    "good": 19,
+    "great": 20,
+    "why": "A guide says 'Get at least level 19 abilities on ... The Coming Calamity', and level 20 if the budget allows. One 0.5 guide only."
+   },
+   {
+    "ref": "Grants Skill: Level # Herald of Ice",
+    "good": 19,
+    "great": 20,
+    "why": "Same guide advice: granted Heralds at level 19, ideally 20."
+   },
+   {
+    "ref": "Grants Skill: Level # Herald of Thunder",
+    "good": 19,
+    "great": 20,
+    "why": "Same guide advice: granted Heralds at level 19, ideally 20."
+   }
+  ],
+  "The Ordained": [
+   {
+    "ref": "#% to Critical Hit Chance",
+    "good": 7.1,
+    "great": 7.7,
+    "why": "Maxroll 0.5.5 Twister guide: hard to replace 'because it has so much Critical Strike chance'. No breakpoint; 70%/90% default of +5-8%."
+   }
+  ],
+  "Trenchtimbre": [
+   {
+    "ref": "# to Level of all Minion Skills",
+    "good": 2,
+    "great": 2,
+    "why": "Both Maxroll minion guides (0.5.5) ask for a +2 Minion skill copy, the top of the 1-2 range; both are on one host, so not key."
+   }
+  ],
+  "Twisted Empyrean": [
+   {
+    "ref": "Attacks with this Weapon have Added Cold Damage equal to #% to #% of maximum Mana",
+    "good": 9.4,
+    "great": 9.8,
+    "why": "A mana-stacking guide is built around this line. Value is the average of the 6-8 min and 10-12 max (8-10), so 9.4/9.8 are the 70%/90% default; only one guide (patch 0.5, item unchanged since)."
+   }
+  ],
+  "Tyranny's Grip": [
+   {
+    "ref": "#% increased Physical Damage",
+    "good": 185,
+    "great": 195,
+    "why": "Maxroll: get a Runemastered copy 'with as much Physical Damage as you can afford' (weapon damage feeds the minions). No breakpoint given; thresholds are the 70%/90% default of 150-200. Only one guide host says it."
+   }
+  ],
+  "Undying Hate": [
+   {
+    "ref": "Glorifying the defilement of # souls in tribute to Tecrod",
+    "key": true,
+    "why": "Tecrod converts keystones to Sacrifice of Blood, which the Entangle Oracle guide wants; a price guide calls it the crowd favourite and worth more. No seed thresholds: the seed barely matters."
+   }
+  ],
+  "Ventor's Gamble": [
+   {
+    "ref": "#% increased Rarity of Items found",
+    "good": 10,
+    "great": 20,
+    "why": "Timesaver says to filter for a minimum rarity roll. Thresholds are the 70%/90% default of the explicit -25 to 25 range; the 6-15 implicit shares this ref."
+   },
+   {
+    "ref": "# to maximum Life",
+    "good": 56,
+    "great": 72,
+    "why": "Timesaver says to filter for a life floor. Thresholds are the 70%/90% default of the 0-80 range."
+   },
+   {
+    "ref": "# to Spirit",
+    "good": 14,
+    "great": 18,
+    "why": "Timesaver calls the spirit roll quietly valuable. Thresholds are the 70%/90% default of the 0-20 range."
+   },
+   {
+    "ref": "#% to Fire Resistance",
+    "good": 16,
+    "great": 32,
+    "why": "Can roll negative; Timesaver says buyers filter for positive resistances. Thresholds are the 70%/90% default of the -40 to 40 range."
+   },
+   {
+    "ref": "#% to Cold Resistance",
+    "good": 16,
+    "great": 32,
+    "why": "Can roll negative; Timesaver says buyers filter for positive resistances. Thresholds are the 70%/90% default of the -40 to 40 range."
+   },
+   {
+    "ref": "#% to Lightning Resistance",
+    "good": 16,
+    "great": 32,
+    "why": "Can roll negative; Timesaver says buyers filter for positive resistances. Thresholds are the 70%/90% default of the -40 to 40 range."
+   }
+  ],
+  "Zaida's Longevity": [
+   {
+    "ref": "#% to Fire and Lightning Resistances per Equipped Item with a Cold Resistance Modifier",
+    "good": 9,
+    "great": 10,
+    "why": "A 0.5 resistance-stacking guide uses the Sekhema rings (it names Zaida's Longevity) for the two resistances they give per equipped item. It gives no breakpoint, so good/great are the 70%/90% default of the 5-10 range. Only one guide."
+   }
+  ]
+ }
+}
