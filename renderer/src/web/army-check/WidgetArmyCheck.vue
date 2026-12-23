@@ -237,15 +237,10 @@
               ></span
             >
             <span
-              :class="
-                suggestion.wins < suggestion.scenarios
-                  ? 'text-red-400'
-                  : 'text-green-400'
-              "
-              :title="t(':wins_hint')"
-              >{{
-                t(":wins", { n: suggestion.wins, total: suggestion.scenarios })
-              }}</span
+              v-if="suggestion.wins < suggestion.scenarios"
+              class="text-red-400"
+              :title="t(':may_lose_hint')"
+              >{{ t(":may_lose") }}</span
             >
             <span class="text-gray-300" :title="t(':losses_hint')">{{
               t(":losses", lossPercents)
