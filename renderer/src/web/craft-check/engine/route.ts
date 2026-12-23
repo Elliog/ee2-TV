@@ -9,7 +9,13 @@ import {
   poolOf,
   rollable,
 } from "./engine";
-import { BLOODVIALS, LORDS, bloodforged, type Action } from "./actions";
+import {
+  BLOODVIALS,
+  LORDS,
+  allSources,
+  bloodforged,
+  type Action,
+} from "./actions";
 import type { Affix, Dataset, Item, ItemMod, ModDef } from "./types";
 
 /**
@@ -20,7 +26,7 @@ import type { Affix, Dataset, Item, ItemMod, ModDef } from "./types";
  * lowest "average cost to finish from here" is picked (stochastic shortest path).
  * The result is an average: a single try can end up much cheaper or much more expensive.
  */
-export interface Use {
+interface Use {
   action: Action;
   omens: string[];
   /** How many to use before revealing: Forgemarks go on together. */
@@ -28,13 +34,15 @@ export interface Use {
 }
 export interface Stage {
   /** null: drop the item, get a new white base. */
-  use: Use | null;
+  use: { name: string; omens: string[]; times: number } | null;
   /** Chance to get to the next step with one use; 1: certain. */
   hit: number;
   /** Targets expected to be on the item after this use. */
   have: ModDef[];
 }
 export interface Route {
+  /** To socket before anything else; their price is part of the cost. */
+  runes: string[];
   /** Average cost to finish, in Exalted. */ cost: number;
   stages: Stage[];
 }
@@ -49,6 +57,8 @@ interface State {
   crafted: boolean;
   /** What is Fractured: 0 nothing, i + 1 the target i, LOCKED_JUNK + side a useless mod. */
   f: number;
+  /** The rune for one more suffix is in. */
+  rune: boolean;
 }
 type Dist = [p: number, s: State][];
 interface Info {
@@ -66,8 +76,9 @@ const bits = (n: number) => {
 export const fits = (def: ModDef | null, t: ModDef) =>
   !!def && family(def) === family(t) && def.l >= t.l;
 const DEAD = -1;
-/** Over the six targets. */
-const LOCKED_JUNK = 7;
+/** The most the state of the planner has room for. */
+export const MAX_TARGETS = 7;
+const LOCKED_JUNK = MAX_TARGETS + 1;
 /** What each click and each new base is worth as effort, in Exalted: so it doesn't suggest a thousand tries to save a few Exalted. Not part of the cost that is shown. */
 const EFFORT = 0.5;
 const FETCH = 1.5;
@@ -117,6 +128,8 @@ class Model {
     targets: ModDef[],
     actions: Action[],
     price: PriceOf,
+    /** Rune for one more suffix, to socket once the others are full. */
+    private readonly suffixRune: string | null,
   ) {
     this.ds = ds;
     this.item = item;
@@ -176,7 +189,7 @@ class Model {
     return s.r === 2
       ? this.extra.reduce(
           (c, x, i) => (x && x[0] === a && (s.had >> i) & 1 ? c + x[1] : c),
-          this.cap[a]!,
+          this.cap[a]! + Number(s.rune && a === 1),
         )
       : s.r === 1
         ? Math.min(1, this.cap[a]!)
@@ -555,6 +568,16 @@ class Model {
   /** Forgemarks take the place of useless mods, then all become Fractured mods at the Reforging Bench. */
   forge(s: State, min: number, counts: readonly [number, number]): Dist | null {
     if (!this.markable(s) || counts.some((n, a) => n > s.j[a]!)) return null;
+    const missing = [0, 1].map(
+      (a) =>
+        this.side.filter((side, i) => side === a && !((s.had >> i) & 1)).length,
+    );
+    // Nothing to win on a side, or several that can't finish the item.
+    const several = counts[0] + counts[1] > 1;
+    if (
+      counts.some((n, a) => (n && !missing[a]) || (several && n < missing[a]!))
+    )
+      return null;
     let start = s;
     const sides = counts.flatMap((n, a) => Array<number>(n).fill(a));
     for (const a of sides) start = this.pickOff(start, a);
@@ -564,7 +587,7 @@ class Model {
         dist.flatMap(([p, x]) => (x ? this.forgeOne(x, p, min, a) : [[p, x]])),
       );
     // The state keeps track of a single Fractured mod: several count only when they finish the item.
-    return sides.length === 1
+    return !several
       ? dist
       : dist.map(([p, x]) => [
           p,
@@ -690,6 +713,12 @@ class Model {
         return d.length ? this.add(d, min(ch)) : null;
       });
     }
+    if (this.suffixRune)
+      use(this.suffixRune, [], (s) =>
+        s.r === 2 && !s.rune && !this.open(s, 1)
+          ? [[1, { ...s, rune: true }]]
+          : null,
+      );
     use("Orb of Alchemy", [], (s) => {
       if (s.r === 2) return null;
       let d: Dist = [
@@ -967,12 +996,14 @@ class Model {
 
   key(s: State): number {
     return (
-      ((((((s.r * 64 + s.had) * 64 + s.blk) * 6 + s.j[0]) * 6 + s.j[1]) * 4 +
+      (((((((s.r * 128 + s.had) * 128 + s.blk) * 6 + s.j[0]) * 6 + s.j[1]) * 4 +
         s.des) *
         2 +
         Number(s.crafted)) *
-        9 +
-      s.f
+        10 +
+        s.f) *
+        2 +
+      Number(s.rune)
     );
   }
 
@@ -986,6 +1017,7 @@ class Model {
       des: 0,
       crafted: false,
       f: 0,
+      rune: false,
     };
     for (const m of affixes(item)) {
       if (this.fixed.includes(m)) continue;
@@ -1014,7 +1046,8 @@ const merge = (d: Dist): Dist => {
   const by = new Map<string, [number, State]>();
   for (const [p, s] of d) {
     const k =
-      s && `${s.r}|${s.had}|${s.blk}|${s.j}|${s.des}|${s.crafted}|${s.f}`;
+      s &&
+      `${s.r}|${s.had}|${s.blk}|${s.j}|${s.des}|${s.crafted}|${s.f}|${s.rune}`;
     const o = by.get(k);
     if (o) o[0] += p;
     else by.set(k, [p, s]);
@@ -1214,11 +1247,16 @@ function evaluate(
 
 /**
  * Policy iteration. If base is given, the cost of dropping the item (lambda) comes out of the solution itself: a new white base + the
- * average cost from the start. If it isn't, it is a fixed penalty.
+ * average cost from the start. If it isn't, it is a fixed penalty. Starting from the moves of a nearby solution (from) saves most of the work.
  */
-function solve(g: Graph, lambda: number, base: number | null): Solution {
+function solve(
+  g: Graph,
+  lambda: number,
+  base: number | null,
+  from?: Solution | null,
+): Solution {
   const n = g.states.length;
-  const best = new Int32Array(n).fill(RESTART);
+  const best = from?.best.slice() ?? new Int32Array(n).fill(RESTART);
   const v = new Float64Array(n);
   const b = new Float64Array(n);
   const a = new Float64Array(n);
@@ -1311,8 +1349,7 @@ function holds(base: Item, targets: ModDef[]): boolean {
   return max.p >= 0 && max.s >= 0;
 }
 /** The white base to start from: the item's own, else one with the places it lacks; null if none has them. */
-function baseFor(ds: Dataset, item: Item, targets: ModDef[]): Item | null {
-  const own = white(item);
+function baseFor(ds: Dataset, own: Item, targets: ModDef[]): Item | null {
   const lake = LAKE_BASES.flatMap(([prefix, p, s]): Item[] => {
     const base = `${prefix} ${own.baseDef.k}`;
     const baseDef = ds.bases[base];
@@ -1333,20 +1370,57 @@ function baseFor(ds: Dataset, item: Item, targets: ModDef[]): Item | null {
   });
   return [own, ...lake].find((base) => holds(base, targets)) ?? null;
 }
+const ONE_MORE_SUFFIX = "+1 Suffix Modifier allowed";
+interface Socketed {
+  item: Item;
+  /** Socketed from the start: without them the item can't roll some targets. */
+  now: string[];
+  /** For one more suffix; can wait until the others are full. */
+  later: string | null;
+}
+/** Adds the runes the targets need and the item lacks. */
+function socket(ds: Dataset, item: Item, targets: ModDef[]): Socketed {
+  const sources = allSources(ds, item);
+  const needed = new Set(targets.flatMap((t) => sources.get(t)?.from ?? []));
+  const missing = Object.keys(ds.runes).filter((name) => {
+    const { line, kinds } = ds.runes[name]!;
+    return kinds.includes(item.baseDef.k) && !item.runes.includes(line);
+  });
+  const now = missing.filter((name) => needed.has(name));
+  const later = missing.find(
+    (name) => ds.runes[name]!.line === ONE_MORE_SUFFIX,
+  );
+  return {
+    item: withRunes(ds, item, now),
+    now,
+    later: later && !holds(item, targets) ? later : null,
+  };
+}
+const withRunes = (ds: Dataset, item: Item, names: string[]): Item => ({
+  ...item,
+  runes: [...item.runes, ...names.map((name) => ds.runes[name]!.line)],
+});
+/** A new white base has none of the item's runes. */
+const withoutRunes = (ds: Dataset, item: Item): Item => {
+  const lines = new Set(Object.values(ds.runes).map((r) => r.line));
+  return { ...item, runes: item.runes.filter((l) => !lines.has(l)) };
+};
 const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`);
 
 /** Average cost from a white base (with the price of the base); null if it can't be found. */
 function fromWhite(g: Graph, base: number): Solution | null {
+  let sol: Solution | null = null;
   for (let cap = 1e5; cap < 1e9; cap *= 100) {
-    const sol = solve(g, cap, base + FETCH);
+    sol = solve(g, cap, base + FETCH, sol);
     if (sol.b[0]! < 1 - 1e-9) return sol;
   }
   return null;
 }
 /** Without ever dropping the item at hand. Dropping gets a big penalty; if it is still dropped, the target can't be reached. */
 function onlyThis(g: Graph): Solution | null {
+  let sol: Solution | null = null;
   for (let cap = 1e6; cap < 1e10; cap *= 100) {
-    const sol = solve(g, cap, null);
+    sol = solve(g, cap, null, sol);
     if (sol.b[0]! < 1e-7) return sol;
   }
   return null;
@@ -1354,9 +1428,10 @@ function onlyThis(g: Graph): Solution | null {
 
 /** The best this item can do when a try can also spoil it for good. */
 function byLuck(g: Graph, worth: number | null): Solution | null {
+  let sol: Solution | null = null;
   for (const cap of [worth ?? 0, (worth ?? 0) * 10, 1e5, 1e7]) {
     if (!cap) continue;
-    const sol = solve(g, cap, null);
+    sol = solve(g, cap, null, sol);
     if (sol.best[0] !== RESTART && sol.b[0]! < 1 - 1e-9) return sol;
   }
   return null;
@@ -1400,24 +1475,37 @@ export function planRoute(
     base: null,
     better: null,
   };
-  if (!targets.length || targets.length > 6) return out;
+  if (!targets.length || targets.length > MAX_TARGETS) return out;
+  const costOf = (runes: string[]) =>
+    runes.reduce((sum, name) => sum + (price(name) ?? NaN), 0);
   let own: Graph | null = null;
-  if (!closed) {
-    const m = new Model(ds, item, targets, actions, price);
-    const sol = onlyThis((own = explore(m, m.start(), true)));
-    if (sol) out.keep = read(own, sol);
+  const mine = socket(ds, item, targets);
+  const mineCost = costOf(mine.now);
+  const readMine = (sol: Solution) => read(own!, sol, mine.now, mineCost);
+  if (!closed && !Number.isNaN(mineCost)) {
+    const m = new Model(ds, mine.item, targets, actions, price, mine.later);
+    own = explore(m, m.start(), true);
+    const sol = onlyThis(own);
+    if (sol) out.keep = readMine(sol);
   }
-  const start = baseFor(ds, item, targets);
-  if (start) {
-    out.base = start.base;
-    const m = new Model(ds, start, targets, actions, price);
+  const {
+    item: blank,
+    now,
+    later,
+  } = socket(ds, withoutRunes(ds, white(item)), targets);
+  const full = later ? withRunes(ds, blank, [later]) : blank;
+  const start = baseFor(ds, full, targets);
+  if (start) out.base = start.base;
+  if (start && !Number.isNaN(costOf(now))) {
+    const base = { ...start, runes: blank.runes };
+    const m = new Model(ds, base, targets, actions, price, later);
     const g = explore(m, m.start(), false);
-    const w = fromWhite(g, o.base);
-    if (w) out.fresh = read(g, w);
+    const w = fromWhite(g, o.base + costOf(now));
+    if (w) out.fresh = read(g, w, now);
   }
   if (own && !out.keep) {
     const sol = byLuck(own, out.fresh?.cost ?? null);
-    if (sol) out.luck = { route: read(own, sol), p: 1 - sol.b[0]! };
+    if (sol) out.luck = { route: readMine(sol), p: 1 - sol.b[0]! };
   }
   out.better =
     out.keep && (!out.fresh || out.keep.cost <= out.fresh.cost)
@@ -1429,7 +1517,7 @@ export function planRoute(
 }
 
 /** Turns the policy into readable steps along the most likely progress. */
-function read(g: Graph, sol: Solution): Route {
+function read(g: Graph, sol: Solution, runes: string[], extra = 0): Route {
   const { model, states, edges } = g;
   const stages: Stage[] = [];
   const seen = new Set<number>();
@@ -1458,12 +1546,16 @@ function read(g: Graph, sol: Solution): Route {
     const good = ahead.length ? ahead : [next];
     const hit = good.reduce((c, r) => c + r.p, 0);
     stages.push({
-      use: x.use,
+      use: {
+        name: x.use.action.name,
+        omens: x.use.omens,
+        times: x.use.times,
+      },
       hit,
       have: next.t >= 0 ? list(states[next.t]!.had) : [],
     });
     if (next.t < 0) break;
     s = next.t;
   }
-  return { cost: sol.money, stages };
+  return { runes, cost: sol.money + extra, stages };
 }

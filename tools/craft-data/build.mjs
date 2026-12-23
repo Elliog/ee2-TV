@@ -93,12 +93,12 @@ for (const [name] of pools.flatMap((p) => p.guaranteed)) {
   };
 }
 
-// Runes that let the item roll more mods: theme -> rune.
+// Runes that change which mods, or how many, the item can have.
 const runes = {};
 for (const { n, fx } of src.augments)
-  for (const line of fx.flatMap((f) => f.x)) {
-    const theme = /^Can roll (.+) modifiers$/.exec(line)?.[1];
-    if (theme) runes[theme.toLowerCase()] = n;
+  for (const { k, x } of fx) {
+    const line = x.find((l) => /^Can roll .+ modifiers$|(?:Prefix|Suffix) Modifier allowed$|additional Crafted/.test(l));
+    if (line) runes[n] = { line, kinds: k };
   }
 
 await mkdir(OUT, { recursive: true });

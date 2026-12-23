@@ -15,6 +15,8 @@ What differs from the original:
 - The planner uses Forgemarks and Bloodmarks. What a Bloodmark becomes is counted
   as permanent, like a Forgemark. When several Forgemarks go on together and don't
   finish the item, it counts as lost, so those costs can be a little too high.
+- The planner sockets the runes the targets need: "Can roll … modifiers" from the
+  start, one more suffix once the others are full. It doesn't count the sockets.
 - Gear and jewels only: no waystones, tablets, relics, flasks or charms.
 - Blocked actions return a translation key instead of a sentence.
 

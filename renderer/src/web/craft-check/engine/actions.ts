@@ -39,6 +39,7 @@ export const GROUPS = [
   "emotion",
   "abyss",
   "mark",
+  "rune",
   "other",
 ] as const;
 export type Group = (typeof GROUPS)[number];
@@ -562,6 +563,18 @@ function nextTier(ds: Dataset, item: Item, mod: ItemMod): ModDef | undefined {
   }
 }
 
+/** Runes add their line to the item; the other runes don't change its mods. */
+function runes(ds: Dataset): Action[] {
+  return Object.entries(ds.runes).map(([name, { line, kinds }]) =>
+    action({
+      name,
+      group: "rune",
+      fits: (kind) => kinds.includes(kind),
+      run: (item) => (item.runes.includes(line) ? no("rune_present") : ok({})),
+    }),
+  );
+}
+
 function others(ds: Dataset): Action[] {
   return [
     action({
@@ -598,6 +611,7 @@ export const buildActions = (ds: Dataset): Action[] => [
   ...guaranteed(ds),
   ...desecration(ds),
   ...marks(ds),
+  ...runes(ds),
   ...others(ds),
 ];
 
@@ -609,6 +623,13 @@ export interface Source {
   /** Whether the planner can aim for it. */
   plannable: boolean;
 }
+
+/** The rune that lets the item roll the mods of a theme. */
+const runeFor = (ds: Dataset, theme: string): string[] =>
+  Object.keys(ds.runes).filter(
+    (name) =>
+      ds.runes[name].line.toLowerCase() === `can roll ${theme} modifiers`,
+  );
 
 /** Every mod the base can get, whatever the currency. */
 export function allSources(ds: Dataset, item: Item): Map<ModDef, Source> {
@@ -637,7 +658,7 @@ export function allSources(ds: Dataset, item: Item): Map<ModDef, Source> {
       for (const mod of pool.bloodmark)
         if (ds.mods[mod].tags.includes(tag)) add(mod, [name]);
   for (const [theme, mods] of Object.entries(pool.unlock))
-    for (const mod of mods) add(mod, [ds.runes[theme]], false);
+    for (const mod of mods) add(mod, runeFor(ds, theme));
   for (const mod of pool.corrupted) add(mod, ["Vaal Orb"], false);
   return out;
 }

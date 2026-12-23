@@ -664,6 +664,7 @@
       "emotion": "Émotions",
       "abyss": "Os",
       "mark": "Marques",
+      "rune": "Runes",
       "other": "Autres"
     },
     "blocked": {
@@ -681,6 +682,7 @@
       "no_room": "Pas de place pour ce mod",
       "same_group": "Mod du même groupe déjà présent",
       "crafted_limit": "Limite de mods Crafted atteinte",
+      "rune_present": "Rune déjà posée",
       "already_desecrated": "Déjà un mod Desecrated",
       "has_fractured": "Déjà un mod Fractured",
       "needs_four": "Il faut 4 mods fracturables",

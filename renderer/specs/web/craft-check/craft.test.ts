@@ -379,18 +379,46 @@ describe("every mod of a base", () => {
     expect(find("reduced Poison Duration").from).toEqual(["Preserved Rib"]);
     expect(find("while Sprinting")).toMatchObject({
       from: ["Uhtred's Sidereus"],
-      plannable: false,
+      plannable: true,
     });
   });
 
   test("the plan uses a Bloodvial for a Bloodforged mod", () => {
     const { fresh } = plan([find("Cannot be Frozen").mod]);
-    expect(fresh!.stages.at(-1)!.use!.action.name).toBe("Bloodvial of Eldra");
+    expect(fresh!.stages.at(-1)!.use!.name).toBe("Bloodvial of Eldra");
   });
 
   test("two Bloodforged mods can't be on one item", () => {
     const both = ["Cannot be Frozen", "Immune to Chill"];
     expect(plan(both.map((text) => find(text).mod)).fresh).toBeNull();
+  });
+
+  test("a fourth suffix takes Serle's Triumph, once the others are full", () => {
+    const targets = ["Cold", "Fire", "Lightning", "Chaos"].map(
+      (type) => find(`to ${type} Resistance`).mod,
+    );
+    const price = (rune: number | null) => (name: string) =>
+      name === "Serle's Triumph"
+        ? rune
+        : ["Orb of Alchemy", "Exalted Orb", "Chaos Orb"].includes(name)
+          ? 1
+          : null;
+    const cost = (rune: number | null) =>
+      planRoute(ds, boots, targets, actions, price(rune), { base: 1 });
+    const { stages } = cost(50).fresh!;
+    const at = stages.findIndex(
+      (stage) => stage.use?.name === "Serle's Triumph",
+    );
+    expect(stages[at - 1].have.length).toBeLessThanOrEqual(3);
+    expect(at).toBeGreaterThan(0);
+    expect(cost(null).fresh).toBeNull();
+  });
+
+  test("a socketed rune opens the place in the simulation too", () => {
+    const rune = act("Serle's Triumph");
+    const { item: socketed } = tryAction(ds, boots, rune, new Set(), rng(1))!;
+    expect(slots(socketed, "Rare").s.max).toBe(4);
+    expect(rune.run(socketed).blocked!.key).toBe("rune_present");
   });
 
   test("the plan puts Forgemarks on together", () => {
@@ -402,7 +430,7 @@ describe("every mod of a base", () => {
       ["Orb of Alchemy", "Undying Hide"].includes(name),
     );
     const last = fresh!.stages.at(-1)!;
-    expect(last.use!.action.name).toBe("Undying Hide");
+    expect(last.use!.name).toBe("Undying Hide");
     expect(last.hit).toBeGreaterThan(0);
     expect(fresh!.cost).toBeGreaterThan(1);
   });
@@ -430,13 +458,20 @@ describe("planRoute", () => {
     }
     return mods;
   };
+  // A few currencies: with all of them, six mods take seconds on a slow machine.
+  const simple = (name: string) =>
+    /^(?:Orb of (?:Transmutation|Augmentation|Annulment)|Regal Orb|Exalted Orb|Chaos Orb)$/.test(
+      name,
+    )
+      ? 1
+      : null;
   const planFor = (prefixes: number, suffixes: number) =>
     planRoute(
       ds,
       item,
       [...wanted(prefixes, "p"), ...wanted(suffixes, "s")],
       actions,
-      () => 1,
+      simple,
       { base: 1 },
     );
 

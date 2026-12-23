@@ -157,6 +157,12 @@ export function tryAction(
       return desecrate(item, action, omens, outcome, rand);
     case "mark":
       return mark(item, action, outcome, rand);
+    case "rune":
+      return {
+        item: { ...item, runes: [...item.runes, ds.runes[action.name].line] },
+        gone: [],
+        got: [],
+      };
     case "other":
       return other(ds, item, action, rand);
   }

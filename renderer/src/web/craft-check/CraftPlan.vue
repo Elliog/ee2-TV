@@ -18,7 +18,7 @@
         type="button"
         class="rounded bg-gray-700 px-2 hover:bg-gray-600 disabled:opacity-40"
         :disabled="!targets.length || computing"
-        @click="compute"
+        @click="start"
       >
         {{ computing ? t(":computing") : t(":compute") }}
       </button>
@@ -38,6 +38,7 @@
       {{ mod.x.replace(/\n/g, " / ") }}
     </button>
 
+    <div v-if="error" class="text-red-400">{{ error }}</div>
     <div v-if="plan && !routes.length" class="text-gray-400">
       {{ t(plan.base ? ":plan_none" : ":plan_slots") }}
     </div>
@@ -50,13 +51,25 @@
         <img :src="money(r.route.cost).icon" class="h-4 w-4" />
       </div>
       <div
+        v-for="name in r.route.runes"
+        :key="name"
+        class="flex items-center gap-1 pl-2 text-gray-300"
+      >
+        <CurrencyIcon
+          :name="name"
+          :feed-icon="iconOf(name)"
+          class="h-5 w-5 shrink-0"
+        />
+        <span class="min-w-0 truncate">{{ itemByPriceName(name).name }}</span>
+      </div>
+      <div
         v-for="(stage, i) in r.route.stages"
         :key="i"
         class="flex items-center gap-1 pl-2 text-gray-300"
       >
         <template v-if="stage.use">
           <CurrencyIcon
-            v-for="name in [stage.use.action.name, ...stage.use.omens]"
+            v-for="name in [stage.use.name, ...stage.use.omens]"
             :key="name"
             :name="name"
             :feed-icon="iconOf(name)"
@@ -64,7 +77,7 @@
           />
           <span v-if="stage.use.times > 1">{{ stage.use.times }}×</span>
           <span class="min-w-0 truncate">{{
-            itemByPriceName(stage.use.action.name).name
+            itemByPriceName(stage.use.name).name
           }}</span>
           <span class="ml-auto shrink-0 text-xs text-gray-400"
             >{{ (100 * stage.hit).toFixed(1) }}%</span
@@ -84,12 +97,12 @@ import { computed, shallowRef, watch } from "vue";
 import { useI18nNs } from "@/web/i18n";
 import { itemByPriceName } from "@/web/market-prices/item-lookup";
 import CurrencyIcon from "./CurrencyIcon.vue";
-import type { Action } from "./engine/actions";
-import { planRoute, type Plan } from "./engine/route";
+import { ECHOES, type Action } from "./engine/actions";
+import { MAX_TARGETS } from "./engine/route";
 import type { Dataset, Item, ModDef } from "./engine/types";
+import { usePlanner } from "./planner";
 import type { useCurrencyPrices } from "./prices";
 import { SIDES } from "./sides";
-import { MAX_TARGETS } from "./targets";
 
 const props = defineProps<{
   ds: Dataset;
@@ -103,30 +116,21 @@ const { t } = useI18nNs("craft_check");
 const { money, iconOf, priceOf } = props.prices;
 
 const basePrice = shallowRef(1);
-const computing = shallowRef(false);
-const plan = shallowRef<Plan | null>(null);
-watch(
-  () => [props.item, props.targets, basePrice.value],
-  () => (plan.value = null),
-);
+const { plan, computing, error, compute, clear } = usePlanner();
+watch(() => [props.item, props.targets, basePrice.value], clear);
 
-function compute() {
-  computing.value = true;
-  // Blocks for a second or two with six mods: lets the button repaint first.
-  setTimeout(() => {
-    try {
-      plan.value = planRoute(
-        props.ds,
-        props.item,
-        props.targets,
-        props.actions,
-        priceOf,
-        { base: basePrice.value || 0 },
-      );
-    } finally {
-      computing.value = false;
-    }
-  }, 50);
+const names = [
+  ...new Set(props.actions.flatMap((action) => [action.name, ...action.omens])),
+  ECHOES,
+];
+function start() {
+  compute({
+    ds: props.ds,
+    item: props.item,
+    targets: props.targets,
+    prices: Object.fromEntries(names.map((name) => [name, priceOf(name)])),
+    base: basePrice.value || 0,
+  });
 }
 
 const routes = computed(() => {

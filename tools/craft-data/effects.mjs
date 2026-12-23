@@ -33,8 +33,6 @@ table.named("BaseItemType").forEach((item, row) => {
   const name = items[item];
   if (texts[row] && (name in guaranteed || CRAFTING.test(name))) effects[name] = plain(texts[row]);
 });
-for (const [theme, rune] of Object.entries(runes)) {
-  effects[rune] = `Can roll ${theme[0].toUpperCase()}${theme.slice(1)} modifiers`;
-}
+for (const [rune, { line }] of Object.entries(runes)) effects[rune] = line;
 await writeFile(new URL("effects.json", OUT), JSON.stringify(effects, null, 1) + "\n");
 console.log(`${Object.keys(effects).length} currencies`);

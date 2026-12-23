@@ -1,7 +1,5 @@
+import { MAX_TARGETS } from "./engine/route";
 import type { ModDef } from "./engine/types";
-
-/** What a Rare item holds, and the most the planner can take. */
-export const MAX_TARGETS = 6;
 
 /** Adds or removes a wanted mod, prefixes first; one per mod group, since they exclude each other. */
 export function toggleTarget(targets: ModDef[], mod: ModDef): ModDef[] {
