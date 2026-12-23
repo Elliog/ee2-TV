@@ -9,7 +9,7 @@ import {
   poolOf,
   rollable,
 } from "./engine";
-import { LORDS, type Action } from "./actions";
+import { BLOODVIALS, LORDS, bloodforged, type Action } from "./actions";
 import type { Affix, Dataset, Item, ItemMod, ModDef } from "./types";
 
 /**
@@ -23,6 +23,8 @@ import type { Affix, Dataset, Item, ItemMod, ModDef } from "./types";
 export interface Use {
   action: Action;
   omens: string[];
+  /** How many to use before revealing: Forgemarks go on together. */
+  times: number;
 }
 export interface Stage {
   /** null: drop the item, get a new white base. */
@@ -45,7 +47,8 @@ interface State {
   j: [number, number];
   /** 0 none, 1 a target, 2 a useless prefix, 3 a useless suffix. */ des: number;
   crafted: boolean;
-  /** The locked target + 1. */ f: number;
+  /** What is Fractured: 0 nothing, i + 1 the target i, LOCKED_JUNK + side a useless mod. */
+  f: number;
 }
 type Dist = [p: number, s: State][];
 interface Info {
@@ -63,9 +66,24 @@ const bits = (n: number) => {
 export const fits = (def: ModDef | null, t: ModDef) =>
   !!def && family(def) === family(t) && def.l >= t.l;
 const DEAD = -1;
+/** Over the six targets. */
+const LOCKED_JUNK = 7;
 /** What each click and each new base is worth as effort, in Exalted: so it doesn't suggest a thousand tries to save a few Exalted. Not part of the cost that is shown. */
 const EFFORT = 0.5;
 const FETCH = 1.5;
+
+/** Forgemarks put on together: [prefixes, suffixes]. */
+const FORGE_COUNTS = [
+  [1, 0],
+  [0, 1],
+  [2, 0],
+  [1, 1],
+  [0, 2],
+  [3, 0],
+  [2, 1],
+  [1, 2],
+  [0, 3],
+] as const;
 
 /** All state changes for one kind of item and one set of targets. */
 class Model {
@@ -129,6 +147,7 @@ class Model {
       [
         ...normalPool(ds, item).map(([i]) => i),
         ...pool.guaranteed.map(([, i]) => i),
+        ...pool.bloodmark,
       ].map((i) => ds.mods[i]!),
     );
     this.desOnly = targets.map((t) => ![...easy].some((m) => fits(m, t)));
@@ -260,6 +279,11 @@ class Model {
     return c;
   }
 
+  /** Useless mods that can still be removed. */
+  loose(s: State, a: number): number {
+    return s.j[a]! - Number(s.f === LOCKED_JUNK + a);
+  }
+
   junk(s: State, a: number, d: number): State {
     const j: [number, number] = [s.j[0], s.j[1]];
     j[a]! += d;
@@ -293,7 +317,7 @@ class Model {
   }
 
   dropJunk(s: State, a: number, p: number): Dist {
-    const n = s.j[a]!;
+    const n = this.loose(s, a);
     const out: Dist = [];
     if (!n) return out;
     const base = this.junk(s, a, -1);
@@ -344,7 +368,9 @@ class Model {
         t.push(i);
         n++;
       }
-    const j = [0, 1].map((a) => (!only || ix(only) === a ? s.j[a]! : 0));
+    const j = [0, 1].map((a) =>
+      !only || ix(only) === a ? this.loose(s, a) : 0,
+    );
     n += j[0]! + j[1]!;
     if (!n) return out;
     for (const i of t) out.push(...this.lose(s, i, 1 / n));
@@ -391,7 +417,8 @@ class Model {
     const t = this.targets
       .map((m, i) => [i, m.l] as const)
       .filter(([i]) => (s.had >> i) & 1 && s.f !== i + 1);
-    const n = s.j[0] + s.j[1];
+    const j = [this.loose(s, 0), this.loose(s, 1)] as const;
+    const n = j[0] + j[1];
     if (!t.length) return this.drop(s, null);
     const low = t.reduce((a, b) => (b[1] < a[1] ? b : a));
     if (!n) return this.lose(s, low[0], 1);
@@ -399,8 +426,8 @@ class Model {
     return [
       ...(p > 0
         ? [
-            ...this.dropJunk(s, 0, (p * s.j[0]) / n),
-            ...this.dropJunk(s, 1, (p * s.j[1]) / n),
+            ...this.dropJunk(s, 0, (p * j[0]) / n),
+            ...this.dropJunk(s, 1, (p * j[1]) / n),
           ]
         : []),
       ...(p < 1 ? this.lose(s, low[0], 1 - p) : []),
@@ -509,6 +536,87 @@ class Model {
     return out;
   }
 
+  /** The player takes off one useless mod of a side: first one that blocks a target. */
+  pickOff(s: State, a: number): State {
+    const next = this.junk(s, a, -1);
+    const i = this.targets.findIndex(
+      (_, n) => (s.blk >> n) & 1 && this.from[n] === a,
+    );
+    const marked = s.des === 2 + a;
+    if (marked && (i < 0 || (this.desBlk >> i) & 1)) return this.unmark(next);
+    if (i < 0) return next;
+    return {
+      ...next,
+      blk: s.blk & ~(1 << i),
+      crafted: s.crafted && !this.craftedTwin[i],
+    };
+  }
+
+  /** Forgemarks take the place of useless mods, then all become Fractured mods at the Reforging Bench. */
+  forge(s: State, min: number, counts: readonly [number, number]): Dist | null {
+    if (!this.markable(s) || counts.some((n, a) => n > s.j[a]!)) return null;
+    let start = s;
+    const sides = counts.flatMap((n, a) => Array<number>(n).fill(a));
+    for (const a of sides) start = this.pickOff(start, a);
+    let dist: Dist = [[1, start]];
+    for (const a of sides)
+      dist = merge(
+        dist.flatMap(([p, x]) => (x ? this.forgeOne(x, p, min, a) : [[p, x]])),
+      );
+    // The state keeps track of a single Fractured mod: several count only when they finish the item.
+    return sides.length === 1
+      ? dist
+      : dist.map(([p, x]) => [
+          p,
+          x && this.done(x) ? x : (null as unknown as State),
+        ]);
+  }
+
+  private forgeOne(s: State, p: number, min: number, a: number): Dist {
+    const { w, g } = this.info(min, s.had);
+    // A lower tier of a target, once locked, keeps the target out for good.
+    const lower = g.reduce(
+      (sum, n, i) =>
+        this.side[i] === a && !((s.blk >> i) & 1) ? sum + n : sum,
+      0,
+    );
+    return this.add([[p, s]], min, SIDES[a]!).flatMap(([q, next]): Dist => {
+      const got = next.had & ~s.had;
+      if (got) return [[q, { ...next, f: Math.log2(got) + 1 }]];
+      const bad = w[a] ? Math.min(q, (p * lower) / w[a]!) : 0;
+      return [
+        [q - bad, { ...next, f: LOCKED_JUNK + a }],
+        [bad, null as unknown as State],
+      ];
+    });
+  }
+
+  /** A Bloodmark takes the place of a useless suffix. Like a Forgemark, what it becomes is counted as permanent. */
+  bleed(s: State, options: ModDef[]): Dist | null {
+    if (!this.markable(s) || !s.j[1]) return null;
+    const next = this.pickOff(s, 1);
+    const taken = new Set(
+      this.targets.filter((_, i) => (s.had >> i) & 1).flatMap((t) => t.g),
+    );
+    const can = options.filter((m) => !m.g.some((g) => taken.has(g)));
+    return can.length
+      ? can.map((m): [number, State] => {
+          const i = this.targets.findIndex((t) => fits(m, t));
+          return [
+            1 / can.length,
+            i >= 0
+              ? { ...next, had: next.had | (1 << i), f: i + 1 }
+              : { ...this.junk(next, 1, 1), f: LOCKED_JUNK + 1 },
+          ];
+        })
+      : null;
+  }
+
+  /** Marks only go on a Rare item here, and never next to a Fractured mod. */
+  private markable(s: State): boolean {
+    return s.r === 2 && !s.f && !this.fixed.length;
+  }
+
   private build(actions: Action[], price: PriceOf): void {
     const { ds, item } = this;
     const by = new Map(actions.map((a) => [a.name, a]));
@@ -517,18 +625,20 @@ class Model {
       name: string,
       omens: string[],
       run: (s: State, real: ItemMod[] | null) => Dist | null,
+      times = 1,
     ) => {
       const action = by.get(name);
       const prices = [name, ...omens].map(price);
       if (
         !action ||
         prices.some((p) => p === null) ||
-        (action.min && item.ilvl < action.min)
+        (action.min && item.ilvl < action.min) ||
+        (action.maxItemLevel && item.ilvl > action.maxItemLevel)
       )
         return;
       this.uses.push({
-        use: { action, omens },
-        cost: prices.reduce<number>((s, p) => s + p!, 0),
+        use: { action, omens, times },
+        cost: times * prices.reduce<number>((s, p) => s + p!, 0),
         run,
       });
     };
@@ -754,6 +864,23 @@ class Model {
           },
         );
     }
+    for (const mark of actions.filter(
+      (x) => x.group === "mark" && x.fits(item.baseDef.k),
+    )) {
+      const vial = BLOODVIALS.find(([name]) => name === mark.name);
+      if (vial) {
+        const options = bloodforged(ds, item, vial[1]);
+        if (options.some((m) => this.targets.some((t) => fits(m, t))))
+          use(mark.name, [], (s) => this.bleed(s, options));
+      } else if (!mark.name.startsWith("Sanguar"))
+        for (const counts of FORGE_COUNTS)
+          use(
+            mark.name,
+            [],
+            (s) => this.forge(s, mark.min ?? 0, counts),
+            counts[0] + counts[1],
+          );
+    }
     const bones = actions.filter(
       (x) => x.group === "abyss" && x.fits(item.baseDef.k),
     );
@@ -832,7 +959,9 @@ class Model {
 
   removables(s: State, a: number): number {
     return (
-      this.hadOn(s, a) + s.j[a]! - (s.f && this.side[s.f - 1] === a ? 1 : 0)
+      this.hadOn(s, a) +
+      this.loose(s, a) -
+      Number(s.f > 0 && this.side[s.f - 1] === a)
     );
   }
 
@@ -842,7 +971,7 @@ class Model {
         s.des) *
         2 +
         Number(s.crafted)) *
-        8 +
+        9 +
       s.f
     );
   }
@@ -884,7 +1013,8 @@ class Model {
 const merge = (d: Dist): Dist => {
   const by = new Map<string, [number, State]>();
   for (const [p, s] of d) {
-    const k = `${s.r}|${s.had}|${s.blk}|${s.j}|${s.des}|${s.crafted}|${s.f}`;
+    const k =
+      s && `${s.r}|${s.had}|${s.blk}|${s.j}|${s.des}|${s.crafted}|${s.f}`;
     const o = by.get(k);
     if (o) o[0] += p;
     else by.set(k, [p, s]);
@@ -933,7 +1063,7 @@ function explore(model: Model, first: State, real: boolean): Graph {
         let gone: ItemMod[] | null = null;
         if (n === 0 && mods?.length) {
           const o = x.use.action.run(model.item, new Set(x.use.omens));
-          if (o.blocked) return;
+          if (o.blocked && o.blocked.key !== "pick_mod") return;
           gone = o.removes.length ? o.removes.map((r) => r.mod) : null;
         }
         const d = x.run(s, gone);

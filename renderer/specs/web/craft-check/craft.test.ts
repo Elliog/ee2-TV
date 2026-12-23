@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import {
   ECHOES,
+  allSources,
   buildActions,
   type Action,
 } from "@/web/craft-check/engine/actions";
@@ -347,6 +348,64 @@ test("wanted mods list prefixes first, in the order they were picked", () => {
   ];
   const targets = picked.reduce<ModDef[]>(toggleTarget, []);
   expect(targets.map((m) => m.id)).toEqual(["b", "d", "a", "c"]);
+});
+
+describe("every mod of a base", () => {
+  const boots = read(
+    copy(
+      "Item Class: Boots",
+      "Rarity: Normal",
+      "Rough Greaves",
+      "--------",
+      "Item Level: 82",
+    ),
+  );
+  const sources = allSources(ds, boots);
+  const find = (text: string) => {
+    const mod = [...sources.keys()].find((m) => m.t && m.x.includes(text))!;
+    return { mod, ...sources.get(mod)! };
+  };
+  const plan = (
+    targets: ModDef[],
+    free: (name: string) => boolean = () => true,
+  ) =>
+    planRoute(ds, boots, targets, actions, (n) => (free(n) ? 1 : null), {
+      base: 1,
+    });
+
+  test("names the currencies that give it", () => {
+    expect(find("35% increased Movement Speed").from).toEqual([]);
+    expect(find("Cannot be Frozen").from).toEqual(["Bloodvial of Eldra"]);
+    expect(find("reduced Poison Duration").from).toEqual(["Preserved Rib"]);
+    expect(find("while Sprinting")).toMatchObject({
+      from: ["Uhtred's Sidereus"],
+      plannable: false,
+    });
+  });
+
+  test("the plan uses a Bloodvial for a Bloodforged mod", () => {
+    const { fresh } = plan([find("Cannot be Frozen").mod]);
+    expect(fresh!.stages.at(-1)!.use!.action.name).toBe("Bloodvial of Eldra");
+  });
+
+  test("two Bloodforged mods can't be on one item", () => {
+    const both = ["Cannot be Frozen", "Immune to Chill"];
+    expect(plan(both.map((text) => find(text).mod)).fresh).toBeNull();
+  });
+
+  test("the plan puts Forgemarks on together", () => {
+    const targets = [
+      find("35% increased Movement Speed").mod,
+      find("to maximum Life").mod,
+    ];
+    const { fresh } = plan(targets, (name) =>
+      ["Orb of Alchemy", "Undying Hide"].includes(name),
+    );
+    const last = fresh!.stages.at(-1)!;
+    expect(last.use!.action.name).toBe("Undying Hide");
+    expect(last.hit).toBeGreaterThan(0);
+    expect(fresh!.cost).toBeGreaterThan(1);
+  });
 });
 
 describe("planRoute", () => {

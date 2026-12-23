@@ -62,6 +62,7 @@
             :feed-icon="iconOf(name)"
             class="h-5 w-5 shrink-0"
           />
+          <span v-if="stage.use.times > 1">{{ stage.use.times }}×</span>
           <span class="min-w-0 truncate">{{
             itemByPriceName(stage.use.action.name).name
           }}</span>

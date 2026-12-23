@@ -687,8 +687,9 @@
       "no_result": "Aucun mod possible",
       "pick_mod": "Clique le mod à remplacer"
     },
+    "all_mods": "Tous les mods",
+    "corruption": "Corruption (Vaal Orb)",
     "results": "Mods possibles",
-    "pool": "Mods de cette base",
     "options": "Résultats (chances inconnues)",
     "sure": "Garanti (un seul de ces mods)",
     "filter": "Filtrer",
@@ -704,7 +705,7 @@
     "plan_keep": "Avec cet objet",
     "plan_fresh": "Depuis une base blanche ({base})",
     "plan_luck": "{p} % de chances de réussir avec cet objet",
-    "plan_average": "Coût moyen, échecs et recommencements compris, sans les marques. % : chance de passer à l'étape suivante.",
+    "plan_average": "Coût moyen, échecs et recommencements compris. % : chance de passer à l'étape suivante.",
     "base_price": "Base (ex)",
     "new_base": "Repartir d'une base blanche"
   },

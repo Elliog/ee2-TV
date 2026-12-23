@@ -180,6 +180,9 @@
         :item="item"
         :outcome="outcome"
         :targets="targets"
+        :all="allMods"
+        :icon-of="iconOf"
+        @all="allMods = $event"
         @target="targets = toggleTarget(targets, $event)"
       />
       <CraftPlan
@@ -248,6 +251,8 @@ const shown = computed(() => actions.filter((a) => a.group === group.value));
 const omens = shallowRef<ReadonlySet<string>>(new Set());
 const chosen = shallowRef<ItemMod | null>(null);
 const targets = shallowRef<ModDef[]>([]);
+/** Until a currency is picked, the list shows everything the base can get. */
+const allMods = shallowRef(true);
 
 const pickable = computed(() => action.value.choices?.(item.value) ?? []);
 const outcome = computed(() =>
@@ -275,6 +280,7 @@ function select(a: Action) {
   action.value = a;
   omens.value = new Set();
   chosen.value = null;
+  allMods.value = false;
 }
 
 /** One omen per side and one lord at a time: the game uses a single one of each. */

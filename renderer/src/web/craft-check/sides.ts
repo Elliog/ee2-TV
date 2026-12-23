@@ -13,3 +13,11 @@ export const SIDES = [
     edge: "border-orange-600",
   },
 ] as const;
+
+/** What a Vaal Orb adds is neither a prefix nor a suffix. */
+export const CORRUPTION = {
+  id: null,
+  label: ":corruption",
+  text: "text-red-400",
+  edge: "border-red-700",
+} as const;

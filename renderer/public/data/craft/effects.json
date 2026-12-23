@@ -261,5 +261,11 @@
  "Bloodvial of Komaki": "Applies a Bloodmark in place of a suffix modifier of your choice on a Weapon",
  "Bloodvial of Eldra": "Applies a Bloodmark in place of a suffix modifier of your choice on an Armour Item",
  "Bloodvial of Rithva": "Applies a Bloodmark in place of a suffix modifier of your choice on an Amulet or Ring",
- "Bloodvial of Sevira": "Applies a Bloodmark in place of a suffix modifier of your choice on an Amulet or Belt"
+ "Bloodvial of Sevira": "Applies a Bloodmark in place of a suffix modifier of your choice on an Amulet or Belt",
+ "Vorana's Carnage": "Can roll Berserking modifiers",
+ "Katla's Gloom": "Can roll Decay modifiers",
+ "Thrud's Might": "Can roll Destruction modifiers",
+ "Kolr's Hunt": "Can roll Marksman modifiers",
+ "Medved's Tending": "Can roll Soul modifiers",
+ "Uhtred's Sidereus": "Can roll Chronomancy modifiers"
 }

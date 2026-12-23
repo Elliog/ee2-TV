@@ -14,7 +14,7 @@ const CRAFTING =
 const [flag, steam] = process.argv.slice(2);
 if (flag !== "--steam" || !steam) throw new Error("usage: node effects.mjs --steam <Path of Exile 2 folder>");
 
-const { guaranteed } = JSON.parse(await readFile(new URL("craft.json", OUT), "utf8"));
+const { guaranteed, runes } = JSON.parse(await readFile(new URL("craft.json", OUT), "utf8"));
 const loader = await makeLoader({ steam });
 const schema = await loadSchema();
 const items = (await readTable(loader, schema, "BaseItemTypes")).named("Name");
@@ -33,5 +33,8 @@ table.named("BaseItemType").forEach((item, row) => {
   const name = items[item];
   if (texts[row] && (name in guaranteed || CRAFTING.test(name))) effects[name] = plain(texts[row]);
 });
+for (const [theme, rune] of Object.entries(runes)) {
+  effects[rune] = `Can roll ${theme[0].toUpperCase()}${theme.slice(1)} modifiers`;
+}
 await writeFile(new URL("effects.json", OUT), JSON.stringify(effects, null, 1) + "\n");
 console.log(`${Object.keys(effects).length} currencies`);

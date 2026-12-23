@@ -93,9 +93,17 @@ for (const [name] of pools.flatMap((p) => p.guaranteed)) {
   };
 }
 
+// Runes that let the item roll more mods: theme -> rune.
+const runes = {};
+for (const { n, fx } of src.augments)
+  for (const line of fx.flatMap((f) => f.x)) {
+    const theme = /^Can roll (.+) modifiers$/.exec(line)?.[1];
+    if (theme) runes[theme.toLowerCase()] = n;
+  }
+
 await mkdir(OUT, { recursive: true });
 await writeFile(
   new URL("craft.json", OUT),
-  JSON.stringify({ gameVersion: src.gameVersion, builtAt: src.builtAt, mods, pools, bases, guaranteed }) + "\n",
+  JSON.stringify({ gameVersion: src.gameVersion, builtAt: src.builtAt, mods, pools, bases, guaranteed, runes }) + "\n",
 );
 console.log(`${mods.length} mods, ${pools.length} pools, ${Object.keys(bases).length} bases`);

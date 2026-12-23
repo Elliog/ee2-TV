@@ -12,6 +12,9 @@ What differs from the original:
 - Forgemarks and Bloodmarks can be tried. The player picks the replaced mod and
   the new one stays on its side (prefix or suffix); plain Forgemarks stop at item
   level 64.
+- The planner uses Forgemarks and Bloodmarks. What a Bloodmark becomes is counted
+  as permanent, like a Forgemark. When several Forgemarks go on together and don't
+  finish the item, it counts as lost, so those costs can be a little too high.
 - Gear and jewels only: no waystones, tablets, relics, flasks or charms.
 - Blocked actions return a translation key instead of a sentence.
 

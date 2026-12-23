@@ -4,6 +4,7 @@ import {
   affixes,
   families,
   groupsOf,
+  normalPool,
   poolOf,
   rollAfterRemoval,
   rollMany,
@@ -599,3 +600,44 @@ export const buildActions = (ds: Dataset): Action[] => [
   ...marks(ds),
   ...others(ds),
 ];
+
+export interface Source {
+  /** Whether the usual orbs can roll it. */
+  orbs: boolean;
+  /** The other currencies that give it. */
+  from: string[];
+  /** Whether the planner can aim for it. */
+  plannable: boolean;
+}
+
+/** Every mod the base can get, whatever the currency. */
+export function allSources(ds: Dataset, item: Item): Map<ModDef, Source> {
+  const pool = poolOf(ds, item);
+  const kind = item.baseDef.k;
+  const out = new Map<ModDef, Source>();
+  const add = (mod: number, from: string[], plannable = true) => {
+    const known = out.get(ds.mods[mod]);
+    if (known) known.from.push(...from);
+    else out.set(ds.mods[mod], { orbs: !from.length, from, plannable });
+  };
+  for (const [mod] of normalPool(ds, item)) add(mod, []);
+  for (const [name, mod] of pool.guaranteed) add(mod, [name]);
+  const bone = desecration(ds).find(
+    (a) => a.name.startsWith("Preserved") && a.fits(kind),
+  );
+  if (bone)
+    for (const mod of pool.desecrated) {
+      const lord = LORDS.find(([name]) => ds.mods[mod].n.includes(name));
+      const omen = lord && bone.omens.includes(lord[1]) ? [lord[1]] : [];
+      add(mod, [bone.name, ...omen]);
+    }
+  for (const mod of pool.breach) add(mod, ["Altered Collarbone"]);
+  for (const [name, tag, fits] of BLOODVIALS)
+    if (fits(kind))
+      for (const mod of pool.bloodmark)
+        if (ds.mods[mod].tags.includes(tag)) add(mod, [name]);
+  for (const [theme, mods] of Object.entries(pool.unlock))
+    for (const mod of mods) add(mod, [ds.runes[theme]], false);
+  for (const mod of pool.corrupted) add(mod, ["Vaal Orb"], false);
+  return out;
+}

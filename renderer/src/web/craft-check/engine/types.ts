@@ -56,6 +56,8 @@ export interface Dataset {
   pools: Pool[];
   bases: Record<string, BaseDef>;
   guaranteed: Record<string, GuaranteedInfo>;
+  /** Theme of a "Can roll X modifiers" rune (X in lower case) -> its name. */
+  runes: Record<string, string>;
 }
 
 /** What an unrevealed mod came from; an item copy names neither the bone nor the Bloodvial (tag null). */
