@@ -1,14 +1,27 @@
 import { readFileSync } from "fs";
 import { resolve } from "path";
 import { describe, expect, it } from "vitest";
-import { atLeast, gradeItem, hasBest, MAX_SEARCH, tabletSearch, waystoneSearch } from "@/web/farm-guide/match";
+import {
+  atLeast,
+  gradeItem,
+  hasBest,
+  MAX_SEARCH,
+  tabletSearch,
+  waystoneSearch,
+} from "@/web/farm-guide/match";
 import { MODS, PROFILES } from "@/web/farm-guide/profiles";
 import { Map8Mod } from "../../Parser/items";
 
 const json = (lang: string) =>
-  JSON.parse(readFileSync(resolve(__dirname, `../../../public/data/${lang}/app_i18n.json`), "utf8")).farm_guide;
+  JSON.parse(
+    readFileSync(
+      resolve(__dirname, `../../../public/data/${lang}/app_i18n.json`),
+      "utf8",
+    ),
+  ).farm_guide;
 const byId = (id: string) => PROFILES.find((p) => p.id === id)!;
-const grade = (id: string, text: string) => gradeItem(byId(id), byId(id).waystone.min, text);
+const grade = (id: string, text: string) =>
+  gradeItem(byId(id), byId(id).waystone.min, text);
 
 const tablet = (base: string, mods: string[], rarity = "Magic", name = "") =>
   `Item Class: Tablet\nRarity: ${rarity}\n${name && name + "\n"}${base}\n--------\n10 uses remaining\n--------\n${mods.join("\n")}\n`;
@@ -25,9 +38,17 @@ describe("atLeast", () => {
 
 describe("searches", () => {
   const all = PROFILES.flatMap((p) => [
-    waystoneSearch(p, { effectiveness: 25, monsterRarity: 25, packSize: 25, dropChance: 105 }),
+    waystoneSearch(p, {
+      effectiveness: 25,
+      monsterRarity: 25,
+      packSize: 25,
+      dropChance: 105,
+    }),
     waystoneSearch(p, p.waystone.min),
-    ...p.tablets.flatMap((s) => [tabletSearch(s, false), tabletSearch(s, true)]),
+    ...p.tablets.flatMap((s) => [
+      tabletSearch(s, false),
+      tabletSearch(s, true),
+    ]),
   ]);
 
   it("fit in the game's search box", () => {
@@ -35,16 +56,25 @@ describe("searches", () => {
   });
 
   it("each modifier fragment is found in the game's own texts", () => {
-    const stats = readFileSync(resolve(__dirname, "../../../public/data/en/stats.ndjson"), "utf8");
-    const texts = [...stats.matchAll(/"(?:string|ref)": ?"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1]);
+    const stats = readFileSync(
+      resolve(__dirname, "../../../public/data/en/stats.ndjson"),
+      "utf8",
+    );
+    const texts = [
+      ...stats.matchAll(/"(?:string|ref)": ?"((?:[^"\\]|\\.)*)"/g),
+    ].map((m) => m[1]);
     for (const [mod, re] of Object.entries(MODS)) {
-      expect(texts.some((s) => new RegExp(re, "i").test(s)), mod).toBe(true);
+      expect(
+        texts.some((s) => new RegExp(re, "i").test(s)),
+        mod,
+      ).toBe(true);
     }
   });
 });
 
 describe("gradeItem", () => {
-  const depths = "Abysses in Map have 14(10-20)% increased chance to lead to an Abyssal Depths";
+  const depths =
+    "Abysses in Map have 14(10-20)% increased chance to lead to an Abyssal Depths";
   const rares = "Map has 30(25-35)% increased number of Rare Monsters";
   const rarity = "Map has 18(15-20)% increased Monster Rarity";
   const eff = "Monsters have 12(10-15)% increased Effectiveness";
@@ -57,25 +87,48 @@ describe("gradeItem", () => {
   });
 
   it("follows the user's own minimums", () => {
-    expect(gradeItem(byId("abyss_low"), { effectiveness: 27 }, Map8Mod.rawText)).toBe(null);
+    expect(
+      gradeItem(byId("abyss_low"), { effectiveness: 27 }, Map8Mod.rawText),
+    ).toBe(null);
   });
 
   it("asks for the needed modifiers, then a bonus", () => {
     expect(grade("abyss_low", tablet("Abyss Tablet", [depths]))).toBe("ok");
-    expect(grade("abyss_low", tablet("Abyss Tablet", [depths, rares]))).toBe("best");
+    expect(grade("abyss_low", tablet("Abyss Tablet", [depths, rares]))).toBe(
+      "best",
+    );
     expect(grade("abyss_mid", tablet("Abyss Tablet", [rares]))).toBe(null);
-    expect(grade("abyss_mid", tablet("Abyss Tablet", [rares, rarity]))).toBe("ok");
-    expect(grade("abyss_low", tablet("Breach Tablet", [depths, rares]))).toBe(null);
+    expect(grade("abyss_mid", tablet("Abyss Tablet", [rares, rarity]))).toBe(
+      "ok",
+    );
+    expect(grade("abyss_low", tablet("Breach Tablet", [depths, rares]))).toBe(
+      null,
+    );
   });
 
   it("does not take Breach effectiveness for monster effectiveness", () => {
     const wsq = "35(30-40)% increased Quantity of Waystones found in Map";
-    expect(grade("tablets", tablet("Irradiated Tablet", [wsq, eff]))).toBe("ok");
-    expect(grade("tablets", tablet("Irradiated Tablet", [wsq, "12% increased Effectiveness of Rare Breach Monsters in Map"]))).toBe(null);
+    expect(grade("tablets", tablet("Irradiated Tablet", [wsq, eff]))).toBe(
+      "ok",
+    );
+    expect(
+      grade(
+        "tablets",
+        tablet("Irradiated Tablet", [
+          wsq,
+          "12% increased Effectiveness of Rare Breach Monsters in Map",
+        ]),
+      ),
+    ).toBe(null);
   });
 
   it("knows the unique tablets by name", () => {
-    const text = tablet("Ritual Tablet", ["Can Reroll Favours at Ritual Altars in your Maps twice as many times"], "Unique", "Freedom of Faith");
+    const text = tablet(
+      "Ritual Tablet",
+      ["Can Reroll Favours at Ritual Altars in your Maps twice as many times"],
+      "Unique",
+      "Freedom of Faith",
+    );
     expect(grade("ritual", text)).toBe("best");
     expect(grade("abyss_high", text)).toBe(null);
   });
@@ -87,6 +140,7 @@ describe("gradeItem", () => {
 
 it.each(["en", "fr"])("%s has a text for each profile", (lang) => {
   const ids = PROFILES.map((p) => p.id).sort();
-  for (const part of ["profile", "where_to", "tips"]) expect(Object.keys(json(lang)[part]).sort()).toEqual(ids);
+  for (const part of ["profile", "where_to", "tips"])
+    expect(Object.keys(json(lang)[part]).sort()).toEqual(ids);
   expect(JSON.stringify(json(lang))).not.toMatch(/[@|]/);
 });

@@ -64,8 +64,15 @@ export interface Profile {
 }
 
 const ABYSS_EXTRAS: Mod[] = [
-  "depths", "rareMonsters", "monsterRarity", "abyssalMods", "fourAbysses",
-  "rogueExile", "abyssRares", "randomMod", "pits",
+  "depths",
+  "rareMonsters",
+  "monsterRarity",
+  "abyssalMods",
+  "fourAbysses",
+  "rogueExile",
+  "abyssRares",
+  "randomMod",
+  "pits",
 ];
 const ABYSS_TREE: Profile["atlas"] = [
   ["Balance of Power", "Ulaman"],
@@ -79,10 +86,28 @@ export const PROFILES: Profile[] = [
     waystone: { tier: 15, mods: 6, corrupted: true, min: { packSize: 20 } },
     tablets: [
       { count: 1, name: "Freedom of Faith", unique: true },
-      { count: 1, name: "Ritual Tablet", must: [["rerolls"]], good: ["omens", "deferCost", "rerollCost", "sacrificed"] },
-      { count: 2, name: "Ritual Tablet", must: [["deferCost", "rerollCost"]], good: ["omens", "sacrificed", "rerolls"] },
+      {
+        count: 1,
+        name: "Ritual Tablet",
+        must: [["rerolls"]],
+        good: ["omens", "deferCost", "rerollCost", "sacrificed"],
+      },
+      {
+        count: 2,
+        name: "Ritual Tablet",
+        must: [["deferCost", "rerollCost"]],
+        good: ["omens", "sacrificed", "rerolls"],
+      },
     ],
-    master: { name: "Jado", nodes: ["Partial Translations", "Unexpected Missions", "Mysterious Gifts", "Untold Histories"] },
+    master: {
+      name: "Jado",
+      nodes: [
+        "Partial Translations",
+        "Unexpected Missions",
+        "Mysterious Gifts",
+        "Untold Histories",
+      ],
+    },
     atlas: [
       ["History of the Precursors", "Cartography"],
       ["The Chosen Path", "Rogue Exiles"],
@@ -94,11 +119,29 @@ export const PROFILES: Profile[] = [
   },
   {
     id: "expedition",
-    waystone: { tier: 15, mods: 8, corrupted: true, min: { effectiveness: 25 } },
+    waystone: {
+      tier: 15,
+      mods: 8,
+      corrupted: true,
+      min: { effectiveness: 25 },
+    },
     tablets: [
-      { count: 3, name: "Irradiated Tablet", must: [["randomMod"]], good: ["effectiveness", "rareMonsters", "monsterRarity"] },
+      {
+        count: 3,
+        name: "Irradiated Tablet",
+        must: [["randomMod"]],
+        good: ["effectiveness", "rareMonsters", "monsterRarity"],
+      },
     ],
-    master: { name: "Doryani", nodes: ["Evolutionary Pressure", "Improved Calibration", "Volatile Connection", "Stitch the Flesh"] },
+    master: {
+      name: "Doryani",
+      nodes: [
+        "Evolutionary Pressure",
+        "Improved Calibration",
+        "Volatile Connection",
+        "Stitch the Flesh",
+      ],
+    },
     atlas: [
       ["The Journey Ahead", "Effectiveness"],
       ["Nemesis Rising", "Effectiveness"],
@@ -113,9 +156,21 @@ export const PROFILES: Profile[] = [
     id: "expedition_easy",
     waystone: { tier: 15, mods: 6, corrupted: true, min: {} },
     tablets: [
-      { count: 3, name: "Irradiated Tablet", good: ["rareMonsters", "monsterRarity", "itemRarity"] },
+      {
+        count: 3,
+        name: "Irradiated Tablet",
+        good: ["rareMonsters", "monsterRarity", "itemRarity"],
+      },
     ],
-    master: { name: "Jado", nodes: ["Partial Translations", "Unexpected Missions", "Keen Appraisal", "Secrets of the Azmeri"] },
+    master: {
+      name: "Jado",
+      nodes: [
+        "Partial Translations",
+        "Unexpected Missions",
+        "Keen Appraisal",
+        "Secrets of the Azmeri",
+      ],
+    },
     atlas: [
       ["The Journey Ahead", "Effectiveness"],
       ["Nemesis Rising", "Monster Modifiers"],
@@ -125,7 +180,15 @@ export const PROFILES: Profile[] = [
     id: "temple",
     waystone: { tier: 11, mods: 6, min: {} },
     tablets: [{ count: 4, name: "Temple Tablet", must: [["crystal"]] }],
-    master: { name: "Jado", nodes: ["Unexpected Missions", "Unforeseen Threats", "Partial Translations", "Untold Histories"] },
+    master: {
+      name: "Jado",
+      nodes: [
+        "Unexpected Missions",
+        "Unforeseen Threats",
+        "Partial Translations",
+        "Untold Histories",
+      ],
+    },
     atlas: [
       ["History of the Precursors", "Cartography"],
       ["Forest Mastery", "Lineage Gems"],
@@ -133,45 +196,114 @@ export const PROFILES: Profile[] = [
   },
   {
     id: "abyss_low",
-    waystone: { tier: 15, mods: 8, corrupted: true, min: { effectiveness: 25 } },
-    tablets: [{ count: 3, name: "Abyss Tablet", must: [["depths"]], good: ABYSS_EXTRAS.slice(1) }],
-    master: { name: "Doryani", nodes: ["Stitch the Flesh", "Improved Calibration", "Disengaged Safeties", "Hidden Patterns"] },
+    waystone: {
+      tier: 15,
+      mods: 8,
+      corrupted: true,
+      min: { effectiveness: 25 },
+    },
+    tablets: [
+      {
+        count: 3,
+        name: "Abyss Tablet",
+        must: [["depths"]],
+        good: ABYSS_EXTRAS.slice(1),
+      },
+    ],
+    master: {
+      name: "Doryani",
+      nodes: [
+        "Stitch the Flesh",
+        "Improved Calibration",
+        "Disengaged Safeties",
+        "Hidden Patterns",
+      ],
+    },
     atlas: ABYSS_TREE,
   },
   {
     id: "abyss_mid",
-    waystone: { tier: 15, mods: 8, corrupted: true, min: { monsterRarity: 30 } },
+    waystone: {
+      tier: 15,
+      mods: 8,
+      corrupted: true,
+      min: { monsterRarity: 30 },
+    },
     tablets: [
       {
         count: 3,
         name: "Abyss Tablet",
         must: [["rareMonsters"], ["monsterRarity"]],
-        good: ABYSS_EXTRAS.filter((m) => m !== "rareMonsters" && m !== "monsterRarity"),
+        good: ABYSS_EXTRAS.filter(
+          (m) => m !== "rareMonsters" && m !== "monsterRarity",
+        ),
       },
     ],
-    master: { name: "Jado", nodes: ["Secrets of the Azmeri", "Partial Translations", "Stolen Relics", "Untold Histories"] },
+    master: {
+      name: "Jado",
+      nodes: [
+        "Secrets of the Azmeri",
+        "Partial Translations",
+        "Stolen Relics",
+        "Untold Histories",
+      ],
+    },
     atlas: ABYSS_TREE,
   },
   {
     id: "abyss_high",
-    waystone: { tier: 15, mods: 8, corrupted: true, min: { monsterRarity: 30 } },
+    waystone: {
+      tier: 15,
+      mods: 8,
+      corrupted: true,
+      min: { monsterRarity: 30 },
+    },
     tablets: [
       { count: 1, name: "Unforeseen Consequences", unique: true },
       {
         count: 3,
         name: "Tablet",
         must: [["rogueExile"]],
-        good: ["itemRarity", "effectiveness", "monsterRarity", "rareMonsters", "packSize", "randomMod"],
+        good: [
+          "itemRarity",
+          "effectiveness",
+          "monsterRarity",
+          "rareMonsters",
+          "packSize",
+          "randomMod",
+        ],
       },
     ],
-    master: { name: "Hilda", nodes: ["Breeding Season", "Ancient Inscriptions", "Dangerous Game", "Gutting and Skinning"] },
-    atlas: [["History of the Precursors", "Cartography"], ["The Chosen Path", "Rogue Exiles"], ...ABYSS_TREE],
+    master: {
+      name: "Hilda",
+      nodes: [
+        "Breeding Season",
+        "Ancient Inscriptions",
+        "Dangerous Game",
+        "Gutting and Skinning",
+      ],
+    },
+    atlas: [
+      ["History of the Precursors", "Cartography"],
+      ["The Chosen Path", "Rogue Exiles"],
+      ...ABYSS_TREE,
+    ],
   },
   {
     id: "breach_hiveblood",
     waystone: { tier: 15, mods: 6, min: {} },
-    tablets: [{ count: 4, name: "Breach Tablet", must: [["hiveblood", "wombgifts"]] }],
-    master: { name: "Jado", nodes: ["Trove Seekers", "Secrets of the Azmeri", "Partial Translations", "Ancient Activations"] },
+    tablets: [
+      { count: 4, name: "Breach Tablet", must: [["hiveblood", "wombgifts"]] },
+    ],
+    master: {
+      name: "Jado",
+      nodes: [
+        "Trove Seekers",
+        "Secrets of the Azmeri",
+        "Partial Translations",
+        "Ancient Activations",
+      ],
+    },
     atlas: [
       ["History of the Precursors", "Cartography"],
       ["Breeding Program", "Ornate"],
@@ -181,10 +313,23 @@ export const PROFILES: Profile[] = [
     id: "breach_xp",
     waystone: { tier: 15, mods: 6, min: { effectiveness: 20 } },
     tablets: [
-      { count: 2, name: "Breach Tablet", must: [["stabilised"]], good: ["breachRares", "effectiveness"] },
+      {
+        count: 2,
+        name: "Breach Tablet",
+        must: [["stabilised"]],
+        good: ["breachRares", "effectiveness"],
+      },
       { count: 1, name: "Wraeclast Besieged", unique: true },
     ],
-    master: { name: "Doryani", nodes: ["Evolutionary Pressure", "Improved Calibration", "Disengaged Safeties", "Stitch the Flesh"] },
+    master: {
+      name: "Doryani",
+      nodes: [
+        "Evolutionary Pressure",
+        "Improved Calibration",
+        "Disengaged Safeties",
+        "Stitch the Flesh",
+      ],
+    },
     atlas: [
       ["The Journey Ahead", "Effectiveness"],
       ["Nemesis Rising", "Effectiveness"],
@@ -201,7 +346,13 @@ export const PROFILES: Profile[] = [
         count: 3,
         name: "Delirium Tablet",
         must: [["deliriumBoss", "splinters", "mirrorShards"]],
-        good: ["monsterRarity", "effectiveness", "itemRarity", "randomMod", "rareMonsters"],
+        good: [
+          "monsterRarity",
+          "effectiveness",
+          "itemRarity",
+          "randomMod",
+          "rareMonsters",
+        ],
       },
     ],
     master: { name: "Doryani", nodes: ["Hidden Patterns"] },
@@ -213,13 +364,25 @@ export const PROFILES: Profile[] = [
   {
     id: "delirium_200",
     waystone: { tier: 15, mods: 6, min: { monsterRarity: 45 } },
-    tablets: [{ count: 3, name: "Expedition Tablet", must: [["strongbox"]], good: ["monsterRarity", "rareMonsters"] }],
+    tablets: [
+      {
+        count: 3,
+        name: "Expedition Tablet",
+        must: [["strongbox"]],
+        good: ["monsterRarity", "rareMonsters"],
+      },
+    ],
     master: { name: "Hilda", nodes: [] },
     atlas: [["Recurring Nightmares", "Always the Same"]],
   },
   {
     id: "tablets",
-    waystone: { tier: 15, mods: 6, corrupted: true, min: { dropChance: 100, effectiveness: 29 } },
+    waystone: {
+      tier: 15,
+      mods: 6,
+      corrupted: true,
+      min: { dropChance: 100, effectiveness: 29 },
+    },
     tablets: [
       {
         count: 3,
@@ -228,7 +391,15 @@ export const PROFILES: Profile[] = [
         good: ["randomMod", "rareMonsters", "monsterRarity", "itemRarity"],
       },
     ],
-    master: { name: "Jado", nodes: ["Partial Translations", "Unexpected Missions", "Unforeseen Threats", "Keen Appraisal"] },
+    master: {
+      name: "Jado",
+      nodes: [
+        "Partial Translations",
+        "Unexpected Missions",
+        "Unforeseen Threats",
+        "Keen Appraisal",
+      ],
+    },
     atlas: [
       ["Mountain Mastery", "Tablets"],
       ["The Journey Ahead", "Effectiveness"],

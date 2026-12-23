@@ -94,7 +94,9 @@
             class="flex items-center gap-2"
           >
             <span>{{ slot.count }}×</span>
-            <span>{{ slot.name === "Tablet" ? t(":any_tablet") : slot.name }}</span>
+            <span>{{
+              slot.name === "Tablet" ? t(":any_tablet") : slot.name
+            }}</span>
             <div class="ml-auto flex gap-1">
               <button
                 v-if="hasBest(slot)"
@@ -117,7 +119,10 @@
 
         <section class="rounded bg-gray-800 p-2">
           <span class="font-semibold">{{ t(":atlas") }}</span>
-          <div class="mt-1 grid gap-x-3" style="grid-template-columns: auto 1fr">
+          <div
+            class="mt-1 grid gap-x-3"
+            style="grid-template-columns: auto 1fr"
+          >
             <span class="text-gray-400">{{ t(":where") }}</span>
             <span>{{ t(`:where_to.${profile.id}`) }}</span>
             <template v-if="profile.master">
@@ -166,8 +171,21 @@ import type { FarmGuideWidget, WidgetManager } from "../overlay/interfaces";
 import { useI18nNs } from "@/web/i18n";
 import { AppConfig } from "@/web/Config";
 import { MainProcess } from "@/web/background/IPC";
-import { PROFILES, WAYSTONE_PROPS, type Minimums, type Profile, type WaystoneProp } from "./profiles";
-import { gradeItem, hasBest, itemKind, tabletSearch, waystoneSearch, type Grade } from "./match";
+import {
+  PROFILES,
+  WAYSTONE_PROPS,
+  type Minimums,
+  type Profile,
+  type WaystoneProp,
+} from "./profiles";
+import {
+  gradeItem,
+  hasBest,
+  itemKind,
+  tabletSearch,
+  waystoneSearch,
+  type Grade,
+} from "./match";
 
 const props = defineProps<{ config: FarmGuideWidget }>();
 const wm = inject<WidgetManager>("wm")!;
@@ -219,7 +237,9 @@ function setMinimum(prop: WaystoneProp, e: Event) {
 }
 
 function setNote(e: Event) {
-  props.config.notes[profile.value.id] = (e.target as HTMLTextAreaElement).value;
+  props.config.notes[profile.value.id] = (
+    e.target as HTMLTextAreaElement
+  ).value;
 }
 
 function search(text: string) {

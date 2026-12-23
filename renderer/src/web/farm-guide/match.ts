@@ -1,4 +1,12 @@
-import { MODS, WAYSTONE_PROPS, type Minimums, type Mod, type Profile, type TabletSlot, type WaystoneProp } from "./profiles";
+import {
+  MODS,
+  WAYSTONE_PROPS,
+  type Minimums,
+  type Mod,
+  type Profile,
+  type TabletSlot,
+  type WaystoneProp,
+} from "./profiles";
 
 /** The game refuses longer searches. */
 export const MAX_SEARCH = 250;
@@ -21,12 +29,16 @@ export function atLeast(min: number): string {
 const quote = (s: string) => `"${s}"`;
 const anyOf = (mods: Mod[]) => mods.map((m) => MODS[m]).join("|");
 const minimums = (min: Minimums) =>
-  (Object.entries(min) as Array<[WaystoneProp, number]>).filter(([, v]) => v > 0);
+  (Object.entries(min) as Array<[WaystoneProp, number]>).filter(
+    ([, v]) => v > 0,
+  );
 
 export function waystoneSearch(profile: Profile, min: Minimums): string {
   return [
     `waystone \\(tier ${atLeast(profile.waystone.tier)}\\)`,
-    ...minimums(min).map(([prop, v]) => `${WAYSTONE_PROPS[prop].toLowerCase()}: \\+${atLeast(v)}%`),
+    ...minimums(min).map(
+      ([prop, v]) => `${WAYSTONE_PROPS[prop].toLowerCase()}: \\+${atLeast(v)}%`,
+    ),
   ]
     .map(quote)
     .join(" ");
@@ -46,9 +58,12 @@ export type Grade = "best" | "ok";
 
 /** The item text without the roll ranges of the detailed copy. */
 function itemLines(text: string): string[] {
-  return text
-    .split(/\r?\n/)
-    .map((l) => l.replace(/(\d)\([^)]*\)/g, "$1").replace(/ — .*$/, "").trim());
+  return text.split(/\r?\n/).map((l) =>
+    l
+      .replace(/(\d)\([^)]*\)/g, "$1")
+      .replace(/ — .*$/, "")
+      .trim(),
+  );
 }
 
 function matches(lines: string[], search: string): boolean {
@@ -62,22 +77,38 @@ export type ItemKind = "waystone" | "tablet";
 
 export function itemKind(text: string): ItemKind | null {
   if (/^.*Waystone \(Tier \d+\)/m.test(text)) return "waystone";
-  return /^Item Class: Tablets?\s*$/m.test(text) || /^.*\b(Abyss|Breach|Delirium|Expedition|Irradiated|Overseer|Ritual|Temple) Tablet\b/m.test(text)
+  return /^Item Class: Tablets?\s*$/m.test(text) ||
+    /^.*\b(Abyss|Breach|Delirium|Expedition|Irradiated|Overseer|Ritual|Temple) Tablet\b/m.test(
+      text,
+    )
     ? "tablet"
     : null;
 }
 
 /** How well an item copied from the game suits a profile. */
-export function gradeItem(profile: Profile, min: Minimums, text: string): Grade | null {
+export function gradeItem(
+  profile: Profile,
+  min: Minimums,
+  text: string,
+): Grade | null {
   const lines = itemLines(text);
   if (itemKind(text) === "waystone") {
-    return matches(lines, waystoneSearch(profile, min)) ? (minimums(min).length ? "best" : "ok") : null;
+    return matches(lines, waystoneSearch(profile, min))
+      ? minimums(min).length
+        ? "best"
+        : "ok"
+      : null;
   }
   const isUnique = /^Rarity: Unique\s*$/m.test(text);
   let grade: Grade | null = null;
   for (const slot of profile.tablets) {
-    if (Boolean(slot.unique) !== isUnique || !matches(lines, tabletSearch(slot, false))) continue;
-    if (!hasBest(slot) || matches(lines, tabletSearch(slot, true))) return "best";
+    if (
+      Boolean(slot.unique) !== isUnique ||
+      !matches(lines, tabletSearch(slot, false))
+    )
+      continue;
+    if (!hasBest(slot) || matches(lines, tabletSearch(slot, true)))
+      return "best";
     grade = "ok";
   }
   return grade;
