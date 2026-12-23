@@ -65,7 +65,7 @@ export async function initConfig() {
 
   const contents = await Host.getConfig();
   if (!contents) {
-    updateConfig(defaultConfig());
+    updateConfig(ensureTvWidgets(defaultConfig()));
     return;
   }
 
@@ -73,7 +73,7 @@ export async function initConfig() {
   try {
     config = JSON.parse(contents);
   } catch {
-    updateConfig(defaultConfig());
+    updateConfig(ensureTvWidgets(defaultConfig()));
     saveConfig({ isTemporary: true });
     return;
 
@@ -216,7 +216,8 @@ export const defaultConfig = (): Config => ({
     (widgets, { widget }) => {
       const res: widget.Widget[] = [];
       if (widget.instances === "single") {
-        res.push(widget.initInstance!());
+        // The TV widgets have none: ensureTvWidgets adds them.
+        if (widget.initInstance) res.push(widget.initInstance());
       } else if (
         widget.instances === "multi" &&
         widget.defaultInstances != null
