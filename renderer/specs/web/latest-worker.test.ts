@@ -10,6 +10,7 @@ class FakeWorker {
   postMessage(request: string) {
     this.received.push(request);
   }
+
   terminate() {
     this.terminated = true;
   }
