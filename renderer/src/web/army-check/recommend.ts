@@ -10,7 +10,13 @@ import {
   type Row,
 } from "./matchup";
 import { arrows } from "./arrows";
-import { forecast, SCENARIOS, type Forecast, type Stack } from "./battle";
+import {
+  fightingStat,
+  forecast,
+  SCENARIOS,
+  type Forecast,
+  type Stack,
+} from "./battle";
 
 export interface Pick {
   troop: Troop;
@@ -97,7 +103,8 @@ const stackPower = (e: EnemyStack) =>
 
 /** An unrecognised enemy fights like the toughest one recognised. */
 function withStandIns(enemies: EnemyStack[]): Stack[] {
-  const toughness = (t: Troop) => (t.life ?? 0) * (t.damage ?? 0);
+  const toughness = (t: Troop) =>
+    fightingStat(t, "life") * fightingStat(t, "damage");
   let toughest: Troop | null = null;
   for (const { troop } of enemies)
     if (troop && (!toughest || toughness(troop) > toughness(toughest)))

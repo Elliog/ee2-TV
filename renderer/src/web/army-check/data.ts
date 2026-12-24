@@ -9,11 +9,14 @@ export interface TroopProperty {
   description: string;
 }
 
+const RANKS = ["Regular", "Veteran", "Elite"] as const;
+type Rank = (typeof RANKS)[number];
+
 export interface Troop {
   id: string;
   name: string;
   faction: string;
-  rank: "Regular" | "Veteran" | "Elite" | string;
+  rank: Rank;
   power: number;
   life: number | null;
   damage: number | null;
@@ -79,20 +82,18 @@ export function loadConquerorsData(): Promise<ConquerorsData> {
  * (ConquerorsTroopVeterancy, 1.0.1: "50% more Life and Damage", "100% more").
  * The troop tables give the three ranks the same base values.
  */
-const RANK_FACTOR: Record<string, number> = {
+const RANK_FACTOR: Record<Rank, number> = {
   Regular: 1,
   Veteran: 1.5,
   Elite: 2,
 };
 
-export const rankFactor = (troop: Troop) => RANK_FACTOR[troop.rank] ?? 1;
+export const rankFactor = (troop: Troop) => RANK_FACTOR[troop.rank];
 
 /** A troop's Army Power, rank included. */
 export function armyPower(troop: Troop): number {
   return troop.power * rankFactor(troop);
 }
-
-const RANKS = ["Regular", "Veteran", "Elite"];
 
 /** The same troop one rank up, Elite back to Regular; null when it has no ranks. */
 export function nextRank(troops: Troop[], troop: Troop): Troop | null {

@@ -1147,6 +1147,30 @@ describe("recommendation", () => {
     });
   });
 
+  it.each([
+    ["more life", "Karui/KaruiDemolisher"],
+    ["more damage", "Vampire/StigmataAxe"],
+  ])("an unrecognised enemy is the toughest, not one with %s", (_, id) => {
+    const elite = byId.get("Factionless/VaalSavageGiantElite")!;
+    const regular = byId.get(id)!;
+    const against = (unknown: typeof elite | null) => {
+      const { front, back } = suggestArmy({
+        enemies: [
+          { troop: elite, count: 20, row: "front", column: 0 },
+          { troop: regular, count: 20, row: "front", column: 1 },
+          { troop: unknown, count: 40, row: "front", column: 2 },
+        ],
+        enemyPower: 2000,
+        requiredPower: 1300,
+        margin: 1.25,
+        pool,
+      });
+      return { front, back };
+    };
+    expect(against(null)).toEqual(against(elite));
+    expect(against(null)).not.toEqual(against(regular));
+  });
+
   it("sizes rows to reach the target and reports unknown share", () => {
     const soldier = byId.get("Ezomyte/CourtGuards/CourtGuard")!;
     const s = suggestArmy({

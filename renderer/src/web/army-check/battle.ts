@@ -11,7 +11,7 @@
 // Affixsmith (github.com/ThirstyFishX/affixsmith, MIT); the code is ours.
 // Armour comes from the monster each troop fights as: the game never shows it.
 // So do the small monsters some troops bring (Wardrum Kin above all).
-// Not modelled: healing (too weak to show in a filmed test), evasion, block, the player's own fighting, Unholy Magic immunity, the ranks.
+// Not modelled: healing (too weak to show in a filmed test), evasion, block, the player's own fighting, Unholy Magic immunity.
 import { rankFactor, type Troop } from "./data";
 import {
   damageElement,
@@ -190,8 +190,9 @@ const throughArmour = (t: Troop, element: string) =>
   element === "Physical" ? 1 - Math.min(MAX_ARMOUR, (t.armour ?? 0) / 100) : 1;
 
 /** Life or damage of one troop, its rank and the small monsters it brings included. */
-const withEscort = (t: Troop, stat: "life" | "damage") =>
-  (t[stat] ?? 0) * rankFactor(t) + (t.escort ? t.escort.count * t.escort[stat] : 0);
+export const fightingStat = (t: Troop, stat: "life" | "damage") =>
+  (t[stat] ?? 0) * rankFactor(t) +
+  (t.escort ? t.escort.count * t.escort[stat] : 0);
 
 const isGargantuan = (t: Troop) => t.tags.includes("Gargantuan");
 
@@ -226,7 +227,7 @@ export function prepareBattle(opts: {
       );
       const maxLife =
         s.count *
-        withEscort(s.troop, "life") *
+        fightingStat(s.troop, "life") *
         mods.life *
         (siphoned ? 0.5 : 1);
       const shieldless = own.stacks
@@ -241,7 +242,7 @@ export function prepareBattle(opts: {
         life: maxLife,
         hits: foe.stacks.map(
           (f, j) =>
-            withEscort(s.troop, "damage") *
+            fightingStat(s.troop, "damage") *
             mods.damage *
             throughArmour(f.troop, mods.element) *
             damageFactor(
