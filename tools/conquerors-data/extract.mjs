@@ -199,6 +199,8 @@ async function main() {
   check(byId("Factionless/VaalSavageSpearThrower")?.atlasGold === 175, "atlas gold column");
   check(soldier.properties.some((p) => p.id === "BlocksRanged"), "properties column");
   check(byId("Factionless/VaalSavageGiantElite")?.rank === "Elite", "veterancy column");
+  // the widget only knows what these three do to a troop
+  check(veterancy.join() === "Regular,Veteran,Elite", "rank list");
   const forest = missions.find((m) => m.id === "Conquerors_G1Q1_ForestOutpost");
   check(forest?.requiredPower === 42 && forest.supplies === 10, "mission power/supply columns");
   check(

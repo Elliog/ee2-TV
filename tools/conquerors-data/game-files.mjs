@@ -53,11 +53,13 @@ function headersFor(schema, name, dat) {
     offset += getHeaderLength(h, dat);
     return h;
   });
-  // A longer row is a column added at the end, not in the schema yet; the
-  // caller's sanity checks catch one inserted elsewhere.
-  if (offset > dat.rowLength) {
+  const extra = dat.rowLength - offset;
+  if (extra < 0) {
     throw new Error(`${name}: schema row length ${offset} != file ${dat.rowLength} (schema out of date?)`);
   }
+  // Usually a column a patch added at the end. One inserted earlier would shift
+  // the others, which only the caller's sanity checks can tell.
+  if (extra > 0) console.warn(`${name}: ${extra} bytes per row not in the schema, compare the output before using it`);
   return out;
 }
 
