@@ -26,4 +26,20 @@ describe("the French texts of the TV widgets", () => {
       expect(keys(en[ns]).filter((k) => !translated.has(k))).toEqual([]);
     },
   );
+
+  it("are not English sentences left as they were", () => {
+    const text = (root: unknown, path: string) =>
+      path
+        .slice(1)
+        .split(".")
+        .reduce((o, k) => (o as Record<string, unknown>)[k], root) as string;
+    const same = TV_WIDGETS.map((type) => type.replaceAll("-", "_")).flatMap(
+      (ns) =>
+        keys(en[ns])
+          .filter((k) => text(en[ns], k) === text(fr[ns], k))
+          .filter((k) => text(en[ns], k).split(" ").length > 3)
+          .map((k) => ns + k),
+    );
+    expect(same).toEqual([]);
+  });
 });

@@ -99,51 +99,54 @@ const hotkeys = computed<HotkeySchema[]>(() => {
       translationKey: "settings.delve_grid",
       config: _configModelValue(delveGridWidget, "toggleKey"),
     },
-    // One row per Expedition widget: its scan key (hotkey mode).
-    ...props.config.widgets
-      .filter((w): w is ExpeditionWidget => w.wmType === "expedition-check")
-      .map((w) => ({
-        translationKey: "expedition_check.name",
-        config: _configModelValue(w, "hotkey"),
-      })),
-    // One row per Market prices widget; the same key is also in that
-    // widget's own settings.
-    ...props.config.widgets
-      .filter((w): w is MarketPricesWidget => w.wmType === "market-prices")
-      .map((w) => ({
-        translationKey: "market_prices.name",
-        config: _configModelValue(w, "hotkey"),
-      })),
-    ...props.config.widgets
-      .filter((w): w is ArmyCheckWidget => w.wmType === "army-check")
-      .map((w) => ({
-        translationKey: "army_check.name",
-        config: _configModelValue(w, "hotkey"),
-      })),
-    ...props.config.widgets
-      .filter((w): w is CraftCheckWidget => w.wmType === "craft-check")
-      .map((w) => ({
-        translationKey: "craft_check.name",
-        config: _configModelValue(w, "hotkey"),
-      })),
-    ...props.config.widgets
-      .filter((w): w is FarmGuideWidget => w.wmType === "farm-guide")
-      .map((w) => ({
-        translationKey: "farm_guide.name",
-        config: _configModelValue(w, "hotkey"),
-      })),
-    ...props.config.widgets
-      .filter((w): w is StashValueWidget => w.wmType === "stash-value")
-      .flatMap((w) => [
-        {
-          translationKey: "stash_value.read_key",
-          config: _configModelValue(w, "readKey"),
-        },
-        {
-          translationKey: "stash_value.area_key",
-          config: _configModelValue(w, "areaKey"),
-        },
-      ]),
+    // The same keys are also on the settings page of each widget.
+    {
+      translationKey: "settings.tv_widgets",
+      items: [
+        ...props.config.widgets
+          .filter((w): w is ExpeditionWidget => w.wmType === "expedition-check")
+          .map((w) => ({
+            translationKey: "expedition_check.name",
+            config: _configModelValue(w, "hotkey"),
+          })),
+        ...props.config.widgets
+          .filter((w): w is MarketPricesWidget => w.wmType === "market-prices")
+          .map((w) => ({
+            translationKey: "market_prices.name",
+            config: _configModelValue(w, "hotkey"),
+          })),
+        ...props.config.widgets
+          .filter((w): w is ArmyCheckWidget => w.wmType === "army-check")
+          .map((w) => ({
+            translationKey: "army_check.name",
+            config: _configModelValue(w, "hotkey"),
+          })),
+        ...props.config.widgets
+          .filter((w): w is CraftCheckWidget => w.wmType === "craft-check")
+          .map((w) => ({
+            translationKey: "craft_check.name",
+            config: _configModelValue(w, "hotkey"),
+          })),
+        ...props.config.widgets
+          .filter((w): w is FarmGuideWidget => w.wmType === "farm-guide")
+          .map((w) => ({
+            translationKey: "farm_guide.name",
+            config: _configModelValue(w, "hotkey"),
+          })),
+        ...props.config.widgets
+          .filter((w): w is StashValueWidget => w.wmType === "stash-value")
+          .flatMap((w) => [
+            {
+              translationKey: "stash_value.read_key",
+              config: _configModelValue(w, "readKey"),
+            },
+            {
+              translationKey: "stash_value.area_key",
+              config: _configModelValue(w, "areaKey"),
+            },
+          ]),
+      ],
+    },
   ];
 });
 

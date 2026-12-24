@@ -39,7 +39,7 @@
       <AppTitleBar @close="cancel" :title="t('settings.title')" />
       <div class="flex min-h-0 grow">
         <div
-          class="flex flex-col gap-1 bg-gray-900 pl-2 pt-2"
+          class="flex flex-col gap-1 overflow-y-auto bg-gray-900 pl-2 pt-2"
           style="min-width: 10rem"
         >
           <template v-for="item of menuItems">
@@ -53,6 +53,12 @@
             >
               {{ item.name }}
             </button>
+            <div
+              v-else-if="item.type === 'title'"
+              class="px-2 text-xs text-gray-400"
+            >
+              {{ item.name }}
+            </div>
             <div v-else class="mx-2 border-b border-gray-800" />
           </template>
           <button
@@ -215,7 +221,8 @@ export default defineComponent({
           );
         } else {
           configClone.value = null;
-          if (selectedWmId.value != null) {
+          // The Expedition page draws a box over the game: never reopen on it.
+          if (selectedWmId.value != null || tvTypeOf(selectedComponent.value)) {
             selectedWmId.value = null;
             selectedComponent.value = SettingsHotkeys;
           }
@@ -225,9 +232,12 @@ export default defineComponent({
     );
 
     const selectedWmId = shallowRef<number | null>(null);
-    const configWidget = computed(() =>
-      configClone.value?.widgets.find((w) => w.wmId === selectedWmId.value),
-    );
+    const configWidget = computed(() => {
+      const tvType = tvTypeOf(selectedComponent.value);
+      return configClone.value?.widgets.find((w) =>
+        tvType ? w.wmType === tvType : w.wmId === selectedWmId.value,
+      );
+    });
 
     watch(
       () => props.config.wmFlags,
@@ -238,8 +248,11 @@ export default defineComponent({
         if (flagStr) {
           const _wmId = Number(flagStr.split("=")[1]);
           const _widget = wm.widgets.value.find((w) => w.wmId === _wmId)!;
-          selectedWmId.value = _wmId;
-          selectedComponent.value = menuByType(_widget.wmType)[0][0];
+          const tvSettings = TV_SETTINGS[_widget.wmType];
+          // TV widgets have their page in the main menu, the others a window of their own.
+          selectedWmId.value = tvSettings ? null : _wmId;
+          selectedComponent.value =
+            tvSettings ?? menuByType(_widget.wmType)[0][0];
           wm.setFlag(props.config.wmId, flagStr, false);
         }
       },
@@ -285,8 +298,11 @@ export default defineComponent({
 
     const menuItems = computed(() =>
       flatJoin(
-        menuByType(configWidget.value?.wmType).map((group) =>
-          group.map((component) => ({
+        menuByType(configWidget.value?.wmType).map((group) => [
+          ...(group === TV_GROUP
+            ? [{ name: t("settings.tv_widgets"), type: "title" as const }]
+            : []),
+          ...group.map((component) => ({
             name: t(component.name!),
             select() {
               selectedComponent.value = component;
@@ -294,7 +310,7 @@ export default defineComponent({
             isSelected: selectedComponent.value === component,
             type: "menu-item" as const,
           })),
-        ),
+        ]),
         () => ({ type: "separator" as const }),
       ),
     );
@@ -340,14 +356,28 @@ export default defineComponent({
   },
 });
 
-function menuByType(type?: string) {
+/** Settings page of each ee2-TV widget, in menu order. */
+const TV_SETTINGS: Record<string, Component> = {
+  "army-check": SettingsArmyCheck,
+  "craft-check": SettingsCraftCheck,
+  "expedition-check": SettingsExpedition,
+  "farm-guide": SettingsFarmGuide,
+  "market-prices": SettingsMarketPrices,
+  "stash-value": SettingsStashValue,
+};
+const TV_GROUP = Object.values(TV_SETTINGS);
+
+/** The ee2-TV widget a settings page is for, if it is for one. */
+function tvTypeOf(component: Component): string | undefined {
+  return Object.keys(TV_SETTINGS).find((k) => TV_SETTINGS[k] === component);
+}
+
+function menuByType(type?: string): Component[][] {
   switch (type) {
     case "stash-search":
       return [[SettingsStashSearch]];
     case "timer":
       return [[SettingsStopwatch]];
-    case "stash-value":
-      return [[SettingsStashValue]];
     case "item-check":
       return [[SettingsItemcheck, SettingsMaps]];
     case "price-check":
@@ -356,22 +386,13 @@ function menuByType(type?: string) {
       return [[SettingsItemSearch]];
     case "library":
       return [[SettingsLibrary]];
-    case "expedition-check":
-      return [[SettingsExpedition]];
-    case "market-prices":
-      return [[SettingsMarketPrices]];
-    case "army-check":
-      return [[SettingsArmyCheck]];
-    case "craft-check":
-      return [[SettingsCraftCheck]];
-    case "farm-guide":
-      return [[SettingsFarmGuide]];
     default:
       return [
         [SettingsHotkeys, SettingsChat],
         [SettingsGeneral],
         [SettingsPricecheck, SettingsMaps, SettingsItemcheck],
         [SettingsLeveling],
+        TV_GROUP,
         [SettingsHelp, SettingsDebug, SettingsAbout],
       ];
   }
@@ -396,7 +417,7 @@ function flatJoin<T, J>(arr: T[][], joinEl: () => J) {
   right: 0;
   margin: 0 auto;
   max-width: 50rem;
-  max-height: 38rem;
+  max-height: 44rem;
   overflow: hidden;
   @apply bg-gray-800;
   @apply rounded-b;
@@ -438,7 +459,7 @@ function flatJoin<T, J>(arr: T[][], joinEl: () => J) {
 .patronsHorizontal {
   @apply gap-1 rounded bg-gray-900 p-1;
   position: absolute;
-  top: 40rem;
+  top: 46rem;
   left: 0;
   right: 0;
   margin: 0 auto;
@@ -474,7 +495,7 @@ function flatJoin<T, J>(arr: T[][], joinEl: () => J) {
   display: flex;
   position: absolute;
   top: auto;
-  bottom: max(0px, calc((100% - 38rem) / 2 - 10rem));
+  bottom: max(0px, calc((100% - 44rem) / 2 - 10rem));
   align-items: flex-end;
   width: 100%;
   justify-content: center;
