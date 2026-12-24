@@ -1,5 +1,6 @@
 @font-face {
   font-family: "FontinSmallCaps";
+  unicode-range: U+0-7D, U+7F-10FFFF; /* its "~" looks like a minus */
   src: url("./font/Fontin-SmallCaps-Hinted.ttf") format("truetype");
 }
 @font-face {
