@@ -222,24 +222,32 @@ function oddPlaces(army: Stack[]): number {
   return cost;
 }
 
-/** Lower is better: losses, defeats, missing power, odd placements, poor matchups. */
+/**
+ * Lower is better: losses, defeats, missing power, odd placements, poor
+ * matchups. The fight can only add to the rest: an army whose rest alone
+ * reaches `limit` costs Infinity, without the slow simulation.
+ */
 function costOf(
   on: Search,
   army: Stack[],
   size: number,
   scenarios = SCENARIOS,
+  limit = Infinity,
 ): number {
   const power = powerOf(army);
   if (!power) return Infinity;
+  const rest =
+    MISSHAPEN * misshape(army, power) +
+    SHORT_PENALTY * Math.max(0, 1 - power / size) +
+    oddPlaces(army) +
+    FAVOURED * (meanMatchup(on.enemies, army) - meanMatchup(army, on.enemies));
+  if (rest >= limit) return Infinity;
   const f = simulate(on, army, scenarios);
   return (
     lostPowerOf(army, f) / power +
     (1 - f.wins / f.scenarios) +
     f.enemyLeft +
-    MISSHAPEN * misshape(army, power) +
-    SHORT_PENALTY * Math.max(0, 1 - power / size) +
-    oddPlaces(army) +
-    FAVOURED * (meanMatchup(on.enemies, army) - meanMatchup(army, on.enemies))
+    rest
   );
 }
 
@@ -310,9 +318,9 @@ function* moves(cells: Cell[], pool: Troop[]): Generator<Move> {
 
 /** Changes one thing at a time while the army gets better at this size. */
 function improve(on: Search, cells: Cell[], size: number, budget: number) {
-  const judge = () =>
-    costOf(on, fill(cells, size, on.stock), size, SEARCH_SCENARIOS);
-  let cost = judge();
+  const judge = (limit: number) =>
+    costOf(on, fill(cells, size, on.stock), size, SEARCH_SCENARIOS, limit);
+  let cost = judge(Infinity);
   let tries = 1;
   let better = true;
   while (better) {
@@ -321,7 +329,7 @@ function improve(on: Search, cells: Cell[], size: number, budget: number) {
       if (tries >= budget) return;
       change();
       tries++;
-      const c = judge();
+      const c = judge(cost);
       if (c < cost - 1e-6) {
         cost = c;
         better = true;
@@ -354,7 +362,7 @@ function unknownShare(seen: EnemyStack[], enemyPower: number): number {
   return Math.round(Math.max(0, 1 - known / enemyPower) * 100) / 100;
 }
 
-export function suggestArmy(opts: {
+export interface ArmyRequest {
   enemies: EnemyStack[];
   enemyPower: number;
   requiredPower: number | null;
@@ -367,7 +375,9 @@ export function suggestArmy(opts: {
   /** the mission requires a siege weapon: it takes a row II cell */
   siege?: boolean;
   advantages?: Advantage[];
-}): Suggestion {
+}
+
+export function suggestArmy(opts: ArmyRequest): Suggestion {
   const { available, advantages } = opts;
   const target = targetPower(opts.enemyPower, opts.requiredPower, opts.margin);
   const seen = opts.enemies.filter((e) => e.count > 0);

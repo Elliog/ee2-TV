@@ -569,6 +569,7 @@
     "loading": "Chargement des troupes…",
     "data_error": "Données des troupes non chargées : {e}",
     "reading": "Lecture des effectifs…",
+    "computing": "Calcul de l'armée…",
     "no_counts": "Aucun effectif lu",
     "count_unsure": "Lu une seule fois sur trois : vérifier dans le jeu",
     "ocr_error": "Lecture de l'écran impossible : {e}",

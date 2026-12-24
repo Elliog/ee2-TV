@@ -205,11 +205,15 @@ export const fightingStat = (t: Troop, stat: "life" | "damage") =>
   (t[stat] ?? 0) * rankFactor(t) +
   (t.escort ? t.escort.count * t.escort[stat] : 0);
 
-const isGargantuan = (t: Troop) => t.tags.includes("Gargantuan");
-
 export interface Fighter extends Stack {
   ranged: boolean;
   thrown: boolean;
+  gargantuan: boolean;
+  /** strikes row II before row I */
+  farFirst: boolean;
+  unstoppable: boolean;
+  dazesRanged: boolean;
+  dazesFrontline: boolean;
   room: number;
   maxLife: number;
   life: number;
@@ -233,6 +237,7 @@ export function prepareBattle(opts: {
   const build = (own: (typeof sides)[0], foe: (typeof sides)[0]): Fighter[] =>
     own.stacks.map((s, i) => {
       const mods = own.mods[i];
+      const gargantuan = s.troop.tags.includes("Gargantuan");
       const siphoned = foe.stacks.some(
         (f) => f.column === s.column && hasProp(f.troop, "SiphoningShot"),
       );
@@ -248,7 +253,12 @@ export function prepareBattle(opts: {
         ...s,
         ranged: s.troop.tags.includes("Ranged"),
         thrown: hasProp(s.troop, "ThrownWeapon"),
-        room: isGargantuan(s.troop) ? GARGANTUAN_ROOM : 1,
+        gargantuan,
+        farFirst: hasProp(s.troop, "TargetsBackLine"),
+        unstoppable: hasProp(s.troop, "Unstoppable"),
+        dazesRanged: hasProp(s.troop, "DazeRanged"),
+        dazesFrontline: hasProp(s.troop, "DazesFrontline"),
+        room: gargantuan ? GARGANTUAN_ROOM : 1,
         maxLife,
         life: maxLife,
         hits: foe.stacks.map(
@@ -282,12 +292,11 @@ const exposedShare = (f: Fighter, rules: Rules) =>
 
 /** Pull of a living enemy on the attacks of `s`; 0 when they cannot reach it. */
 function pull(s: Fighter, f: Fighter, covered: boolean, rules: Rules): number {
-  const farFirst = hasProp(s.troop, "TargetsBackLine");
   const exposed = covered ? exposedShare(f, rules) : 0;
-  const reachesAll = s.ranged || farFirst;
+  const reachesAll = s.ranged || s.farFirst;
   if (covered && !reachesAll && !exposed) return 0;
   const near = Math.exp(-rules.focus * Math.abs(f.column - s.column));
-  if (f.row !== (farFirst ? "front" : "back")) return near;
+  if (f.row !== (s.farFirst ? "front" : "back")) return near;
   return near * (exposed + (1 - exposed) * Math.exp(-rules.depth));
 }
 
@@ -306,14 +315,13 @@ function takeAim(own: Fighter[], foes: Fighter[], rules: Rules) {
 
 /** Share of its attacks `s` keeps under the enemy's dazes. */
 function awake(s: Fighter, foes: Fighter[], rules: Rules): number {
-  if (hasProp(s.troop, "Unstoppable")) return 1;
+  if (s.unstoppable) return 1;
   let dazers = 0;
   for (const f of foes) {
     if (!alive(f)) continue;
     const reached = s.ranged
-      ? hasProp(f.troop, "DazeRanged")
-      : hasProp(f.troop, "DazesFrontline") &&
-        Math.abs(f.column - s.column) <= 1;
+      ? f.dazesRanged
+      : f.dazesFrontline && Math.abs(f.column - s.column) <= 1;
     if (reached) dazers += standing(f);
   }
   const own = standing(s);
@@ -349,7 +357,7 @@ function strike(
     let troops = attackers(s, own, turn, rules);
     if (!troops) continue;
     troops *= awake(s, foes, rules);
-    if (isGargantuan(s.troop)) troops *= rules.sweep;
+    if (s.gargantuan) troops *= rules.sweep;
     for (let j = 0; j < foes.length; j++)
       if (s.aim[j]) dealt[j] += troops * s.aim[j] * s.hits[j];
   }

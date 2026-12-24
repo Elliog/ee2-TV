@@ -213,6 +213,8 @@
           </div>
         </div>
 
+        <div v-if="suggestError" class="text-red-400">{{ suggestError }}</div>
+        <div v-if="computing" class="text-gray-400">{{ t(":computing") }}</div>
         <!-- Suggested army: each cell faces the enemy column right above it. -->
         <div
           v-if="suggestion"
@@ -352,11 +354,12 @@ export default {
 </script>
 
 <script setup lang="ts">
-import { computed, inject, onUnmounted, shallowRef } from "vue";
+import { computed, inject, onUnmounted, shallowRef, watch } from "vue";
 import Widget from "../overlay/Widget.vue";
 import type { ArmyCheckWidget, WidgetManager } from "../overlay/interfaces";
 import { useI18nNs } from "@/web/i18n";
 import { MainProcess } from "@/web/background/IPC";
+import { useLatestWorker } from "@/web/latest-worker";
 import {
   armyPower,
   loadConquerorsData,
@@ -385,8 +388,9 @@ import { bestCounters, type EnemyStack, type Reason } from "./matchup";
 import {
   gridPower,
   lossRange,
-  suggestArmy,
+  type ArmyRequest,
   type Pick as ArmyPick,
+  type Suggestion,
 } from "./recommend";
 import { reasonChips, troopChips } from "./traits";
 import TraitIcons from "./TraitIcons.vue";
@@ -515,10 +519,23 @@ const pool = computed<Troop[]>(() => {
     : recruitable(troops);
 });
 
-const suggestion = computed(() => {
+const {
+  result: suggestion,
+  computing,
+  error: suggestError,
+  compute,
+  clear,
+} = useLatestWorker<ArmyRequest, Suggestion>(
+  () =>
+    new Worker(new URL("./suggest.worker.ts", import.meta.url), {
+      type: "module",
+    }),
+);
+/** null while no battle is shown: there is nothing to compute */
+const request = computed<ArmyRequest | null>(() => {
   const b = battle.value;
-  if (!b || !data.value) return null;
-  return suggestArmy({
+  if (!b || !data.value || mode.value !== "battle") return null;
+  return {
     enemies: stacks.value,
     enemyPower: b.enemyPower,
     requiredPower: b.requiredPower,
@@ -527,8 +544,9 @@ const suggestion = computed(() => {
     available: available.value,
     siege: b.siege,
     advantages: data.value.advantages,
-  });
+  };
 });
+watch(request, (r) => (r ? compute(r) : clear()));
 
 /** losses to expect, in steps of 5%: they are not known any closer */
 const lossPercents = computed(() => {

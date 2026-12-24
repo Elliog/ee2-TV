@@ -676,6 +676,7 @@
     "loading": "Loading troop data…",
     "data_error": "Troop data not loaded: {e}",
     "reading": "Reading troop counts…",
+    "computing": "Computing the army…",
     "no_counts": "No troop count read",
     "count_unsure": "Read once out of three: check it against the game",
     "ocr_error": "Could not read the screen: {e}",
