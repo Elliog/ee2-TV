@@ -117,6 +117,7 @@ export type IpcEvent =
   | IpcItemText
   | IpcOcrText
   | IpcExpeditionRunes
+  | IpcHotkeyBusy
   | IpcArmyCapture
   | IpcArmyGrid
   | IpcArmyPortraits
@@ -184,6 +185,19 @@ type IpcRequestOcr = Event<
     // detection work happens at all. That is the feature's stated requirement,
     // not merely an optimisation.
     detectRunes?: boolean;
+  }
+>;
+
+// A widget's hotkey was pressed and its answer takes a while: sent once with
+// `busy` true as the work starts, after any screenshot, and once with false.
+type IpcHotkeyBusy = Event<
+  "MAIN->CLIENT::hotkey-busy",
+  {
+    /** same for the start and the end of one press */
+    id: number;
+    /** widget type (wmType) */
+    widget: string;
+    busy: boolean;
   }
 >;
 

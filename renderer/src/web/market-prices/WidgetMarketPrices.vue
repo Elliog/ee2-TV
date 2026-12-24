@@ -12,7 +12,7 @@
         <span v-for="r in rates" :key="r.img" class="flex items-center gap-0.5 font-semibold">
           {{ r.text }}<img :src="r.img" class="h-5 w-5" />
         </span>
-        <span class="ml-auto text-xs text-gray-500">{{ loading ? t(":loading") : "" }}</span>
+        <span class="ml-auto text-xs text-gray-500">{{ loading && rows.length ? t(":loading") : "" }}</span>
         <CloseButton @click="wm.hide(config.wmId)" />
       </div>
 
@@ -99,8 +99,9 @@
             <i class="fa-star" :class="isFav(row.name) ? 'fas' : 'far'"></i>
           </button>
         </div>
-        <div v-if="!rows.length" class="py-2 text-sm text-gray-500">
-          {{ loading ? t(":loading") : config.category === FAV ? t(":fav_empty") : t(":empty") }}
+        <WidgetLoading v-if="!rows.length && loading" class="py-6 text-sm">{{ t(":loading") }}</WidgetLoading>
+        <div v-else-if="!rows.length" class="py-2 text-sm text-gray-500">
+          {{ config.category === FAV ? t(":fav_empty") : t(":empty") }}
         </div>
       </div>
     </div>
@@ -123,6 +124,7 @@ export default {
 import { computed, inject, onUnmounted, shallowRef, watch } from "vue";
 import CloseButton from "../overlay/CloseButton.vue";
 import Widget from "../overlay/Widget.vue";
+import WidgetLoading from "../overlay/WidgetLoading.vue";
 import type { MarketPricesWidget, WidgetManager } from "../overlay/interfaces";
 import { useI18nNs } from "@/web/i18n";
 import { MainProcess } from "@/web/background/IPC";

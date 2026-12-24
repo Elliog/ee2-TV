@@ -30,6 +30,7 @@
       "
       >{{ logs }}</pre>
     <loading-animation />
+    <hotkey-busy-sign />
     <div
       v-if="showEditingNotification"
       class="widget-default-style mx-auto mt-6 bg-blue-600 p-6 text-center text-base"
@@ -72,6 +73,8 @@ import { Widget, WidgetManager } from "./interfaces";
 import { registry } from "./widget-registry.js";
 import { AppConfig, saveConfig, pushHostConfig } from "@/web/Config";
 import LoadingAnimation from "./LoadingAnimation.vue";
+import HotkeyBusySign from "./HotkeyBusySign.vue";
+import { useHotkeyBusy } from "./hotkey-busy";
 // ---
 import { usePoeninja } from "@/web/background/Prices";
 import { useLeagues } from "@/web/background/Leagues";
@@ -83,6 +86,7 @@ type WMID = Widget["wmId"];
 export default defineComponent({
   components: {
     LoadingAnimation,
+    HotkeyBusySign,
     DevWidget,
   },
   setup() {
@@ -271,11 +275,14 @@ export default defineComponent({
       }));
     });
 
+    const busyWidget = useHotkeyBusy();
+
     const isOverlayVisible = computed(() => {
       if (!Host.isElectron) return true;
       if (active.value) return true;
       if (showEditingNotification.value) return true;
       if (AppConfig().logKeys) return true;
+      if (busyWidget.value) return true;
 
       return visibilityState.value.some((w) => w.isVisible);
     });

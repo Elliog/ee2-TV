@@ -18,9 +18,14 @@
         >
         <CloseButton class="ml-auto" @click="wm.hide(config.wmId)" />
       </div>
-      <div v-if="status" class="text-gray-400">{{ status }}</div>
+      <WidgetLoading v-if="loading" class="py-6" />
+      <div v-else-if="status" class="text-gray-400">{{ status }}</div>
       <!-- The widget is as tall as the screen allows: the rest scrolls. -->
-      <div v-if="ds && start" :key="loads" class="min-h-0 overflow-y-auto">
+      <div
+        v-if="!loading && ds && start"
+        :key="loads"
+        class="min-h-0 overflow-y-auto"
+      >
         <CraftBench :ds="ds" :start="start" @item="item = $event" />
       </div>
     </div>
@@ -43,6 +48,7 @@ export default {
 import { computed, inject, onUnmounted, shallowRef } from "vue";
 import CloseButton from "../overlay/CloseButton.vue";
 import Widget from "../overlay/Widget.vue";
+import WidgetLoading from "../overlay/WidgetLoading.vue";
 import type { CraftCheckWidget, WidgetManager } from "../overlay/interfaces";
 import { useI18nNs } from "@/web/i18n";
 import { MainProcess } from "@/web/background/IPC";
@@ -69,6 +75,8 @@ const start = shallowRef<Item | null>(null);
 const item = shallowRef<Item | null>(null);
 /** Counts the items read: each one gets a new bench. */
 const loads = shallowRef(0);
+/** The first item waits for the craft data. */
+const loading = shallowRef(false);
 const error = shallowRef<{ data: string } | { item: ParseError } | null>(null);
 
 const status = computed(() => {
@@ -80,11 +88,14 @@ const status = computed(() => {
 
 async function open(text: string) {
   queuePricesFetch();
+  loading.value = !ds.value;
   try {
     ds.value = await loadCraftData();
   } catch (e) {
     error.value = { data: String(e) };
     return;
+  } finally {
+    loading.value = false;
   }
   const result = parseItem(ds.value, text);
   const read = "item" in result ? result.item : null;

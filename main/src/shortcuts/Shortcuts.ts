@@ -25,6 +25,9 @@ const UiohookToName = Object.fromEntries(
   Object.entries(UiohookKey).map(([k, v]) => [v, k]),
 );
 
+/** Copy-item actions that open an ee2-TV widget. */
+const TV_COPY_TARGETS = new Set(["craft-check", "farm-guide"]);
+
 export class Shortcuts {
   private actions: ShortcutAction[] = [];
   private stashScroll = false;
@@ -35,6 +38,7 @@ export class Shortcuts {
   // features of the cells it found in that same frame.
   private armyFrame: { pressTime: number; image: ImageData } | null = null;
   private cvLoadFailureLogged = false;
+  private lastBusyId = 0;
 
   static async create(
     logger: Logger,
@@ -119,7 +123,7 @@ export class Shortcuts {
         });
         return;
       }
-      this.runOcrAndReply(e.target, e.region, Date.now(), e.detectRunes);
+      void this.runOcrAndReply(e.target, e.region, Date.now(), e.detectRunes);
     });
 
     this.server.onEventAnyClient("CLIENT->MAIN::army-portraits", (e) => {
@@ -317,7 +321,7 @@ export class Shortcuts {
               this.overlay.toggleActiveState();
             }
           } else if (entry.action.type === "army-capture") {
-            this.runArmyCapture(Date.now());
+            this.signalBusy("army-check", this.runArmyCapture(Date.now()));
           } else if (entry.action.type === "stash-search") {
             stashSearch(entry.action.text, this.clipboard, this.overlay);
           } else if (entry.action.type === "copy-item") {
@@ -325,7 +329,7 @@ export class Shortcuts {
 
             const pressPosition = screen.getCursorScreenPoint();
 
-            this.clipboard
+            const answered = this.clipboard
               .readItemText()
               .then((clipboard) => {
                 this.areaTracker.removeListeners();
@@ -343,6 +347,9 @@ export class Shortcuts {
                 }
               })
               .catch(() => {});
+            if (TV_COPY_TARGETS.has(action.target)) {
+              this.signalBusy(action.target, answered);
+            }
 
             pressKeysToCopyItemText(
               entry.keepModKeys
@@ -363,11 +370,14 @@ export class Shortcuts {
               );
               return;
             }
-            this.runOcrAndReply(
-              entry.action.target,
-              entry.action.region,
-              Date.now(),
-              entry.action.detectRunes,
+            this.signalBusy(
+              "expedition-check",
+              this.runOcrAndReply(
+                entry.action.target,
+                entry.action.region,
+                Date.now(),
+                entry.action.detectRunes,
+              ),
             );
           } else if (entry.action.type === "stash-read") {
             if (process.platform !== "win32") return;
@@ -376,7 +386,7 @@ export class Shortcuts {
             const imageData = this.poeWindow.screenshot();
             // Open the overlay to show the result; only after the capture, so it isn't in it.
             this.overlay.assertOverlayActive();
-            this.ocrWorker
+            const answered = this.ocrWorker
               .readStashTab(
                 {
                   width: this.poeWindow.bounds.width,
@@ -402,6 +412,7 @@ export class Shortcuts {
                   payload: { pressTime, result: null, error },
                 });
               });
+            this.signalBusy("stash-value", answered);
           }
         },
       );
@@ -418,6 +429,21 @@ export class Shortcuts {
     }
   }
 
+  // Tells the overlay that a widget's hotkey was received, until its answer is
+  // sent. Call it once the work has started: a screenshot taken after would
+  // show the sign.
+  private signalBusy(widget: string, answered: Promise<void>) {
+    const id = ++this.lastBusyId;
+    const signal = (busy: boolean) => {
+      this.server.sendEventTo("last-active", {
+        name: "MAIN->CLIENT::hotkey-busy",
+        payload: { id, widget, busy },
+      });
+    };
+    signal(true);
+    void answered.finally(() => { signal(false); });
+  }
+
   private unregister() {
     globalShortcut.unregisterAll();
   }
@@ -428,12 +454,13 @@ export class Shortcuts {
   // frame or an out-of-range region should degrade to "no result", not crash main -
   // but failures are logged (visible in Settings -> Debug) rather than swallowed
   // silently, since a silent no-op is indistinguishable from "nothing was wrong".
-  private runOcrAndReply(
+  // The screenshot is taken before this returns; resolves once the text is sent.
+  private async runOcrAndReply(
     target: string,
     region: { x: number; y: number; width: number; height: number },
     pressTime: number,
     detectRunes = false,
-  ) {
+  ): Promise<void> {
     if (process.platform !== "win32") {
       this.logger.write(
         `error [Shortcuts] expedition OCR requires Windows (platform: ${process.platform}).`,
@@ -468,7 +495,7 @@ export class Shortcuts {
         this.runRuneDetection(target, screenshot, region, pressTime);
       }
 
-      this.ocrWorker
+      await this.ocrWorker
         .ocrExpeditionPanel(screenshot, region)
         .then((result) => {
           if (this.logKeys) {
@@ -507,7 +534,8 @@ export class Shortcuts {
   // Conquerors battle window. The window follows the map icon under the
   // cursor, so the whole game window is read and the renderer keeps the
   // battle window nearest the cursor. Always answers, errors included.
-  private runArmyCapture(pressTime: number) {
+  // The screenshot is taken before this returns; resolves once the answer is sent.
+  private async runArmyCapture(pressTime: number): Promise<void> {
     const reply = (
       payload: Partial<{
         cursor: { x: number; y: number };
@@ -551,7 +579,7 @@ export class Shortcuts {
       const aspect = bounds.width / bounds.height;
       this.armyFrame = { pressTime, image };
 
-      this.ocrWorker
+      await this.ocrWorker
         .ocrWords(image)
         .then((result) => {
           if (this.logKeys) {

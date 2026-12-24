@@ -14,12 +14,12 @@
           mode === "reserve" ? t(":reserve") : (battle?.name ?? t(":name"))
         }}</span>
         <span
-          v-if="mode === 'battle' && mission"
+          v-if="mode === 'battle' && mission && !loading"
           class="rounded bg-gray-700 px-1 text-xs text-gray-300"
           >{{ t(":fixed") }}</span
         >
         <button
-          v-if="battle"
+          v-if="battle && !loading"
           type="button"
           class="ml-auto rounded bg-gray-700 px-2 text-xs hover:bg-gray-600"
           @click="mode = mode === 'reserve' ? 'battle' : 'reserve'"
@@ -30,13 +30,19 @@
               : t(":reserve_button", { n: reserveList.length })
           }}
         </button>
-        <CloseButton :class="{ 'ml-auto': !battle }" @click="close" />
+        <CloseButton
+          :class="{ 'ml-auto': !battle || loading }"
+          @click="close"
+        />
       </div>
 
-      <div v-if="status" class="text-gray-400">{{ status }}</div>
+      <WidgetLoading v-if="loading" class="py-10">{{
+        t(":reading")
+      }}</WidgetLoading>
+      <div v-else-if="status" class="text-gray-400">{{ status }}</div>
 
       <ReservePanel
-        v-if="mode === 'reserve'"
+        v-if="mode === 'reserve' && !loading"
         :troops="reserveList"
         :unknown-tiles="unknownTiles"
         :images="images"
@@ -48,7 +54,7 @@
         @clear="config.reserve = {}"
       />
 
-      <template v-if="mode === 'battle' && battle">
+      <template v-if="mode === 'battle' && battle && !loading">
         <div class="flex gap-3 text-xs text-gray-300">
           <span
             >{{ t(":enemy_power") }}
@@ -118,9 +124,17 @@ export default {
 </script>
 
 <script setup lang="ts">
-import { computed, inject, onUnmounted, shallowRef, watch } from "vue";
+import {
+  computed,
+  inject,
+  nextTick,
+  onUnmounted,
+  shallowRef,
+  watch,
+} from "vue";
 import CloseButton from "../overlay/CloseButton.vue";
 import Widget from "../overlay/Widget.vue";
+import WidgetLoading from "../overlay/WidgetLoading.vue";
 import type { ArmyCheckWidget, WidgetManager } from "../overlay/interfaces";
 import { useI18nNs } from "@/web/i18n";
 import { MainProcess } from "@/web/background/IPC";
@@ -154,6 +168,7 @@ import { gridPower, type ArmyRequest, type Suggestion } from "./recommend";
 import ReservePanel from "./ReservePanel.vue";
 import SuggestedArmy from "./SuggestedArmy.vue";
 import TroopPicker from "./TroopPicker.vue";
+import { usePortraits } from "./usePortraits";
 
 const props = defineProps<{ config: ArmyCheckWidget }>();
 const wm = inject<WidgetManager>("wm")!;
@@ -193,8 +208,11 @@ const unknownTiles = shallowRef<
   Array<{ count: number; feature: number[] | null }>
 >([]);
 
-/** portrait art path -> image, read by main from the game install */
-const images = shallowRef<Record<string, string>>({});
+const {
+  images,
+  settled: portraitsSettled,
+  request: requestPortraits,
+} = usePortraits();
 /** what the troop picker will do with the troop picked; null when closed */
 const picking = shallowRef<((troopId: string) => void) | null>(null);
 
@@ -282,6 +300,28 @@ const request = computed<ArmyRequest | null>(() => {
   };
 });
 watch(request, (r) => (r ? compute(r) : clear()));
+
+/** Longest wait for a capture's counts, portraits and army before showing what is there. */
+const LOADING_LIMIT_MS = 10_000;
+/** A new capture is shown all at once: the counts, the portraits and the army. */
+const loading = shallowRef(false);
+const countsRead = shallowRef(false);
+let loadingTimer: ReturnType<typeof setTimeout> | undefined;
+
+function startLoading() {
+  countsRead.value = false;
+  loading.value = true;
+  clearTimeout(loadingTimer);
+  loadingTimer = setTimeout(stopLoading, LOADING_LIMIT_MS);
+}
+function stopLoading() {
+  clearTimeout(loadingTimer);
+  loading.value = false;
+}
+watch([countsRead, portraitsSettled, computing], () => {
+  if (countsRead.value && portraitsSettled.value && !computing.value)
+    stopLoading();
+});
 
 /** Ranks share the portrait: learn it as the Regular troop. */
 function learn(troopId: string, feature: number[] | null) {
@@ -391,6 +431,7 @@ function close() {
 const captureListener = MainProcess.onEvent(
   "MAIN->CLIENT::army-capture",
   (e) => {
+    stopLoading();
     if (e.error) {
       battle.value = null;
       mode.value = "battle";
@@ -405,7 +446,8 @@ const captureListener = MainProcess.onEvent(
       wm.hide(props.config.wmId);
       return;
     }
-    status.value = t(":reading");
+    status.value = "";
+    startLoading();
     pressTime.value = e.pressTime;
     aspect = e.aspect;
     mode.value = found ? "battle" : "reserve";
@@ -420,15 +462,7 @@ const captureListener = MainProcess.onEvent(
     }
     picking.value = null;
     wm.show(props.config.wmId);
-    // Portraits come from the game install: asked for once the game is surely running.
-    if (data.value && !Object.keys(images.value).length) {
-      MainProcess.sendEvent({
-        name: "CLIENT->MAIN::army-portraits",
-        payload: {
-          names: [...new Set(data.value.troops.map((tr) => tr.portrait))],
-        },
-      });
-    }
+    if (data.value) requestPortraits(data.value.troops);
     const area = (found ?? reserve)!;
     MainProcess.sendEvent({
       name: "CLIENT->MAIN::army-grid",
@@ -446,9 +480,12 @@ const gridListener = MainProcess.onEvent(
       d = data.value ?? (await loadConquerorsData());
     } catch (err) {
       status.value = t(":data_error", { e: String(err) });
+      stopLoading();
       return;
     }
     data.value = d;
+    // Not asked for with the capture if the troops were not loaded yet.
+    if (!portraitsSettled.value) requestPortraits(d.troops);
     const labels = distinctLabels(
       e.labels,
       (l) => recognise(l.feature) !== null,
@@ -474,27 +511,19 @@ const gridListener = MainProcess.onEvent(
           ...Object.fromEntries(named),
         };
       unknownTiles.value = read.filter((r) => !r.troop);
-      return;
+    } else if (battle.value) {
+      cells.value = gridCells(battle.value, labels, aspect);
+      mission.value = matchMission(cells.value, d.missions);
     }
-
-    const b = battle.value;
-    if (!b) return;
-    cells.value = gridCells(b, labels, aspect);
-    mission.value = matchMission(cells.value, d.missions);
-  },
-);
-
-const portraitsListener = MainProcess.onEvent(
-  "MAIN->CLIENT::army-portraits",
-  (e) => {
-    images.value = e.images;
-    if (e.error) console.warn(`army portraits: ${e.error}`);
+    // The army is asked for on the next flush: `computing` is right after it.
+    await nextTick();
+    if (e.pressTime === pressTime.value) countsRead.value = true;
   },
 );
 
 onUnmounted(() => {
   captureListener.abort();
   gridListener.abort();
-  portraitsListener.abort();
+  clearTimeout(loadingTimer);
 });
 </script>
