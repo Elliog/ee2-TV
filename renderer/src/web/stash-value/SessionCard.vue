@@ -7,7 +7,7 @@
         class="rounded bg-green-900 px-1 text-xs text-green-300"
         >{{ t(":session_open") }}</span
       >
-      <span v-else class="text-gray-500">{{
+      <span v-else class="text-gray-400">{{
         dateTime(card.session.openedAt)
       }}</span>
       <span
@@ -31,16 +31,18 @@
         {{ span(card.end - card.start) }}
       </span>
       <span v-else class="text-gray-400">{{ t(":no_clock") }}</span>
-      <span class="ml-auto text-gray-400">{{ t(":revenue") }}</span>
-      <span class="text-green-400">{{ fmt(card.revenue) }}</span>
-      <span class="text-gray-400">{{ t(":cost") }}</span>
-      <span class="text-red-400">{{ fmt(card.cost) }}</span>
-      <span class="text-gray-400">{{ t(":net") }}</span>
-      <span :class="signClass(card.net)">{{ fmt(card.net, true) }}</span>
+      <template v-if="card.start != null || card.revenue || card.cost">
+        <span class="ml-auto text-gray-400">{{ t(":revenue") }}</span>
+        <span class="text-green-400">{{ fmt(card.revenue) }}</span>
+        <span class="text-gray-400">{{ t(":cost") }}</span>
+        <span class="text-red-400">{{ fmt(card.cost) }}</span>
+        <span class="text-gray-400">{{ t(":net") }}</span>
+        <span :class="signClass(card.net)">{{ fmt(card.net, true) }}</span>
+      </template>
     </div>
     <div
       v-if="card.session.clockTab && card.start != null"
-      class="text-gray-500"
+      class="text-gray-400"
     >
       {{
         t(":timed_from", [
@@ -55,7 +57,7 @@
         :key="tb.tab"
         class="flex items-center gap-1.5 rounded bg-gray-800 px-1.5"
       >
-        <span :class="{ 'text-gray-500 line-through': tb.excluded }">{{
+        <span :class="{ 'text-gray-400 line-through': tb.excluded }">{{
           tabLabel(tb.tab)
         }}</span>
         <span
@@ -69,7 +71,7 @@
         }}</span>
         <span
           v-else
-          :class="tb.excluded ? 'text-gray-500' : signClass(tb.net)"
+          :class="tb.excluded ? 'text-gray-400' : signClass(tb.net)"
           >{{ fmt(tb.net, true) }}</span
         >
         <span
@@ -85,7 +87,7 @@
         ></i>
         <button
           v-else-if="tb.since != null"
-          class="text-gray-600 hover:text-gray-200"
+          class="text-gray-500 hover:text-gray-200"
           :title="t(':time_from_tab')"
           @click="emit('clock', tb.tab)"
         >
@@ -93,7 +95,7 @@
         </button>
         <button
           v-if="!tb.isNew"
-          class="text-gray-600 hover:text-gray-200"
+          class="text-gray-500 hover:text-gray-200"
           :title="t(tb.excluded ? ':include_tab' : ':exclude_tab')"
           @click="emit('toggle-tab', tb.tab)"
         >

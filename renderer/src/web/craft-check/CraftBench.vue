@@ -32,7 +32,7 @@
             tierOf(mod)
           }}</span>
           <span class="min-w-0 flex-1">{{ mod.x.replace(/\n/g, " / ") }}</span>
-          <span class="shrink-0 text-xs text-gray-500">ilvl {{ mod.l }}</span>
+          <span class="shrink-0 text-xs text-gray-400">ilvl {{ mod.l }}</span>
         </button>
         <button
           v-if="!well.rerolled"

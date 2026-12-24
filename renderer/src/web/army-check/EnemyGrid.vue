@@ -1,7 +1,7 @@
 <template>
   <div v-for="row in ROWS" :key="row" :class="GRID_CLASS">
     <span
-      class="self-center text-xs text-gray-500"
+      class="self-center text-xs text-gray-400"
       :title="t(row === 'back' ? ':back' : ':front')"
       >{{ row === "back" ? "II" : "I" }}</span
     >

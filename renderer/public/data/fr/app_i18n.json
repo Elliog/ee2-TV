@@ -553,7 +553,9 @@
     "hotkey_notice": "Ouvre ou ferme l'overlay avec ce widget affiché, comme la touche de l'overlay.",
     "favorites": "Favoris",
     "all": "Tout",
-    "fav_empty": "Mets une étoile à un objet pour l'épingler ici"
+    "fav_empty": "Mets une étoile à un objet pour l'épingler ici",
+    "all": "Tous",
+    "change_title": "Évolution récente du prix"
   },
   "army_check": {
     "name": "Armée Conquerors",
@@ -561,7 +563,7 @@
     "enemy_power": "Puissance ennemie",
     "required": "Requis",
     "power_ok": "troupes = puissance ennemie",
-    "power_mismatch": "troupes = {n}",
+    "power_mismatch": "troupes reconnues : {n}, à vérifier",
     "target": "Cible",
     "unknown_share": "{p}% de l'ennemi non identifié",
     "front": "Ligne avant (I)",
@@ -850,7 +852,7 @@
     "hidden": "{0} cases cachées (infobulle ?) : ancien nombre gardé.",
     "unreadable": "{0} cases illisibles : ancien nombre gardé.",
     "approx_title": "Nombre abrégé en jeu (ex. 21.6K) : compté au minimum, il peut y en avoir jusqu'à 99 de plus.",
-    "unnamed": "{0} cases sans nom : fais un price check de l'objet pour les nommer.",
+    "unnamed": "Cases sans nom : {0}. Fais un price check de l'objet pour le nommer.",
     "unknown_slot": "Case inconnue {0}",
     "just_now": "à l'instant",
     "seconds_ago": "il y a {0} s",

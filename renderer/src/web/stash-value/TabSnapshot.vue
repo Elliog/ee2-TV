@@ -6,7 +6,7 @@
       <template v-if="view.prev">
         <span :class="signClass(view.net)">{{ fmt(view.net, true) }}</span>
       </template>
-      <span class="ml-auto whitespace-nowrap text-gray-500">{{
+      <span class="ml-auto whitespace-nowrap text-gray-400">{{
         ago(view.at, now)
       }}</span>
     </div>
@@ -21,7 +21,7 @@
         {{ optionLabel(opt) }}
       </option>
     </select>
-    <div v-if="view.prev" class="text-gray-500">
+    <div v-if="view.prev" class="text-gray-400">
       {{ t(":vs_previous", [span(view.at - view.prev.at)]) }}
     </div>
     <div v-if="unchanged && unchanged.tab === view.tab" class="text-gray-400">

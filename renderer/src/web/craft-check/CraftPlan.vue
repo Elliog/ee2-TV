@@ -23,7 +23,7 @@
         {{ computing ? t(":computing") : t(":compute") }}
       </button>
     </div>
-    <div v-if="!targets.length" class="text-xs text-gray-500">
+    <div v-if="!targets.length" class="text-xs text-gray-400">
       {{ t(":plan_hint", { n: MAX_TARGETS }) }}
     </div>
     <button
@@ -86,7 +86,7 @@
         <span v-else>{{ t(":new_base") }}</span>
       </div>
     </div>
-    <div v-if="routes.length" class="text-xs text-gray-500">
+    <div v-if="routes.length" class="text-xs text-gray-400">
       {{ t(":plan_average") }}
     </div>
   </div>

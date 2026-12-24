@@ -11,9 +11,10 @@
     >
       <div class="flex items-baseline gap-2">
         <span class="font-bold">{{ t(":name") }}</span>
-        <span class="text-gray-400">{{ t(":net_worth") }}</span>
-        <span>{{ fmt(grandTotal) }}</span>
-        <span class="truncate text-gray-500" :title="t(':league_title')">{{
+        <span class="text-lg font-bold" :title="t(':net_worth')">{{
+          fmt(grandTotal)
+        }}</span>
+        <span class="truncate text-gray-400" :title="t(':league_title')">{{
           league
         }}</span>
         <div class="ml-auto flex gap-px rounded bg-gray-800 p-px">
@@ -81,7 +82,7 @@
             @click="showAll = true"
           >
             <span class="truncate">{{ t(":all_tabs") }}</span>
-            <span class="text-xs text-gray-500">{{ fmt(grandTotal) }}</span>
+            <span class="text-xs text-gray-400">{{ fmt(grandTotal) }}</span>
           </button>
           <button
             v-for="entry in tabList"
@@ -102,7 +103,7 @@
                 :title="t(':in_session')"
               ></span
             ></span>
-            <span class="text-xs text-gray-500">{{ fmt(entry.total) }}</span>
+            <span class="text-xs text-gray-400">{{ fmt(entry.total) }}</span>
           </button>
         </div>
 

@@ -64,7 +64,7 @@
             <label
               v-for="(label, prop) in WAYSTONE_PROPS"
               :key="prop"
-              class="flex items-center justify-between gap-2"
+              class="flex items-center justify-between gap-1"
             >
               <span :class="!minimums[prop] && 'text-gray-500'">{{
                 label
@@ -74,7 +74,7 @@
                   type="number"
                   min="0"
                   max="999"
-                  class="w-14 rounded bg-gray-900 px-1 text-right"
+                  class="w-12 rounded bg-gray-900 px-1 text-right"
                   :value="minimums[prop] || ''"
                   placeholder="–"
                   @change="setMinimum(prop, $event)"
@@ -93,10 +93,15 @@
             class="flex items-center gap-2"
           >
             <span>{{ slot.count }}×</span>
-            <span>{{
-              slot.name === "Tablet" ? t(":any_tablet") : slot.name
-            }}</span>
-            <div class="ml-auto flex gap-1">
+            <div class="min-w-0 leading-tight">
+              <div>
+                {{ slot.name === "Tablet" ? t(":any_tablet") : slot.name }}
+              </div>
+              <div v-if="slot.must" class="text-xs text-gray-400">
+                {{ neededMods(slot) }}
+              </div>
+            </div>
+            <div class="ml-auto flex shrink-0 gap-1">
               <button
                 v-if="hasBest(slot)"
                 type="button"
@@ -182,6 +187,7 @@ import {
   gradeItem,
   hasBest,
   itemKind,
+  neededMods,
   tabletSearch,
   waystoneSearch,
   type Grade,

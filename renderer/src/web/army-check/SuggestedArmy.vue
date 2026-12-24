@@ -34,7 +34,7 @@
       }}</span>
     </div>
     <div v-for="part in suggestionRows" :key="part.key" :class="GRID_CLASS">
-      <span class="self-center text-xs text-gray-500" :title="t(part.key)">{{
+      <span class="self-center text-xs text-gray-400" :title="t(part.key)">{{
         part.mark
       }}</span>
       <template v-for="(p, col) in part.cells" :key="col">
@@ -94,7 +94,7 @@
     <div v-if="!hasReserve" class="text-xs text-yellow-400">
       {{ t(":no_reserve") }}
     </div>
-    <div class="text-xs text-gray-500">{{ t(":heuristic") }}</div>
+    <div class="text-xs text-gray-400">{{ t(":heuristic") }}</div>
   </div>
 </template>
 

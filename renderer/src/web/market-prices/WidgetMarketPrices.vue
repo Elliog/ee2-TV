@@ -12,7 +12,7 @@
         <span v-for="r in rates" :key="r.img" class="flex items-center gap-0.5 font-semibold">
           {{ r.text }}<img :src="r.img" class="h-5 w-5" />
         </span>
-        <span class="ml-auto text-xs text-gray-500">{{ loading && rows.length ? t(":loading") : "" }}</span>
+        <span class="ml-auto text-xs text-gray-400">{{ loading && rows.length ? t(":loading") : categoryLabel }}</span>
         <CloseButton @click="wm.hide(config.wmId)" />
       </div>
 
@@ -31,7 +31,7 @@
           "
           @click="config.category = c.id"
         >
-          <span v-if="c.id === ALL" class="text-xs font-semibold">ALL</span>
+          <span v-if="c.id === ALL" class="text-xs font-semibold">{{ t(":all") }}</span>
           <i v-else-if="c.id === FAV" class="fas fa-star text-yellow-400"></i>
           <img v-else-if="c.icon" :src="c.icon" class="max-h-7 max-w-7" />
           <span v-else class="text-xs font-semibold text-gray-400">{{ c.label.slice(0, 2) }}</span>
@@ -87,20 +87,22 @@
           </svg>
           <span
             class="w-12 shrink-0 text-right text-xs"
+            :title="t(':change_title')"
             :class="(row.sparkline?.totalChange ?? 0) >= 0 ? 'text-green-400' : 'text-red-400'"
             >{{ row.sparkline ? pct(row.sparkline.totalChange) : "" }}</span
           >
           <button
             type="button"
             class="shrink-0 px-0.5"
-            :class="isFav(row.name) ? 'text-yellow-400' : 'text-gray-600 hover:text-gray-300'"
+            :class="isFav(row.name) ? 'text-yellow-400' : 'text-gray-500 hover:text-gray-300'"
+            :title="t(':favorites')"
             @click="toggleFav(row.name)"
           >
             <i class="fa-star" :class="isFav(row.name) ? 'fas' : 'far'"></i>
           </button>
         </div>
         <WidgetLoading v-if="!rows.length && loading" class="py-6 text-sm">{{ t(":loading") }}</WidgetLoading>
-        <div v-else-if="!rows.length" class="py-2 text-sm text-gray-500">
+        <div v-else-if="!rows.length" class="py-2 text-sm text-gray-400">
           {{ config.category === FAV ? t(":fav_empty") : t(":empty") }}
         </div>
       </div>
@@ -224,6 +226,10 @@ const categories = computed(() => {
   return [opts[0], { id: FAV, label: t(":favorites"), icon: "" }, ...opts.slice(1)];
 });
 
+const categoryLabel = computed(
+  () => categories.value.find((c) => c.id === props.config.category)?.label ?? "",
+);
+
 const rows = computed(() => {
   const all = [...entriesByType.value.entries()].flatMap(([type, entries]) =>
     entries.map((e) => ({ ...e, type })),
@@ -263,11 +269,12 @@ function currencyImg(id: string): string {
 
 function price(divine: number): { text: string; img: string } {
   const v = autoCurrency(divine);
-  return { text: displayRounding(v.min, false, true), img: currencyImg(v.currency) };
+  return { text: round(v.min), img: currencyImg(v.currency) };
 }
 
+/** Prices that one decimal would show as 0 or 0.1 are written as a fraction. */
 function round(n: number): string {
-  return displayRounding(n, false, true);
+  return displayRounding(n, n < 0.15, true);
 }
 
 // --- Hover: the same price in the other currencies -----------------------

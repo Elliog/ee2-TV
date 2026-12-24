@@ -27,7 +27,7 @@
         :disabled="!pickable.includes(mod)"
         @click="emit('choose', mod)"
       >
-        <span class="w-6 shrink-0 text-xs text-gray-500">{{
+        <span class="w-6 shrink-0 text-xs text-gray-400">{{
           tierOf(mod)
         }}</span>
         <span :class="colorOf(mod)">{{ textOf(mod) }}</span>

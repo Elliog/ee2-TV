@@ -51,6 +51,12 @@ export function tabletSearch(slot: TabletSlot, best: boolean): string {
   return [slot.name.toLowerCase(), ...groups.map(anyOf)].map(quote).join(" ");
 }
 
+/** The modifiers a slot needs, in the words of the game. */
+export const neededMods = (slot: TabletSlot): string =>
+  (slot.must ?? [])
+    .map((group) => group.map((m) => MODS[m].replace("$", "")).join(" / "))
+    .join(" + ");
+
 /** A slot has two searches only when it has both needs and bonuses. */
 export const hasBest = (slot: TabletSlot) => Boolean(slot.must && slot.good);
 

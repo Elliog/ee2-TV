@@ -11,7 +11,8 @@
     />
     <span
       v-else
-      class="line-clamp-3 p-0.5 text-xs leading-tight text-gray-300"
+      class="line-clamp-3 px-0.5 text-xs leading-tight text-gray-300"
+      :class="$slots.default ? 'mt-4 text-center' : 'mt-0.5'"
       >{{ troop?.name ?? "?" }}</span
     >
     <slot />

@@ -56,7 +56,7 @@
       <i class="fas fa-plus"></i>
     </button>
   </div>
-  <div class="flex items-center gap-2 text-xs text-gray-500">
+  <div class="flex items-center gap-2 text-xs text-gray-400">
     <span>{{ t(":reserve_scroll") }}</span>
     <button
       type="button"

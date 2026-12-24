@@ -1,7 +1,7 @@
 <template>
   <div class="flex flex-col gap-2">
     <div>{{ t(":area") }}</div>
-    <p class="text-gray-500">{{ t(":area_hint") }}</p>
+    <p class="text-gray-400">{{ t(":area_hint") }}</p>
     <div class="grid w-max grid-cols-6 gap-px bg-gray-600 p-px">
       <label
         v-for="(name, i) in items"

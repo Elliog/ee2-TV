@@ -22,14 +22,14 @@
         >
         <span
           v-if="item.worth != null"
-          class="w-full truncate text-xs text-gray-500"
+          class="w-full truncate text-xs text-gray-400"
           :title="t(':session_worth_title')"
           >{{ t(":net_worth") }} {{ fmt(item.worth) }}</span
         >
       </button>
     </div>
     <div class="flex max-h-[50vh] min-w-0 flex-1 flex-col overflow-y-auto">
-      <div class="flex gap-2 pb-0.5 text-xs text-gray-500">
+      <div class="flex gap-2 pb-0.5 text-xs text-gray-400">
         <span class="w-6 shrink-0"></span>
         <span class="flex-1">{{ t(":col_item") }}</span>
         <span class="w-24">{{ t(":col_tab") }}</span>
@@ -38,7 +38,7 @@
         <span class="w-20 text-right">{{ t(":col_change") }}</span>
         <span class="w-5"></span>
       </div>
-      <div v-if="!card.rows.length" class="text-gray-500">
+      <div v-if="!card.rows.length" class="text-gray-400">
         {{ t(":no_changes") }}
       </div>
       <div
@@ -72,7 +72,7 @@
           >{{ row.change != null ? fmt(row.change, true) : "—" }}</span
         >
         <button
-          class="w-5 text-gray-600 hover:text-gray-200"
+          class="w-5 text-gray-500 hover:text-gray-200"
           :title="t(row.excluded ? ':include_row' : ':exclude_row')"
           @click="emit('toggle-row', row.tab, row.key)"
         >

@@ -4,7 +4,7 @@
   </div>
   <span
     class="flex-1 truncate"
-    :class="{ 'italic text-gray-500': !name, 'line-through': struck }"
+    :class="{ 'italic text-gray-400': !name, 'line-through': struck }"
     >{{ name ?? t(":unknown_slot", [slotKey]) }}</span
   >
 </template>

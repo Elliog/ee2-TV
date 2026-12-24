@@ -1,7 +1,7 @@
 <template>
   <div class="flex max-w-md flex-col gap-4 p-2">
     <HotkeysGeneric :hotkeys="hotkeys" />
-    <p class="text-gray-500">{{ t("stash_value.help") }}</p>
+    <p class="text-gray-400">{{ t("stash_value.help") }}</p>
     <AreaSettings :widget="configWidget" />
     <div class="flex flex-col gap-1">
       <div>{{ t("stash_value.history") }}</div>
@@ -22,7 +22,7 @@
           @change="setLimit(tab, $event)"
         />
       </div>
-      <p class="pl-4 text-gray-500">{{ t("stash_value.history_hint") }}</p>
+      <p class="pl-4 text-gray-400">{{ t("stash_value.history_hint") }}</p>
     </div>
     <div class="flex flex-col gap-1">
       <div class="flex items-center gap-2">
@@ -38,7 +38,7 @@
           @change="setSessionIdle"
         />
       </div>
-      <p class="pl-4 text-gray-500">{{ t("stash_value.session_idle_hint") }}</p>
+      <p class="pl-4 text-gray-400">{{ t("stash_value.session_idle_hint") }}</p>
     </div>
     <div class="flex flex-wrap gap-2">
       <button v-if="league" class="btn" @click="forget">
@@ -61,7 +61,7 @@
     <p v-else-if="saveFailed" class="text-red-400">
       {{ t("stash_value.save_failed") }}
     </p>
-    <p class="text-gray-500">{{ t("stash_value.backups_hint") }}</p>
+    <p class="text-gray-400">{{ t("stash_value.backups_hint") }}</p>
   </div>
 </template>
 

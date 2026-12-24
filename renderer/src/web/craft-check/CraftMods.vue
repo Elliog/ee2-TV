@@ -22,7 +22,7 @@
         @mousedown.stop
       />
     </div>
-    <div v-if="adds" class="text-xs text-gray-500">{{ quality }}</div>
+    <div v-if="adds" class="text-xs text-gray-400">{{ quality }}</div>
     <div class="overflow-y-auto" style="max-height: 38vh">
       <div v-for="side in sides" :key="side.label">
         <div
@@ -65,14 +65,14 @@
                   :class="[
                     targets.includes(tier.mod)
                       ? 'text-yellow-400'
-                      : 'text-gray-600 hover:text-gray-300',
+                      : 'text-gray-500 hover:text-gray-300',
                     { invisible: !tier.plannable },
                   ]"
                   @click="emit('target', tier.mod)"
                 >
                   <i class="fas fa-star"></i>
                 </button>
-                <span class="w-6 shrink-0 text-xs text-gray-500">{{
+                <span class="w-6 shrink-0 text-xs text-gray-400">{{
                   tier.rank ? `T${tier.rank}` : ""
                 }}</span>
                 <span class="min-w-0 flex-1">{{
@@ -85,7 +85,7 @@
                   :feed-icon="iconOf(name)"
                   class="h-5 w-5 shrink-0"
                 />
-                <span class="shrink-0 text-xs text-gray-500"
+                <span class="shrink-0 text-xs text-gray-400"
                   >ilvl {{ tier.mod.l }}</span
                 >
                 <span v-if="showOdds" class="w-12 shrink-0 text-right">{{

@@ -353,7 +353,7 @@
     "hidden": "{0} slots were covered (tooltip?): kept their previous counts.",
     "unreadable": "{0} slots had counts that could not be read: kept their previous counts.",
     "approx_title": "Shown abbreviated in game (e.g. 21.6K): counted at the lower bound, up to 99 more.",
-    "unnamed": "{0} slots are unnamed: price-check them to name them.",
+    "unnamed": "Unnamed slots: {0}. Price-check the item to name it.",
     "unknown_slot": "Unknown slot {0}",
     "just_now": "just now",
     "seconds_ago": "{0} s ago",
@@ -660,7 +660,9 @@
     "hotkey_notice": "Toggles the overlay with this widget shown, like the overlay key.",
     "favorites": "Favorites",
     "all": "All",
-    "fav_empty": "Star an entry to pin it here"
+    "fav_empty": "Star an entry to pin it here",
+    "all": "All",
+    "change_title": "Recent price change"
   },
   "army_check": {
     "name": "Conquerors army",
@@ -668,7 +670,7 @@
     "enemy_power": "Enemy Power",
     "required": "Required",
     "power_ok": "troops match Enemy Power",
-    "power_mismatch": "troops add up to {n}",
+    "power_mismatch": "troops read add up to {n}, check them",
     "target": "Target",
     "unknown_share": "{p}% of the enemy not identified",
     "front": "Front row (I)",
