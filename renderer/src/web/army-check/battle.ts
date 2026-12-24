@@ -110,6 +110,36 @@ export const inFront = (giver: Slot, taker: Slot) =>
   taker.row === "front" &&
   giver.column === taker.column;
 
+/** Whether an ally standing `near` a troop has a property. */
+type FromAlly = (
+  id: string,
+  near: (giver: Slot, taker: Slot) => boolean,
+) => boolean;
+
+/** What a troop's own traits make of its damage and of its life alike. */
+function ownFactor(g: Placed, grid: Placed[], player: boolean): number {
+  let factor = 1;
+  if (
+    hasProp(g.troop, "Unleashed") &&
+    !grid.some((o) => o !== g && adjacent(o, g))
+  )
+    factor *= 2;
+  if (player && hasProp(g.troop, "Vampiric")) {
+    const vampires = grid.filter((o) => hasProp(o.troop, "Vampiric")).length;
+    factor *= 1 + 0.2 * (vampires - 1);
+  }
+  return factor;
+}
+
+/** Damage element, taken from an empowering ally by physical melee troops. */
+function elementWith(troop: Troop, from: FromAlly): string {
+  const element = damageElement(troop);
+  if (element !== "Physical" || !troop.tags.includes("Melee")) return element;
+  if (from("EmpowersMeleeWithFire", adjacent)) return "Fire";
+  if (from("EmpowersWithLightning", adjacent)) return "Lightning";
+  return element;
+}
+
 /**
  * Buffs of one side's grid, as the game's ConquerorsTroopProperties and
  * KeywordPopups define them: Inspired 50% more damage (Aligned allies),
@@ -120,38 +150,19 @@ export const inFront = (giver: Slot, taker: Slot) =>
  * only (patch 1.0.0c notes: "no longer applies to vampires in the enemy army").
  */
 export function gridMods(grid: Placed[], player: boolean): Mods[] {
-  const vampires = grid.filter((g) => hasProp(g.troop, "Vampiric")).length;
   return grid.map((g) => {
-    const from = (id: string, near: (giver: Slot, taker: Slot) => boolean) =>
+    const from: FromAlly = (id, near) =>
       grid.some((o) => o !== g && hasProp(o.troop, id) && near(o, g));
     // "Hits Twice" is already in the troop's damage (Feral Kin, measured in game)
-    let damage = 1;
-    let life = 1;
-    if (from("MotivatingPercent", aligned)) damage *= 1.5;
-    if (from("BuffsAllies", inFront)) damage *= 2;
-    if (from("BuffAlliedLife", adjacent)) life *= 1.5;
-    if (
-      hasProp(g.troop, "Unleashed") &&
-      !grid.some((o) => o !== g && adjacent(o, g))
-    ) {
-      damage *= 2;
-      life *= 2;
-    }
-    if (player && hasProp(g.troop, "Vampiric")) {
-      const v = 1 + 0.2 * (vampires - 1);
-      damage *= v;
-      life *= v;
-    }
-    let element = damageElement(g.troop);
-    if (element === "Physical" && g.troop.tags.includes("Melee")) {
-      if (from("EmpowersMeleeWithFire", adjacent)) element = "Fire";
-      else if (from("EmpowersWithLightning", adjacent)) element = "Lightning";
-    }
+    const own = ownFactor(g, grid, player);
+    const inspired = from("MotivatingPercent", aligned) ? 1.5 : 1;
+    const invigorated = from("BuffsAllies", inFront) ? 2 : 1;
+    const endurance = from("BuffAlliedLife", adjacent) ? 1.5 : 1;
     return {
-      damage,
-      life,
+      damage: inspired * invigorated * own,
+      life: endurance * own,
       intangible: from("AlliesIntangible", inFront),
-      element,
+      element: elementWith(g.troop, from),
     };
   });
 }
@@ -265,25 +276,31 @@ const alive = (f: Fighter) => f.life > 0;
 /** troops of the stack still fighting */
 const standing = (f: Fighter) => (f.count * f.life) / f.maxLife;
 
+/** Share of a row II stack that can be struck past the ally in front of it. */
+const exposedShare = (f: Fighter, rules: Rules) =>
+  rules.exposed && !f.ranged ? rules.behind : 0;
+
+/** Pull of a living enemy on the attacks of `s`; 0 when they cannot reach it. */
+function pull(s: Fighter, f: Fighter, covered: boolean, rules: Rules): number {
+  const farFirst = hasProp(s.troop, "TargetsBackLine");
+  const exposed = covered ? exposedShare(f, rules) : 0;
+  const reachesAll = s.ranged || farFirst;
+  if (covered && !reachesAll && !exposed) return 0;
+  const near = Math.exp(-rules.focus * Math.abs(f.column - s.column));
+  if (f.row !== (farFirst ? "front" : "back")) return near;
+  return near * (exposed + (1 - exposed) * Math.exp(-rules.depth));
+}
+
 /** Splits the attacks of `own` over the enemies it can reach, nearest first. */
 function takeAim(own: Fighter[], foes: Fighter[], rules: Rules) {
-  const covered = (f: Fighter) => foes.some((o) => alive(o) && inFront(f, o));
+  const covered = foes.map((f) => foes.some((o) => alive(o) && inFront(f, o)));
   for (const s of own) {
     if (!alive(s)) continue;
-    const farFirst = hasProp(s.troop, "TargetsBackLine");
-    let total = 0;
-    s.aim = foes.map((f) => {
-      if (!alive(f)) return 0;
-      const reach = rules.exposed && !f.ranged && covered(f) ? rules.behind : 0;
-      if (!s.ranged && !farFirst && covered(f) && !reach) return 0;
-      const far = f.row === (farFirst ? "front" : "back");
-      const w =
-        Math.exp(-rules.focus * Math.abs(f.column - s.column)) *
-        (far ? reach + (1 - reach) * Math.exp(-rules.depth) : 1);
-      total += w;
-      return w;
-    });
-    if (total > 0) s.aim = s.aim.map((w) => w / total);
+    const pulls = foes.map((f, i) =>
+      alive(f) ? pull(s, f, covered[i], rules) : 0,
+    );
+    const total = pulls.reduce((sum, w) => sum + w, 0);
+    s.aim = total > 0 ? pulls.map((w) => w / total) : pulls;
   }
 }
 
@@ -303,31 +320,57 @@ function awake(s: Fighter, foes: Fighter[], rules: Rules): number {
   return 1 - Math.min(MAX_DAZE, (rules.daze * dazers) / own);
 }
 
-/** Damage `own` deals this turn, added to `taken` per enemy stack. */
+/** Troops of a living stack that attack this turn. */
+function attackers(
+  s: Fighter,
+  own: Fighter[],
+  turn: number,
+  rules: Rules,
+): number {
+  const troops = standing(s);
+  if (s.ranged) return Math.min(troops, SHOWN) * rules.shoot;
+  if (turn < rules.approach * (s.thrown ? 0.5 : 1)) return 0;
+  const each = Math.max(1, (s.count * s.room) / SHOWN);
+  const abreast = Math.min(troops, (rules.width / s.room) * each);
+  const held = !s.thrown && own.some((o) => alive(o) && inFront(s, o));
+  return held ? abreast * rules.behind : abreast;
+}
+
+/** Damage `own` deals this turn to each enemy stack. */
 function strike(
   own: Fighter[],
   foes: Fighter[],
   turn: number,
   rules: Rules,
-  taken: number[],
-) {
+): number[] {
+  const dealt = foes.map(() => 0);
   for (const s of own) {
     if (!alive(s)) continue;
-    let troops = standing(s);
-    if (s.ranged) troops = Math.min(troops, SHOWN) * rules.shoot;
-    else {
-      if (turn < rules.approach * (s.thrown ? 0.5 : 1)) continue;
-      const each = Math.max(1, (s.count * s.room) / SHOWN);
-      troops = Math.min(troops, (rules.width / s.room) * each);
-      if (!s.thrown && own.some((o) => alive(o) && inFront(s, o)))
-        troops *= rules.behind;
-    }
+    let troops = attackers(s, own, turn, rules);
+    if (!troops) continue;
     troops *= awake(s, foes, rules);
     if (isGargantuan(s.troop)) troops *= rules.sweep;
     for (let j = 0; j < foes.length; j++)
-      if (s.aim[j]) taken[j] += troops * s.aim[j] * s.hits[j];
+      if (s.aim[j]) dealt[j] += troops * s.aim[j] * s.hits[j];
   }
+  return dealt;
 }
+
+/** Takes the damage off a side; true when it brings a stack down. */
+function suffer(side: Fighter[], damage: number[]): boolean {
+  let fell = false;
+  side.forEach((f, i) => {
+    if (!alive(f)) return;
+    f.life = Math.max(0, f.life - damage[i]);
+    if (!alive(f)) fell = true;
+  });
+  return fell;
+}
+
+const total = (side: Fighter[], k: "life" | "maxLife") =>
+  side.reduce((s, f) => s + f[k], 0);
+
+const lostShare = (f: Fighter) => (f.maxLife > 0 ? 1 - f.life / f.maxLife : 1);
 
 export function fight(
   [army, enemies]: [Fighter[], Fighter[]],
@@ -335,34 +378,23 @@ export function fight(
 ): Outcome {
   const ours = army.map((f) => ({ ...f }));
   const theirs = enemies.map((f) => ({ ...f }));
+  const bothStand = () => ours.some(alive) && theirs.some(alive);
   let fallen = true;
-  for (let turn = 0; turn < TURNS; turn++) {
-    if (!ours.some(alive) || !theirs.some(alive)) break;
+  for (let turn = 0; turn < TURNS && bothStand(); turn++) {
     if (fallen) {
       takeAim(ours, theirs, rules);
       takeAim(theirs, ours, rules);
-      fallen = false;
     }
-    const onUs = ours.map(() => 0);
-    const onThem = theirs.map(() => 0);
-    strike(ours, theirs, turn, rules, onThem);
-    strike(theirs, ours, turn, rules, onUs);
-    for (const [side, taken] of [
-      [ours, onUs],
-      [theirs, onThem],
-    ] as const)
-      side.forEach((f, i) => {
-        if (!alive(f)) return;
-        f.life = Math.max(0, f.life - taken[i]);
-        if (!alive(f)) fallen = true;
-      });
+    // both strike before either suffers
+    const onThem = strike(ours, theirs, turn, rules);
+    const onUs = strike(theirs, ours, turn, rules);
+    const weFell = suffer(ours, onUs);
+    fallen = suffer(theirs, onThem) || weFell;
   }
-  const sum = (l: Fighter[], k: "life" | "maxLife") =>
-    l.reduce((s, f) => s + f[k], 0);
   return {
     won: ours.some(alive) && !theirs.some(alive),
-    lost: ours.map((f) => (f.maxLife > 0 ? 1 - f.life / f.maxLife : 1)),
-    enemyLeft: sum(theirs, "life") / (sum(theirs, "maxLife") || 1),
+    lost: ours.map(lostShare),
+    enemyLeft: total(theirs, "life") / (total(theirs, "maxLife") || 1),
   };
 }
 
