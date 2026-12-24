@@ -77,8 +77,10 @@ import { useI18n } from "vue-i18n";
 import { configProp, _configModelValue } from "../settings/utils.js";
 import type { StashValueWidget } from "@/web/overlay/interfaces";
 import HotkeysGeneric, { HotkeySchema } from "../settings/HotkeysGeneric.vue";
-import { DEFAULT_HISTORY_LIMIT } from "./WidgetStashValue.vue";
-import { DEFAULT_SESSION_IDLE_MINUTES } from "./widget-config";
+import {
+  DEFAULT_HISTORY_LIMIT,
+  DEFAULT_SESSION_IDLE_MINUTES,
+} from "./widget-config";
 import { STASH_TAB_TYPES } from "@ipc/stash-tab-types";
 import { MainProcess } from "@/web/background/IPC";
 import { useStashHistory } from "./history";
