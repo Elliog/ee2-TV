@@ -319,7 +319,8 @@ describe("simulation", () => {
         }
       }
     }
-  });
+    // thousands of crafts: about 4 s, more on a busy machine
+  }, 30_000);
 });
 
 test("a Vaal Orb corrupts the item and ends the crafting", () => {
