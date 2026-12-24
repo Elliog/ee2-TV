@@ -1,18 +1,17 @@
 <template>
-  <Widget :config="config" move-handles="corners" :inline-edit="false">
+  <Widget
+    :config="config"
+    move-handles="corners"
+    :inline-edit="false"
+    :removable="false"
+  >
     <div
       class="widget-default-style flex flex-col gap-2 p-2 text-sm text-gray-100"
       style="width: 32rem"
     >
       <div class="flex items-center gap-2">
         <span class="font-semibold">{{ t(":name") }}</span>
-        <button
-          type="button"
-          class="ml-auto px-1 text-gray-400 hover:text-gray-100"
-          @click="wm.hide(config.wmId)"
-        >
-          <i class="fas fa-times"></i>
-        </button>
+        <CloseButton class="ml-auto" @click="wm.hide(config.wmId)" />
       </div>
 
       <div v-if="itemText !== null" class="rounded bg-gray-900 px-2 py-1">
@@ -166,6 +165,7 @@ export default {
 
 <script setup lang="ts">
 import { computed, inject, onUnmounted, shallowRef } from "vue";
+import CloseButton from "../overlay/CloseButton.vue";
 import Widget from "../overlay/Widget.vue";
 import type { FarmGuideWidget, WidgetManager } from "../overlay/interfaces";
 import { useI18nNs } from "@/web/i18n";

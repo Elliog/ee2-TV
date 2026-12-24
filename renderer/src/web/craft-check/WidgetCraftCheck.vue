@@ -1,5 +1,10 @@
 <template>
-  <Widget :config="config" move-handles="corners" :inline-edit="false">
+  <Widget
+    :config="config"
+    move-handles="corners"
+    :inline-edit="false"
+    :removable="false"
+  >
     <div
       class="widget-default-style flex flex-col gap-1.5 p-2 text-sm text-gray-100"
       style="width: 48rem"
@@ -11,13 +16,7 @@
         <span v-if="item" class="text-xs text-gray-400"
           >{{ item.base }} · ilvl {{ item.ilvl }} · {{ item.rarity }}</span
         >
-        <button
-          type="button"
-          class="ml-auto px-1 text-gray-400 hover:text-gray-100"
-          @click="wm.hide(config.wmId)"
-        >
-          <i class="fas fa-times"></i>
-        </button>
+        <CloseButton class="ml-auto" @click="wm.hide(config.wmId)" />
       </div>
       <div v-if="status" class="text-gray-400">{{ status }}</div>
       <!-- The widget is as tall as the screen allows: the rest scrolls. -->
@@ -42,6 +41,7 @@ export default {
 
 <script setup lang="ts">
 import { computed, inject, onUnmounted, shallowRef } from "vue";
+import CloseButton from "../overlay/CloseButton.vue";
 import Widget from "../overlay/Widget.vue";
 import type { CraftCheckWidget, WidgetManager } from "../overlay/interfaces";
 import { useI18nNs } from "@/web/i18n";

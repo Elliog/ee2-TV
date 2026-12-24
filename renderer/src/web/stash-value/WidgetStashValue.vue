@@ -27,6 +27,7 @@
             {{ t(`:mode_${m}`) }}
           </button>
         </div>
+        <CloseButton @click="wm.hide(config.wmId)" />
       </div>
 
       <div v-if="problem" class="rounded bg-red-900 px-2 py-1">
@@ -135,6 +136,7 @@ export default {
 
 <script setup lang="ts">
 import { computed, inject, shallowRef } from "vue";
+import CloseButton from "@/web/overlay/CloseButton.vue";
 import Widget from "@/web/overlay/Widget.vue";
 import type { StashValueWidget, WidgetManager } from "@/web/overlay/interfaces";
 import AllItems from "./AllItems.vue";

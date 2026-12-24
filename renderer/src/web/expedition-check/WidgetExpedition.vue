@@ -1,5 +1,10 @@
 <template>
-  <Widget :config="config" move-handles="corners" :inline-edit="false">
+  <Widget
+    :config="config"
+    move-handles="corners"
+    :inline-edit="false"
+    :removable="false"
+  >
     <div :style="{ width: containerWidth }">
       <div
         v-if="!config.region"

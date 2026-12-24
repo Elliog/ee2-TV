@@ -1,5 +1,10 @@
 <template>
-  <Widget :config="config" move-handles="corners" :inline-edit="false">
+  <Widget
+    :config="config"
+    move-handles="corners"
+    :inline-edit="false"
+    :removable="false"
+  >
     <div class="widget-default-style flex flex-col gap-1.5 p-2 text-gray-100" style="width: 26rem">
       <!-- Header: what one divine buys. -->
       <div class="flex h-6 items-center gap-2 text-sm">
@@ -8,6 +13,7 @@
           {{ r.text }}<img :src="r.img" class="h-5 w-5" />
         </span>
         <span class="ml-auto text-xs text-gray-500">{{ loading ? t(":loading") : "" }}</span>
+        <CloseButton @click="wm.hide(config.wmId)" />
       </div>
 
       <!-- Categories as icons; the name is in the tooltip. -->
@@ -115,6 +121,7 @@ export default {
 
 <script setup lang="ts">
 import { computed, inject, onUnmounted, shallowRef, watch } from "vue";
+import CloseButton from "../overlay/CloseButton.vue";
 import Widget from "../overlay/Widget.vue";
 import type { MarketPricesWidget, WidgetManager } from "../overlay/interfaces";
 import { useI18nNs } from "@/web/i18n";

@@ -1,5 +1,10 @@
 <template>
-  <Widget :config="config" move-handles="corners" :inline-edit="false">
+  <Widget
+    :config="config"
+    move-handles="corners"
+    :inline-edit="false"
+    :removable="false"
+  >
     <div
       class="widget-default-style relative flex flex-col gap-1.5 p-2 text-sm text-gray-100"
       style="width: 27rem"
@@ -25,14 +30,7 @@
               : t(":reserve_button", { n: reserveList.length })
           }}
         </button>
-        <button
-          type="button"
-          class="px-1 text-gray-400 hover:text-gray-100"
-          :class="{ 'ml-auto': !battle }"
-          @click="close"
-        >
-          <i class="fas fa-times"></i>
-        </button>
+        <CloseButton :class="{ 'ml-auto': !battle }" @click="close" />
       </div>
 
       <div v-if="status" class="text-gray-400">{{ status }}</div>
@@ -121,6 +119,7 @@ export default {
 
 <script setup lang="ts">
 import { computed, inject, onUnmounted, shallowRef, watch } from "vue";
+import CloseButton from "../overlay/CloseButton.vue";
 import Widget from "../overlay/Widget.vue";
 import type { ArmyCheckWidget, WidgetManager } from "../overlay/interfaces";
 import { useI18nNs } from "@/web/i18n";
