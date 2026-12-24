@@ -13,6 +13,7 @@ import { arrows } from "./arrows";
 import {
   fightingStat,
   forecast,
+  inFront,
   SCENARIOS,
   type Forecast,
   type Stack,
@@ -98,6 +99,8 @@ export function targetPower(
   );
 }
 
+const isRanged = (t: Troop) => t.tags.includes("Ranged");
+
 const stackPower = (e: EnemyStack) =>
   e.troop ? e.count * armyPower(e.troop) : 0;
 
@@ -182,7 +185,7 @@ function misshape(army: Stack[], power: number): number {
     over += Math.max(0, share - MAX_CELL);
     if (s.row === "back") continue;
     // ranged troops die first in row I: none stood there
-    if (s.troop.tags.includes("Ranged")) over += share;
+    if (isRanged(s.troop)) over += share;
     else front += share;
   }
   return Math.max(0, MIN_FRONT - front) + over;
@@ -195,6 +198,160 @@ function misshape(army: Stack[], power: number): number {
  */
 export function lossRange(share: number): [low: number, high: number] {
   return [Math.max(0, share - 0.25), Math.min(1, share + 0.5)];
+}
+
+/** What the search works with: the enemy it faces and the troops it may use. */
+interface Search {
+  enemies: Stack[];
+  advantages?: Advantage[];
+  pool: Troop[];
+  /** troops left in the reserve */
+  stock: (t: Troop) => number;
+}
+
+const simulate = (on: Search, army: Stack[], scenarios = SCENARIOS) =>
+  forecast({ army, enemies: on.enemies, advantages: on.advantages }, scenarios);
+
+/** What the odd places of an army cost: wrong row, nobody in front. */
+function oddPlaces(army: Stack[]): number {
+  let cost = 0;
+  for (const s of army) {
+    if (isRanged(s.troop) === (s.row === "front")) cost += ODD_ROW;
+    if (s.row === "back" && !army.some((o) => inFront(s, o))) cost += EXPOSED;
+  }
+  return cost;
+}
+
+/** Lower is better: losses, defeats, missing power, odd placements, poor matchups. */
+function costOf(
+  on: Search,
+  army: Stack[],
+  size: number,
+  scenarios = SCENARIOS,
+): number {
+  const power = powerOf(army);
+  if (!power) return Infinity;
+  const f = simulate(on, army, scenarios);
+  return (
+    lostPowerOf(army, f) / power +
+    (1 - f.wins / f.scenarios) +
+    f.enemyLeft +
+    MISSHAPEN * misshape(army, power) +
+    SHORT_PENALTY * Math.max(0, 1 - power / size) +
+    oddPlaces(army) +
+    FAVOURED * (meanMatchup(on.enemies, army) - meanMatchup(army, on.enemies))
+  );
+}
+
+/** Where the search starts: the largest reserves, melee in front and ranged behind. */
+function startingCells(on: Search, siegeColumn: number | null): Cell[] {
+  const reserve = (t: Troop) => on.stock(t) * armyPower(t);
+  return (["front", "back"] as const).flatMap((row) => {
+    const fits = on.pool
+      .filter((t) => isRanged(t) === (row === "back"))
+      // || 0: two unlimited reserves differ by NaN
+      .sort((a, b) => reserve(b) - reserve(a) || 0);
+    const choice = fits.length ? fits : on.pool;
+    return Array.from({ length: COLUMNS }, (_, column) => ({
+      row,
+      column,
+      troop: choice[column % choice.length],
+      weight: 1,
+    })).filter((c) => row === "front" || c.column !== siegeColumn);
+  });
+}
+
+/** One change to the cells, and the way back. */
+interface Move {
+  change: () => void;
+  undo: () => void;
+}
+
+function* troopMoves(cell: Cell, pool: Troop[]): Generator<Move> {
+  for (const troop of [...pool, null]) {
+    const was = cell.troop;
+    if (troop !== was)
+      yield {
+        change: () => (cell.troop = troop),
+        undo: () => (cell.troop = was),
+      };
+  }
+}
+
+function* weightMoves(cell: Cell): Generator<Move> {
+  for (const by of [1.6, 1 / 1.6]) {
+    const was = cell.weight;
+    if (was * by <= MAX_WEIGHT && was * by >= 1 / MAX_WEIGHT)
+      yield {
+        change: () => (cell.weight = was * by),
+        undo: () => (cell.weight = was),
+      };
+  }
+}
+
+function* swapMoves(cell: Cell, cells: Cell[]): Generator<Move> {
+  for (const other of cells) {
+    const swap = () => {
+      [cell.troop, other.troop] = [other.troop, cell.troop];
+      [cell.weight, other.weight] = [other.weight, cell.weight];
+    };
+    if (other.troop !== cell.troop) yield { change: swap, undo: swap };
+  }
+}
+
+/** Every move of every cell, each read from the cells as the last one left them. */
+function* moves(cells: Cell[], pool: Troop[]): Generator<Move> {
+  for (const cell of cells) {
+    yield* troopMoves(cell, pool);
+    yield* weightMoves(cell);
+    yield* swapMoves(cell, cells);
+  }
+}
+
+/** Changes one thing at a time while the army gets better at this size. */
+function improve(on: Search, cells: Cell[], size: number, budget: number) {
+  const judge = () =>
+    costOf(on, fill(cells, size, on.stock), size, SEARCH_SCENARIOS);
+  let cost = judge();
+  let tries = 1;
+  let better = true;
+  while (better) {
+    better = false;
+    for (const { change, undo } of moves(cells, on.pool)) {
+      if (tries >= budget) return;
+      change();
+      tries++;
+      const c = judge();
+      if (c < cost - 1e-6) {
+        cost = c;
+        better = true;
+      } else undo();
+    }
+  }
+}
+
+/** The best army found, grown past `target` only while it does not win. */
+function bestArmy(on: Search, cells: Cell[], target: number): Stack[] {
+  let army: Stack[] = [];
+  let bestCost = Infinity;
+  for (const times of SIZES) {
+    const size = target * times;
+    improve(on, cells, size, times === 1 ? MAX_TRIES / 2 : MAX_TRIES / 10);
+    const trial = fill(cells, size, on.stock);
+    const cost = costOf(on, trial, target) + OVERSIZE_PENALTY * (times - 1);
+    if (cost < bestCost) [army, bestCost] = [trial, cost];
+    const f = simulate(on, trial);
+    // won everywhere, or the reserve has no more to give
+    if (f.wins === f.scenarios || powerOf(trial) < size) break;
+  }
+  return army;
+}
+
+/** Share of the Enemy Power shown that the recognised stacks do not explain. */
+function unknownShare(seen: EnemyStack[], enemyPower: number): number {
+  if (enemyPower <= 0) return 0;
+  const known = seen.reduce((s, e) => s + stackPower(e), 0);
+  return Math.round(Math.max(0, 1 - known / enemyPower) * 100) / 100;
 }
 
 export function suggestArmy(opts: {
@@ -211,123 +368,21 @@ export function suggestArmy(opts: {
   siege?: boolean;
   advantages?: Advantage[];
 }): Suggestion {
+  const { available, advantages } = opts;
   const target = targetPower(opts.enemyPower, opts.requiredPower, opts.margin);
   const seen = opts.enemies.filter((e) => e.count > 0);
   const enemies = withStandIns(seen);
   const siegeColumn = opts.siege ? SIEGE_COLUMN : null;
   const stock = (t: Troop) =>
-    opts.available ? (opts.available.get(t.id) ?? 0) : Infinity;
+    available ? (available.get(t.id) ?? 0) : Infinity;
   const pool = opts.pool.filter((t) => stock(t) > 0);
-  const simulate = (army: Stack[], scenarios = SCENARIOS) =>
-    forecast({ army, enemies, advantages: opts.advantages }, scenarios);
+  const on: Search = { enemies, advantages, pool, stock };
+  const army =
+    enemies.length && pool.length
+      ? bestArmy(on, startingCells(on, siegeColumn), target)
+      : [];
 
-  /** Lower is better: losses, defeats, missing power, odd placements, poor matchups. */
-  const costOf = (army: Stack[], size: number, scenarios = SCENARIOS) => {
-    const power = powerOf(army);
-    if (!power) return Infinity;
-    const f = simulate(army, scenarios);
-    let cost =
-      lostPowerOf(army, f) / power +
-      (1 - f.wins / f.scenarios) +
-      f.enemyLeft +
-      MISSHAPEN * misshape(army, power) +
-      SHORT_PENALTY * Math.max(0, 1 - power / size);
-    for (const s of army) {
-      const ranged = s.troop.tags.includes("Ranged");
-      if (ranged === (s.row === "front")) cost += ODD_ROW;
-      if (
-        s.row === "back" &&
-        !army.some((o) => o.row === "front" && o.column === s.column)
-      )
-        cost += EXPOSED;
-    }
-    return (
-      cost +
-      FAVOURED * (meanMatchup(enemies, army) - meanMatchup(army, enemies))
-    );
-  };
-
-  // Start: the largest reserves, melee in front and ranged behind.
-  const cells: Cell[] = (["front", "back"] as const).flatMap((row) => {
-    const fits = pool
-      .filter((t) => t.tags.includes("Ranged") === (row === "back"))
-      .sort((a, b) => stock(b) * armyPower(b) - stock(a) * armyPower(a) || 0);
-    return Array.from({ length: COLUMNS }, (_, column) => ({
-      row,
-      column,
-      troop: (fits.length ? fits : pool)[column % (fits.length || pool.length)],
-      weight: 1,
-    })).filter((c) => !(row === "back" && c.column === siegeColumn));
-  });
-
-  let tries = 0;
-  /** Changes one thing at a time while the army gets better at this size. */
-  const improve = (size: number, budget: number) => {
-    const until = tries + budget;
-    const judge = () => {
-      tries++;
-      return costOf(fill(cells, size, stock), size, SEARCH_SCENARIOS);
-    };
-    let cost = judge();
-    /** keeps the change when it pays, else undoes it */
-    const attempt = (change: () => void, undo: () => void) => {
-      if (tries >= until) return;
-      change();
-      const c = judge();
-      if (c < cost - 1e-6) {
-        cost = c;
-        better = true;
-      } else undo();
-    };
-    let better = true;
-    // out of budget, attempts do nothing and the pass ends the loop
-    while (better) {
-      better = false;
-      for (const cell of cells) {
-        for (const t of [...pool, null]) {
-          const was = cell.troop;
-          if (t === was) continue;
-          attempt(
-            () => (cell.troop = t),
-            () => (cell.troop = was),
-          );
-        }
-        for (const by of [1.6, 1 / 1.6]) {
-          const was = cell.weight;
-          if (was * by > MAX_WEIGHT || was * by < 1 / MAX_WEIGHT) continue;
-          attempt(
-            () => (cell.weight *= by),
-            () => (cell.weight = was),
-          );
-        }
-        for (const other of cells) {
-          const swap = () => {
-            [cell.troop, other.troop] = [other.troop, cell.troop];
-            [cell.weight, other.weight] = [other.weight, cell.weight];
-          };
-          if (other.troop !== cell.troop) attempt(swap, swap);
-        }
-      }
-    }
-  };
-
-  let army: Stack[] = [];
-  if (enemies.length && pool.length) {
-    let bestCost = Infinity;
-    for (const times of SIZES) {
-      const size = target * times;
-      improve(size, times === 1 ? MAX_TRIES / 2 : MAX_TRIES / 10);
-      const trial = fill(cells, size, stock);
-      const f = simulate(trial);
-      const cost = costOf(trial, target) + OVERSIZE_PENALTY * (times - 1);
-      if (cost < bestCost) [army, bestCost] = [trial, cost];
-      // won everywhere, or the reserve has no more to give
-      if (f.wins === f.scenarios || powerOf(trial) < size) break;
-    }
-  }
-
-  const result = simulate(army);
-  const power = powerOf(army);
+  const result = simulate(on, army);
   const shown = arrows(army, enemies);
   const picks = army.map((s, i) => ({
     ...s,
@@ -337,17 +392,15 @@ export function suggestArmy(opts: {
   }));
   const row = (r: Row): Pick[] =>
     picks.filter((p) => p.row === r).sort((a, b) => a.column - b.column);
-  const known = seen.reduce((s, e) => s + stackPower(e), 0);
-  const unknown = opts.enemyPower > 0 ? 1 - known / opts.enemyPower : 0;
   return {
     targetPower: target,
-    power,
+    power: powerOf(army),
     lostPower: lostPowerOf(army, result),
     wins: result.wins,
     scenarios: result.scenarios,
     front: row("front"),
     back: row("back"),
-    unknownShare: Math.round(Math.max(0, unknown) * 100) / 100,
+    unknownShare: unknownShare(seen, opts.enemyPower),
     siegeColumn,
   };
 }
