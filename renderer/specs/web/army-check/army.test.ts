@@ -1283,6 +1283,26 @@ describe("trait icons", () => {
     ]);
   });
 
+  it("shows a reason by its element or tag, else by its own glyph", () => {
+    const icons = (reasons: Parameters<typeof reasonChips>[0]) =>
+      reasonChips(reasons).map((c) => c.icon);
+    expect(
+      icons([
+        { code: "protected", value: "Cold" },
+        { code: "corpses", value: "Lightweight" },
+        { code: "protected", value: "tough" },
+        { code: "boosted" },
+        { code: "not_known_yet" },
+      ]),
+    ).toEqual([
+      "fa-snowflake",
+      "fa-feather",
+      "fa-shield",
+      "fa-users",
+      "fa-circle-question",
+    ]);
+  });
+
   it("colours matchups by edge or drawback", () => {
     const chips = reasonChips([
       { code: "vulnerable", value: "Fire" },

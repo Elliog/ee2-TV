@@ -58,6 +58,38 @@ const regularId = (troop: Troop) =>
 
 export type Strong = (a: Troop, b: Troop) => boolean;
 
+/** One cause of more or less damage. */
+type Effect = [factor: number, reason: Reason];
+
+/** What an element makes of a hit on `def`. */
+function elementEffects(def: Troop, element: string): Effect[] {
+  const out: Effect[] = [];
+  if (def.resistances.includes(`${element}Vulnerable`))
+    out.push([2, { code: "vulnerable", value: element }]);
+  if (def.resistances.includes(`${element}Resistant`))
+    out.push([0.5, { code: "resisted", value: element }]);
+  return out;
+}
+
+/** What `att` does better against troops of `def`'s kind. */
+function kindEffects(att: Troop, def: Troop): Effect[] {
+  const out: Effect[] = effectiveAgainst(att)
+    .filter((tag) => def.tags.includes(tag))
+    .map((tag): Effect => [2, { code: "effective", value: tag }]);
+  if (explodesCorpses(att) && def.tags.includes("Lightweight"))
+    out.push([2, { code: "corpses", value: "Lightweight" }]);
+  return out;
+}
+
+const blocks = (def: Troop, att: Troop) =>
+  att.tags.includes("Ranged") && hasProp(def, "BlocksRanged");
+
+/** Share of a physical hit that an Intangible or Sturdy troop takes. */
+function physicalShare(def: Troop, intangible: boolean): number {
+  if (intangible || hasProp(def, "Intangible")) return 0.1;
+  return hasProp(def, "Sturdy") ? 0.5 : 1;
+}
+
 /**
  * Damage multiplier of `att` on `def`, with what makes it. `intangible`: an
  * ally made `def` Intangible; `element`: what `att` deals, an ally's
@@ -71,35 +103,15 @@ export function damageFactor(
   element = damageElement(att),
   shieldless = false,
 ): { factor: number; reasons: Reason[] } {
-  let factor = 1;
-  const reasons: Reason[] = [];
-  const apply = (f: number, code: string, value?: string) => {
-    factor *= f;
-    reasons.push(value === undefined ? { code } : { code, value });
-  };
-  const el = element;
-  if (def.resistances.includes(`${el}Vulnerable`)) apply(2, "vulnerable", el);
-  if (def.resistances.includes(`${el}Resistant`)) apply(0.5, "resisted", el);
-  for (const tag of effectiveAgainst(att)) {
-    if (def.tags.includes(tag)) apply(2, "effective", tag);
-  }
-  if (explodesCorpses(att) && def.tags.includes("Lightweight")) {
-    apply(2, "corpses", "Lightweight");
-  }
-  if (
-    !shieldless &&
-    att.tags.includes("Ranged") &&
-    hasProp(def, "BlocksRanged")
-  ) {
-    apply(0.25, "blocked");
-  }
-  if (el === "Physical" && (intangible || hasProp(def, "Intangible")))
-    apply(0.1, "tough");
-  else if (el === "Physical" && hasProp(def, "Sturdy")) apply(0.5, "tough");
-  if (strong(att, def) && factor < 2) {
-    factor = 2;
-    reasons.push({ code: "advantage" });
-  }
+  const effects = [...elementEffects(def, element), ...kindEffects(att, def)];
+  if (!shieldless && blocks(def, att))
+    effects.push([0.25, { code: "blocked" }]);
+  const share = element === "Physical" ? physicalShare(def, intangible) : 1;
+  if (share < 1) effects.push([share, { code: "tough" }]);
+  const factor = effects.reduce((product, [f]) => product * f, 1);
+  const reasons = effects.map(([, reason]) => reason);
+  if (factor < 2 && strong(att, def))
+    return { factor: 2, reasons: [...reasons, { code: "advantage" }] };
   return { factor, reasons };
 }
 

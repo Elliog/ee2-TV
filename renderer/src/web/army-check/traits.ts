@@ -1,7 +1,12 @@
 // Icons for what the game data says of a troop (type, damage, weaknesses,
 // bonuses) and for the matchups behind a suggestion. Font Awesome glyphs, no
 // game art.
-import { damageElement, effectiveAgainst, type Reason } from "./matchup";
+import {
+  damageElement,
+  effectiveAgainst,
+  hasProp,
+  type Reason,
+} from "./matchup";
 import type { Troop } from "./data";
 
 export interface Chip {
@@ -50,59 +55,60 @@ function chip(
     : { icon, color, tone, key, value };
 }
 
+/** "FireVulnerable" -> the weakness to Fire; nothing for any other name. */
+function resistanceChips(resistance: string): Chip[] {
+  const m = /^(\w+?)(Vulnerable|Resistant)$/.exec(resistance);
+  if (!m) return [];
+  return m[2] === "Vulnerable"
+    ? [chip(element(m[1]), "bad", "trait.weak", m[1])]
+    : [chip(element(m[1]), "good", "trait.resist", m[1])];
+}
+
+/** property -> its glyph and i18n key */
+const PROPERTY: Array<[id: string, icon: string, key: string]> = [
+  ["BlocksRanged", "fa-shield-halved", "trait.blocks_ranged"],
+  ["TargetsBackLine", "fa-angles-up", "trait.back_line"],
+];
+
 /** Type, damage, then weaknesses, resistances and bonuses, from the troop data. */
 export function troopChips(troop: Troop): Chip[] {
-  const out = troop.tags.map((t) => chip(tag(t), "plain", "trait.tag", t));
   const dmg = damageElement(troop);
-  out.push(chip(element(dmg), "plain", "trait.damage", dmg));
-  for (const r of troop.resistances) {
-    const m = /^(\w+?)(Vulnerable|Resistant)$/.exec(r);
-    if (m)
-      out.push(
-        chip(
-          element(m[1]),
-          m[2] === "Vulnerable" ? "bad" : "good",
-          m[2] === "Vulnerable" ? "trait.weak" : "trait.resist",
-          m[1],
-        ),
-      );
-  }
-  for (const t of effectiveAgainst(troop))
-    out.push(chip(tag(t), "good", "trait.effective", t));
-  if (troop.properties.some((p) => p.id === "BlocksRanged"))
-    out.push(
-      chip(
-        ["fa-shield-halved", "text-gray-200"],
-        "good",
-        "trait.blocks_ranged",
-      ),
-    );
-  if (troop.properties.some((p) => p.id === "TargetsBackLine"))
-    out.push(
-      chip(["fa-angles-up", "text-gray-200"], "good", "trait.back_line"),
-    );
-  return out;
+  return [
+    ...troop.tags.map((t) => chip(tag(t), "plain", "trait.tag", t)),
+    chip(element(dmg), "plain", "trait.damage", dmg),
+    ...troop.resistances.flatMap(resistanceChips),
+    ...effectiveAgainst(troop).map((t) =>
+      chip(tag(t), "good", "trait.effective", t),
+    ),
+    ...PROPERTY.filter(([id]) => hasProp(troop, id)).map(([, icon, key]) =>
+      chip([icon, "text-gray-200"], "good", key),
+    ),
+  ];
 }
 
 const NEGATIVE = new Set(["resisted", "countered", "blocked", "tough"]);
 
+/** glyph of the reasons that are not about an element or a tag */
+const REASON: Record<string, string> = {
+  back_line: "fa-angles-up",
+  corpses: "fa-burst",
+  advantage: "fa-arrow-up",
+  countered: "fa-arrow-down",
+  blocked: "fa-shield-halved",
+  blocks_ranged: "fa-shield-halved",
+  protected: "fa-shield-halved",
+  tough: "fa-shield",
+  boosted: "fa-users",
+};
+
 /** element or tag of a reason value, else the reason's own glyph */
-function glyph(r: Reason): [string, string] {
-  const v = r.value ?? "";
-  if (ELEMENT[v]) return element(v);
-  if (TAG[v]) return tag(v);
-  const own: Record<string, string> = {
-    back_line: "fa-angles-up",
-    corpses: "fa-burst",
-    advantage: "fa-arrow-up",
-    countered: "fa-arrow-down",
-    blocked: "fa-shield-halved",
-    blocks_ranged: "fa-shield-halved",
-    protected: "fa-shield-halved",
-    tough: "fa-shield",
-    boosted: "fa-users",
-  };
-  return [own[v] ?? own[r.code] ?? "fa-circle-question", "text-gray-200"];
+function glyph({ code, value = "" }: Reason): [string, string] {
+  if (ELEMENT[value]) return element(value);
+  if (TAG[value]) return tag(value);
+  return [
+    REASON[value] ?? REASON[code] ?? "fa-circle-question",
+    "text-gray-200",
+  ];
 }
 
 /** A suggestion's matchups: green for an edge, red for a drawback. */
