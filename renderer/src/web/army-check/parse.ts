@@ -105,92 +105,112 @@ function trailingNumber(text: string): number | null {
 const isRequired = (text: string) =>
   REQUIRED.test(text.replace(/[^a-z]/gi, "")) || LABEL_LINE.test(text.trim());
 
+/** A line of text and where it is. */
+interface Placed {
+  line: OcrLine;
+  box: Box;
+}
+interface Anchor extends Placed {
+  enemyPower: number;
+  /** the "Required" line that closes the window, when read */
+  required?: Placed;
+}
+
+const byTop = (a: Placed, b: Placed) => a.box.y - b.box.y;
+
+/**
+ * The lines of an anchor's window lying between two heights, top first.
+ * Same text height on the x axis; the window is ~32 lines wide.
+ */
+function linesAround(
+  placed: Placed[],
+  anchor: Box,
+  aspect: number,
+  above: number,
+  below: number,
+): Placed[] {
+  return placed
+    .filter(
+      ({ box }) =>
+        box.y > above &&
+        box.y < below &&
+        Math.abs(cx(box) - cx(anchor)) < (anchor.height / aspect) * 16,
+    )
+    .sort(byTop);
+}
+
+/**
+ * The "Enemy Power" line nearest to the cursor; one closed by "Required" beats
+ * one that is not (the widget itself may show an "Enemy Power" line).
+ */
+function findAnchor(
+  placed: Placed[],
+  cursor: { x: number; y: number },
+  aspect: number,
+): Anchor | undefined {
+  const distance = ({ box }: Placed) =>
+    Math.hypot(cx(box) - cursor.x, cy(box) - cursor.y);
+  const anchors = placed.flatMap(({ line, box }): Anchor[] => {
+    const enemyPower = trailingNumber(line.text);
+    if (enemyPower === null || !ENEMY_POWER.test(line.text)) return [];
+    const reach = box.y + box.height * 25;
+    const required = linesAround(placed, box, aspect, box.y, reach).find((p) =>
+      isRequired(p.line.text),
+    );
+    return [{ line, box, enemyPower, required }];
+  });
+  return anchors.sort(
+    (a, b) =>
+      Number(!a.required) - Number(!b.required) || distance(a) - distance(b),
+  )[0];
+}
+
+/**
+ * The first number under "Required"; it is a share of the Enemy Power (2/3 on
+ * every window seen), so anything larger is another HUD number.
+ */
+function readRequired(
+  requirements: Placed[],
+  enemyPower: number,
+): number | null {
+  const numbers = requirements.map((p) => parseCount(p.line.text));
+  return numbers.find((n) => n !== null && n >= 10 && n <= enemyPower) ?? null;
+}
+
+/** Mission name: the line above "Biome", else the first line above the anchor. */
+function missionName(above: Placed[]): string | null {
+  const biome = above.findIndex((p) => BIOME.test(p.line.text));
+  const name = above[biome === -1 ? 0 : biome - 1];
+  return name ? name.line.text.trim() : null;
+}
+
 export function parseBattleWindow(
   lines: OcrLine[],
   cursor: { x: number; y: number },
   /** game window width / height: boxes are fractions of each axis */
   aspect = 16 / 9,
 ): BattleWindow | null {
-  const boxes = lines.map((l) => ({ line: l, box: lineBox(l) }));
-
-  const lh = (b: Box) => b.height;
-  // Same text height on the x axis; the window is ~32 lines wide.
-  const inWindowOf = (anchor: Box) => (b: Box) =>
-    Math.abs(cx(b) - cx(anchor)) < (lh(anchor) / aspect) * 16;
-  const requiredBelow = (anchor: Box) =>
-    boxes
-      .filter(
-        (b) =>
-          isRequired(b.line.text) &&
-          b.box.y > anchor.y &&
-          b.box.y < anchor.y + lh(anchor) * 25 &&
-          inWindowOf(anchor)(b.box),
-      )
-      .sort((a, b) => a.box.y - b.box.y)[0];
-
-  // Nearest to the cursor; one closed by "Required" beats one that is not
-  // (the widget itself may show an "Enemy Power" line).
-  const anchors = boxes
-    .filter(
-      (b) =>
-        ENEMY_POWER.test(b.line.text) && trailingNumber(b.line.text) !== null,
-    )
-    .map((b) => ({ ...b, required: requiredBelow(b.box) }))
-    .sort(
-      (a, b) =>
-        Number(!a.required) - Number(!b.required) ||
-        Math.hypot(cx(a.box) - cursor.x, cy(a.box) - cursor.y) -
-          Math.hypot(cx(b.box) - cursor.x, cy(b.box) - cursor.y),
-    );
-  const anchor = anchors[0];
+  const placed = lines.map((line) => ({ line, box: lineBox(line) }));
+  const anchor = findAnchor(placed, cursor, aspect);
   if (!anchor) return null;
-  const { required } = anchor;
-  const inWindow = inWindowOf(anchor.box);
-  const line = lh(anchor.box);
-  const top = anchor.box.y;
+  const { box, enemyPower, required } = anchor;
+  const around = (above: number, below: number) =>
+    linesAround(placed, box, aspect, above, below);
+  const requirements = required
+    ? around(required.box.y, required.box.y + box.height * 6)
+    : [];
+  const top = box.y;
   // The power icon makes the line taller than its text: the first word sizes it.
   const unit = required
     ? required.box.y - top
     : anchor.line.words[0].height * UNIT_PER_LINE;
-
-  // The first number under "Required"; it is a share of the Enemy Power
-  // (2/3 on every window seen), so anything larger is another HUD number.
-  const requirements = required
-    ? boxes
-        .filter(
-          (b) =>
-            inWindow(b.box) &&
-            b.box.y > required.box.y &&
-            b.box.y < required.box.y + line * 6,
-        )
-        .sort((a, b) => a.box.y - b.box.y)
-    : [];
-  let requiredPower: number | null = null;
-  if (required) {
-    const enemyPower = trailingNumber(anchor.line.text)!;
-    requiredPower =
-      requirements
-        .map((b) => parseCount(b.line.text))
-        .find((n) => n !== null && n >= 10 && n <= enemyPower) ?? null;
-  }
-
-  // Mission name: the line above "Biome", else the first line above the anchor.
-  const above = boxes
-    .filter(
-      (b) => inWindow(b.box) && b.box.y < top && b.box.y > top - line * 14,
-    )
-    .sort((a, b) => a.box.y - b.box.y);
-  const biomeIdx = above.findIndex((b) => BIOME.test(b.line.text));
-  const nameLine =
-    biomeIdx > 0 ? above[biomeIdx - 1] : biomeIdx === -1 ? above[0] : null;
-
-  const center = cx(anchor.box);
+  const center = cx(box);
   const halfWidth = (unit * ZONE_HALF_WIDTH) / aspect;
   return {
-    name: nameLine ? nameLine.line.text.trim() : null,
-    enemyPower: trailingNumber(anchor.line.text)!,
-    requiredPower,
-    siege: requirements.some((b) => SIEGE.test(b.line.text)),
+    name: missionName(around(top - box.height * 14, top)),
+    enemyPower,
+    requiredPower: readRequired(requirements, enemyPower),
+    siege: requirements.some((p) => SIEGE.test(p.line.text)),
     top,
     center,
     unit,
