@@ -75,19 +75,21 @@ export function loadConquerorsData(): Promise<ConquerorsData> {
 }
 
 /**
- * Army Power multiplier per rank. The game tables give the three ranks the
- * same Power; patch 1.0.0c: "Veterans have 50% more Army Power and Elites
- * 100% more".
+ * Multiplier per rank, on Army Power (patch 1.0.0c notes) as on life and damage
+ * (ConquerorsTroopVeterancy, 1.0.1: "50% more Life and Damage", "100% more").
+ * The troop tables give the three ranks the same base values.
  */
-const RANK_POWER: Record<string, number> = {
+const RANK_FACTOR: Record<string, number> = {
   Regular: 1,
   Veteran: 1.5,
   Elite: 2,
 };
 
+export const rankFactor = (troop: Troop) => RANK_FACTOR[troop.rank] ?? 1;
+
 /** A troop's Army Power, rank included. */
 export function armyPower(troop: Troop): number {
-  return troop.power * (RANK_POWER[troop.rank] ?? 1);
+  return troop.power * rankFactor(troop);
 }
 
 const RANKS = ["Regular", "Veteran", "Elite"];

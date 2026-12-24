@@ -424,6 +424,24 @@ describe("ranks", () => {
       nextRank(data.troops, byId.get("Karui/LivingKaruiOneHandMace")!),
     ).toBeNull();
   });
+  it("a rank raises the life and damage a troop fights with", () => {
+    const fighter = (troop: typeof regular) => {
+      const stack = { troop, count: 10, row: "front" as const, column: 0 };
+      return prepareBattle({
+        army: [stack],
+        enemies: [{ ...stack, troop: regular }],
+      })[0][0];
+    };
+    const veteran = nextRank(data.troops, regular)!;
+    const base = fighter(regular);
+    for (const [troop, factor] of [
+      [veteran, 1.5],
+      [nextRank(data.troops, veteran)!, 2],
+    ] as const) {
+      expect(fighter(troop).maxLife).toBeCloseTo(base.maxLife * factor);
+      expect(fighter(troop).hits[0]).toBeCloseTo(base.hits[0] * factor);
+    }
+  });
   it("a Veteran enemy stack counts 1.5x in the grid power", () => {
     const veteran = nextRank(data.troops, regular)!;
     expect(

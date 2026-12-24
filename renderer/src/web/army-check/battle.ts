@@ -12,7 +12,7 @@
 // Armour comes from the monster each troop fights as: the game never shows it.
 // So do the small monsters some troops bring (Wardrum Kin above all).
 // Not modelled: healing (too weak to show in a filmed test), evasion, block, the player's own fighting, Unholy Magic immunity, the ranks.
-import type { Troop } from "./data";
+import { rankFactor, type Troop } from "./data";
 import {
   damageElement,
   damageFactor,
@@ -189,9 +189,9 @@ const MAX_ARMOUR = 0.75;
 const throughArmour = (t: Troop, element: string) =>
   element === "Physical" ? 1 - Math.min(MAX_ARMOUR, (t.armour ?? 0) / 100) : 1;
 
-/** Life or damage of one troop, the small monsters it brings included. */
+/** Life or damage of one troop, its rank and the small monsters it brings included. */
 const withEscort = (t: Troop, stat: "life" | "damage") =>
-  (t[stat] ?? 0) + (t.escort ? t.escort.count * t.escort[stat] : 0);
+  (t[stat] ?? 0) * rankFactor(t) + (t.escort ? t.escort.count * t.escort[stat] : 0);
 
 const isGargantuan = (t: Troop) => t.tags.includes("Gargantuan");
 

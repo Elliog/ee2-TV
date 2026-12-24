@@ -1,5 +1,5 @@
 {
- "source": "steam",
+ "source": "patch 1.0.1.1.2",
  "note": "Extracted from Path of Exile 2 game files. Game data belongs to Grinding Gear Games.",
  "troops": [
   {
@@ -2079,7 +2079,7 @@
   },
   {
    "id": "Ezomyte/TwigMonsterCasterUpgraded",
-   "name": "Druidic Spriggans",
+   "name": "Druidic Spriggan",
    "faction": "Ezomyte",
    "rank": "Regular",
    "power": 9,

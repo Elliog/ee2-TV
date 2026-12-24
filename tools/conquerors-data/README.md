@@ -76,8 +76,10 @@ guides read from the mission screen; values match poe2db.tw.
 - `ConquerorsTroopAdvantages` (26 rows, troop → troop, plus a flag): exported
   as `strong` / `weak` / `flag`, but which side is the advantaged one and what
   the flag means are not verified.
-- Veteran and Elite rows carry the same base Power as the Regular troop; the
-  +50 % / +100 % Army Power from patch 1.0.0c is applied by the game, not stored
-  here.
-- `ConquerorsBalancePerMapTier` / `ConquerorsBalancePerLevel` (endgame scaling)
-  are not exported until their columns are identified.
+- Veteran and Elite rows carry the same Power, life and damage as the Regular
+  troop. `ConquerorsTroopVeterancy` (1.0.1, last column) reads "50% more Life
+  and Damage" and "100% more Life and Damage"; the widget applies it
+  (`rankFactor`). Whether the small monsters of a troop get it is unknown.
+- `ConquerorsBalancePerMapTier`: column 0 is the map tier, 3 the Supplies, 4 the
+  1800 floor of the enemy's Power. Column 1 went from 2051-7062 to 701-1256 in
+  1.0.1; its meaning and the one of column 2 are unknown.

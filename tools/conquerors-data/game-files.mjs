@@ -53,7 +53,9 @@ function headersFor(schema, name, dat) {
     offset += getHeaderLength(h, dat);
     return h;
   });
-  if (offset !== dat.rowLength) {
+  // A longer row is a column added at the end, not in the schema yet; the
+  // caller's sanity checks catch one inserted elsewhere.
+  if (offset > dat.rowLength) {
     throw new Error(`${name}: schema row length ${offset} != file ${dat.rowLength} (schema out of date?)`);
   }
   return out;
