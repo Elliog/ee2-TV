@@ -1,6 +1,7 @@
 import type { StashArea } from "@ipc/stash-area";
 import type { AreaItems } from "@/web/stash-value/area";
 import type { Minimums } from "@/web/farm-guide/profiles";
+import type { AtlasChoices } from "@/web/farm-guide/atlas";
 export interface Widget {
   wmId: number;
   wmType: string;
@@ -210,6 +211,8 @@ export interface FarmGuideWidget extends Widget {
   /** The user's own waystone minimums and notes, by profile. */
   minimums: Record<string, Minimums>;
   notes: Record<string, string>;
+  /** The user's own options of atlas passives, by profile. */
+  atlas: Record<string, AtlasChoices>;
 }
 
 export interface NotepadWidget extends Widget {

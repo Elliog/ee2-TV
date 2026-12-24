@@ -54,13 +54,94 @@ export interface TabletSlot {
   good?: Mod[];
 }
 
+/** The 12 points of each atlas master, in game order: four rows of three. */
+export const MASTERS = {
+  Jado: [
+    "Trove Seekers",
+    "In The Wrong Hands",
+    "Unexpected Missions",
+    "Unforeseen Threats",
+    "Mysterious Gifts",
+    "Secrets of the Azmeri",
+    "Partial Translations",
+    "Stolen Relics",
+    "Long Days",
+    "Keen Appraisal",
+    "Untold Histories",
+    "Ancient Activations",
+  ],
+  Doryani: [
+    "Stitch the Flesh",
+    "Archaic Corruption",
+    "Evolutionary Pressure",
+    "Improved Calibration",
+    "Disengaged Safeties",
+    "Careful Procurement",
+    "Volatile Connection",
+    "Mechanical Guardians",
+    "Hidden Patterns",
+    "Dam the River",
+    "Remnants of Greatness",
+    "Head of the Snake",
+  ],
+  Hilda: [
+    "Breeding Season",
+    "Mighty Prey",
+    "Contagious Carrion",
+    "Dangerous Game",
+    "Soul Eaters",
+    "Will of the Draíocht",
+    "Call of the Spirits",
+    "Ancient Inscriptions",
+    "Lethal Adaptation",
+    "Patient Battue",
+    "Gutting and Skinning",
+    "Claimed Territories",
+  ],
+} as const;
+
+/** The icons to pick a farm from, and the profiles behind each. */
+export const MECHANICS = [
+  { name: "Ritual", icon: "ritual", profiles: ["ritual"] },
+  {
+    name: "Expedition",
+    icon: "expedition",
+    profiles: ["expedition", "expedition_easy"],
+  },
+  { name: "Temple", icon: "temple", profiles: ["temple"] },
+  {
+    name: "Abyss",
+    icon: "abyss",
+    profiles: ["abyss_low", "abyss_mid", "abyss_high"],
+  },
+  {
+    name: "Breach",
+    icon: "breach",
+    profiles: ["breach_hiveblood", "breach_xp"],
+  },
+  {
+    name: "Delirium",
+    icon: "delirium",
+    profiles: ["delirium", "delirium_200"],
+  },
+  { name: "Essence", icon: "essence", profiles: ["essence"] },
+  { name: null, icon: "tablets", profiles: ["tablets"] },
+  { name: null, icon: "rush", profiles: ["rush"] },
+];
+
+export const atlasIcon = (name: string) => `/images/atlas/${name}.webp`;
+
+export type Biome = "city" | "desert" | "forest" | "grass" | "mountain";
+
 export interface Profile {
   id: string;
   waystone: { tier: number; mods: number; corrupted?: true; min: Minimums };
   tablets: TabletSlot[];
-  master?: { name: "Jado" | "Doryani" | "Hilda"; nodes: string[] };
-  /** Atlas passives with a choice, and the choice to take. */
-  atlas: Array<[passive: string, choice: string]>;
+  master?: { name: keyof typeof MASTERS; nodes: string[] };
+  /** Biomes to run, best first. */
+  biomes?: Biome[];
+  /** Atlas passives with a choice, and which to take (from 1); null when the guide does not say. */
+  atlas: Array<[passive: string, option: number | null]>;
 }
 
 const ABYSS_EXTRAS: Mod[] = [
@@ -75,14 +156,15 @@ const ABYSS_EXTRAS: Mod[] = [
   "pits",
 ];
 const ABYSS_TREE: Profile["atlas"] = [
-  ["Balance of Power", "Ulaman"],
-  ["Vile Treasures", "Omens"],
-  ["Lord of the Pit", "Agitation"],
+  ["Balance of Power", 3],
+  ["Vile Treasures", 2],
+  ["Lord of the Pit", null],
 ];
 
 export const PROFILES: Profile[] = [
   {
     id: "ritual",
+    biomes: ["city"],
     waystone: { tier: 15, mods: 6, corrupted: true, min: { packSize: 20 } },
     tablets: [
       { count: 1, name: "Freedom of Faith", unique: true },
@@ -109,16 +191,17 @@ export const PROFILES: Profile[] = [
       ],
     },
     atlas: [
-      ["History of the Precursors", "Cartography"],
-      ["The Chosen Path", "Rogue Exiles"],
-      ["The Journey Ahead", "Effectiveness"],
-      ["Nemesis Rising", "Effectiveness"],
-      ["Traveller's Woe", "Tainted"],
-      ["Invigorated Sacrifices", "Attrition"],
+      ["History of the Precursors", 1],
+      ["The Chosen Path", 4],
+      ["The Journey Ahead", 2],
+      ["Nemesis Rising", 1],
+      ["Traveller's Woe", 3],
+      ["Invigorated Sacrifices", null],
     ],
   },
   {
     id: "expedition",
+    biomes: ["desert", "forest"],
     waystone: {
       tier: 15,
       mods: 8,
@@ -143,17 +226,18 @@ export const PROFILES: Profile[] = [
       ],
     },
     atlas: [
-      ["The Journey Ahead", "Effectiveness"],
-      ["Nemesis Rising", "Effectiveness"],
-      ["Desert Mastery", "Effectiveness"],
-      ["Cultivate the Sea", "Forest"],
-      ["Double or Nothing", "Double"],
-      ["Steady Development", "Remnants"],
-      ["Calculated Investment", "Quantity"],
+      ["The Journey Ahead", 2],
+      ["Nemesis Rising", 1],
+      ["Desert Mastery", 3],
+      ["Cultivate the Sea", 4],
+      ["Double or Nothing", 1],
+      ["Steady Development", 1],
+      ["Calculated Investment", 3],
     ],
   },
   {
     id: "expedition_easy",
+    biomes: ["desert", "forest"],
     waystone: { tier: 15, mods: 6, corrupted: true, min: {} },
     tablets: [
       {
@@ -172,12 +256,13 @@ export const PROFILES: Profile[] = [
       ],
     },
     atlas: [
-      ["The Journey Ahead", "Effectiveness"],
-      ["Nemesis Rising", "Monster Modifiers"],
+      ["The Journey Ahead", 2],
+      ["Nemesis Rising", 2],
     ],
   },
   {
     id: "temple",
+    biomes: ["city"],
     waystone: { tier: 11, mods: 6, min: {} },
     tablets: [{ count: 4, name: "Temple Tablet", must: [["crystal"]] }],
     master: {
@@ -190,12 +275,13 @@ export const PROFILES: Profile[] = [
       ],
     },
     atlas: [
-      ["History of the Precursors", "Cartography"],
-      ["Forest Mastery", "Lineage Gems"],
+      ["History of the Precursors", 1],
+      ["Forest Mastery", 2],
     ],
   },
   {
     id: "abyss_low",
+    biomes: ["desert", "forest", "grass"],
     waystone: {
       tier: 15,
       mods: 8,
@@ -252,6 +338,7 @@ export const PROFILES: Profile[] = [
   },
   {
     id: "abyss_high",
+    biomes: ["city"],
     waystone: {
       tier: 15,
       mods: 8,
@@ -284,13 +371,14 @@ export const PROFILES: Profile[] = [
       ],
     },
     atlas: [
-      ["History of the Precursors", "Cartography"],
-      ["The Chosen Path", "Rogue Exiles"],
+      ["History of the Precursors", 1],
+      ["The Chosen Path", 4],
       ...ABYSS_TREE,
     ],
   },
   {
     id: "breach_hiveblood",
+    biomes: ["city"],
     waystone: { tier: 15, mods: 6, min: {} },
     tablets: [
       { count: 4, name: "Breach Tablet", must: [["hiveblood", "wombgifts"]] },
@@ -305,8 +393,8 @@ export const PROFILES: Profile[] = [
       ],
     },
     atlas: [
-      ["History of the Precursors", "Cartography"],
-      ["Breeding Program", "Ornate"],
+      ["History of the Precursors", 1],
+      ["Breeding Program", 2],
     ],
   },
   {
@@ -331,11 +419,11 @@ export const PROFILES: Profile[] = [
       ],
     },
     atlas: [
-      ["The Journey Ahead", "Effectiveness"],
-      ["Nemesis Rising", "Effectiveness"],
-      ["Shape the Chains", "Empower Rares"],
-      ["Breeding Program", "Lavish"],
-      ["Sole Purpose", "Destruction"],
+      ["The Journey Ahead", 2],
+      ["Nemesis Rising", 1],
+      ["Shape the Chains", 1],
+      ["Breeding Program", 1],
+      ["Sole Purpose", 2],
     ],
   },
   {
@@ -357,8 +445,8 @@ export const PROFILES: Profile[] = [
     ],
     master: { name: "Doryani", nodes: ["Hidden Patterns"] },
     atlas: [
-      ["Recurring Nightmares", "Always the Same"],
-      ["Nemesis Rising", "Additional Rare Monster"],
+      ["Recurring Nightmares", 2],
+      ["Nemesis Rising", 3],
     ],
   },
   {
@@ -373,10 +461,11 @@ export const PROFILES: Profile[] = [
       },
     ],
     master: { name: "Hilda", nodes: [] },
-    atlas: [["Recurring Nightmares", "Always the Same"]],
+    atlas: [["Recurring Nightmares", 2]],
   },
   {
     id: "tablets",
+    biomes: ["mountain"],
     waystone: {
       tier: 15,
       mods: 6,
@@ -401,11 +490,11 @@ export const PROFILES: Profile[] = [
       ],
     },
     atlas: [
-      ["Mountain Mastery", "Tablets"],
-      ["The Journey Ahead", "Effectiveness"],
-      ["Nemesis Rising", "Effectiveness"],
-      ["Cultivate the Sea", "Mountain"],
-      ["Steady Development", "Explosives"],
+      ["Mountain Mastery", 1],
+      ["The Journey Ahead", 2],
+      ["Nemesis Rising", 1],
+      ["Cultivate the Sea", 2],
+      ["Steady Development", 2],
     ],
   },
   {
@@ -417,7 +506,7 @@ export const PROFILES: Profile[] = [
       { count: 1, name: "Delirium Tablet", must: [["fracturing"]] },
     ],
     master: { name: "Doryani", nodes: ["Hidden Patterns"] },
-    atlas: [["Recurring Nightmares", "Always the Same"]],
+    atlas: [["Recurring Nightmares", 2]],
   },
   {
     id: "essence",
@@ -427,8 +516,8 @@ export const PROFILES: Profile[] = [
       { count: 1, name: "Tablet", must: [["essence"]] },
     ],
     atlas: [
-      ["Overlord's Domain", "Essence"],
-      ["The Chosen Path", "Essences"],
+      ["Overlord's Domain", 1],
+      ["The Chosen Path", 5],
     ],
   },
 ];

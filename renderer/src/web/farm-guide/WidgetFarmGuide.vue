@@ -6,151 +6,207 @@
     :removable="false"
   >
     <div
-      class="widget-default-style flex flex-col gap-2 p-2 text-sm text-gray-100"
-      style="width: 32rem"
+      class="widget-default-style flex w-max flex-col gap-2 p-2 text-gray-200"
     >
-      <div class="flex items-center gap-2">
-        <span class="font-semibold">{{ t(":name") }}</span>
+      <div class="flex items-center gap-3">
+        <div class="mr-2 flex gap-2">
+          <button
+            v-for="m in MECHANICS"
+            :key="m.icon"
+            type="button"
+            :title="m.name ?? t(`:profile.${m.profiles[0]}`)"
+            :class="m === mechanic ? '' : 'opacity-40 hover:opacity-100'"
+            @click="config.profile = m.profiles[0]"
+          >
+            <img :src="atlasIcon(m.icon)" class="h-9 w-9" />
+          </button>
+        </div>
+        <span class="text-lg text-gray-100">{{
+          mechanic.name ?? t(`:profile.${profile.id}`)
+        }}</span>
+        <template v-if="mechanic.profiles.length > 1">
+          <button
+            v-for="id in mechanic.profiles"
+            :key="id"
+            type="button"
+            :class="
+              id === profile.id
+                ? 'text-gray-100 underline'
+                : 'text-gray-400 hover:text-gray-100'
+            "
+            @click="config.profile = id"
+          >
+            {{ t(`:variant.${id}`) }}
+          </button>
+        </template>
         <CloseButton class="ml-auto" @click="wm.hide(config.wmId)" />
       </div>
 
-      <div v-if="itemText !== null" class="rounded bg-gray-900 px-2 py-1">
-        <span v-if="!itemKind(itemText)" class="text-gray-400">{{
-          t(":not_farm_item")
-        }}</span>
-        <span v-else-if="!suited" class="text-gray-400">{{
-          t(":suits_none")
-        }}</span>
-        <span v-else>{{ t(":suits") }}</span>
-      </div>
-
-      <div class="flex flex-wrap gap-1">
-        <button
-          v-for="p in PROFILES"
-          :key="p.id"
-          type="button"
-          class="rounded px-2 py-0.5"
-          :class="[
-            p.id === profile.id
-              ? 'bg-gray-200 text-gray-900'
-              : 'bg-gray-700 hover:bg-gray-600',
-            grades[p.id] === 'best' && 'ring-2 ring-green-400',
-            grades[p.id] === 'ok' && 'ring-2 ring-orange-400',
-          ]"
-          @click="config.profile = p.id"
-        >
-          {{ t(`:profile.${p.id}`) }}
-        </button>
-      </div>
-
-      <div class="flex min-h-0 flex-col gap-2 overflow-y-auto">
-        <div v-if="gameLanguage !== 'en'" class="text-orange-400">
-          {{ t(":english_only") }}
+      <!-- the item read with the hotkey: which farms it is for -->
+      <section v-if="itemText !== null" :class="$style.panel" class="text-sm">
+        <div v-if="!verdict.length" class="text-gray-400">
+          {{ t(itemKind(itemText) ? ":suits_none" : ":not_farm_item") }}
         </div>
-
-        <section class="rounded bg-gray-800 p-2">
-          <div class="flex items-center gap-2">
-            <span class="font-semibold">{{ t(":waystones") }}</span>
-            <span class="text-gray-400">{{ waystoneText }}</span>
-            <button
-              type="button"
-              class="btn ml-auto"
-              @click="search(waystoneSearch(profile, minimums))"
-            >
-              {{ t(":find") }}
-            </button>
-          </div>
-          <div class="mt-1 grid grid-cols-2 gap-x-4 gap-y-1">
-            <label
-              v-for="(label, prop) in WAYSTONE_PROPS"
-              :key="prop"
-              class="flex items-center justify-between gap-1"
-            >
-              <span :class="!minimums[prop] && 'text-gray-500'">{{
-                label
-              }}</span>
-              <span class="whitespace-nowrap">
-                <input
-                  type="number"
-                  min="0"
-                  max="999"
-                  class="w-12 rounded bg-gray-900 px-1 text-right"
-                  :value="minimums[prop] || ''"
-                  placeholder="–"
-                  @change="setMinimum(prop, $event)"
-                />
-                %+</span
-              >
-            </label>
-          </div>
-        </section>
-
-        <section class="flex flex-col gap-1 rounded bg-gray-800 p-2">
-          <span class="font-semibold">{{ t(":tablets") }}</span>
-          <div
-            v-for="(slot, i) in profile.tablets"
-            :key="i"
-            class="flex items-center gap-2"
+        <div v-for="line in verdict" :key="line.grade">
+          <span
+            :class="
+              line.grade === 'best' ? 'text-green-400' : 'text-orange-400'
+            "
+            >{{ t(line.grade === "best" ? ":best_for" : ":ok_for") }}</span
           >
-            <span>{{ slot.count }}×</span>
-            <div class="min-w-0 leading-tight">
-              <div>
-                {{ slot.name === "Tablet" ? t(":any_tablet") : slot.name }}
-              </div>
-              <div v-if="slot.must" class="text-xs text-gray-400">
-                {{ neededMods(slot) }}
-              </div>
+          <template v-for="(p, i) in line.profiles" :key="p.id"
+            >{{ i ? ", " : " "
+            }}<button
+              type="button"
+              class="hover:underline"
+              @click="config.profile = p.id"
+            >
+              {{ t(`:profile.${p.id}`) }}
+            </button></template
+          >
+        </div>
+      </section>
+
+      <div class="flex items-start gap-2">
+        <div class="flex flex-col gap-2" style="width: 22rem">
+          <!-- what goes in the map device: a click highlights it in the stash -->
+          <section :class="$style.panel">
+            <div class="text-sm text-gray-400">
+              {{ t(":in_stash")
+              }}<span v-if="gameLanguage !== 'en'" class="text-orange-400"
+                >, {{ t(":english_only") }}</span
+              >
             </div>
-            <div class="ml-auto flex shrink-0 gap-1">
+            <div :class="$style.row">
+              <button
+                type="button"
+                :class="$style.find"
+                @click="search(waystoneSearch(profile, minimums))"
+              >
+                <img :src="iconOf(waystoneName)" :class="$style.icon" />
+                <span>
+                  {{ t(":waystone") }} {{ waystoneText }}
+                  <span v-if="minimumsText" :class="$style.detail">{{
+                    minimumsText
+                  }}</span>
+                </span>
+              </button>
+              <button
+                type="button"
+                :class="$style.side"
+                @click="adjusting = !adjusting"
+              >
+                {{ t(":adjust") }}
+              </button>
+            </div>
+            <div
+              v-if="adjusting"
+              class="mb-1 ml-10 flex flex-col gap-0.5 text-sm"
+            >
+              <label
+                v-for="(label, prop) in WAYSTONE_PROPS"
+                :key="prop"
+                class="flex justify-between"
+              >
+                <span class="text-gray-400">{{ label }}</span>
+                <span
+                  ><input
+                    type="number"
+                    min="0"
+                    max="999"
+                    class="w-12 rounded bg-gray-800 px-1 text-right"
+                    :value="minimums[prop] || ''"
+                    placeholder="–"
+                    @change="setMinimum(prop, $event)"
+                  />
+                  %</span
+                >
+              </label>
+            </div>
+            <div
+              v-for="(slot, i) in profile.tablets"
+              :key="i"
+              :class="$style.row"
+            >
+              <button
+                type="button"
+                :class="$style.find"
+                @click="search(tabletSearch(slot, false))"
+              >
+                <img :src="iconOf(slot.name)" :class="$style.icon" />
+                <span>
+                  {{ slot.name === "Tablet" ? t(":any_tablet") : slot.name }}
+                  <span v-if="slot.count > 1" class="text-gray-400"
+                    >×{{ slot.count }}</span
+                  >
+                  <span v-if="slotMods(slot)" :class="$style.detail">{{
+                    slotMods(slot)
+                  }}</span>
+                </span>
+              </button>
               <button
                 v-if="hasBest(slot)"
                 type="button"
-                class="btn"
+                :class="$style.side"
+                :title="
+                  t(':find_best_title', [slot.good!.map(modLabel).join(', ')])
+                "
                 @click="search(tabletSearch(slot, true))"
               >
                 {{ t(":find_best") }}
               </button>
-              <button
-                type="button"
-                class="btn"
-                @click="search(tabletSearch(slot, false))"
-              >
-                {{ t(":find") }}
-              </button>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <section class="rounded bg-gray-800 p-2">
-          <span class="font-semibold">{{ t(":atlas") }}</span>
-          <div
-            class="mt-1 grid gap-x-3"
-            style="grid-template-columns: auto 1fr"
-          >
-            <span class="text-gray-400">{{ t(":where") }}</span>
-            <span>{{ t(`:where_to.${profile.id}`) }}</span>
-            <template v-if="profile.master">
-              <span class="text-gray-400">{{ profile.master.name }}</span>
-              <span>{{ profile.master.nodes.join(", ") || "–" }}</span>
-            </template>
-            <template v-for="[passive, choice] in profile.atlas" :key="passive">
-              <span class="text-gray-400">{{ passive }}</span>
-              <span>{{ choice }}</span>
-            </template>
-          </div>
-        </section>
+          <section :class="$style.panel" class="text-sm">
+            <div class="flex items-center gap-1">
+              <span class="mr-auto text-gray-400">{{ t(":in_map") }}</span>
+              <img
+                v-for="biome in profile.biomes"
+                :key="biome"
+                :src="atlasIcon(`${biome}-biome`)"
+                :title="biome"
+                class="h-8 w-8 rounded-full"
+              />
+            </div>
+            <p>{{ t(`:where_to.${profile.id}`) }}</p>
+            <p v-for="tip in tips" :key="tip" class="mt-1">{{ tip }}</p>
+            <textarea
+              class="mt-1 block w-full resize-none bg-transparent placeholder-gray-500"
+              rows="1"
+              :placeholder="t(':notes')"
+              :value="config.notes[profile.id] ?? ''"
+              @change="setNote"
+            />
+          </section>
+        </div>
+        <div class="flex items-start gap-2 text-sm">
+          <!-- the master's 12 points as in game, those to take lit up -->
+          <section v-if="profile.master" :class="$style.panel">
+            <div class="text-gray-400">{{ profile.master.name }}</div>
+            <div class="mt-1 grid w-max grid-cols-3 gap-1">
+              <img
+                v-for="point in masterPoints"
+                :key="point.name"
+                :src="point.icon"
+                :title="point.name"
+                class="h-8 w-8"
+                :class="!point.taken && 'opacity-25'"
+              />
+            </div>
+            <div v-if="!profile.master.nodes.length" class="mt-1 text-gray-400">
+              {{ t(":any_points") }}
+            </div>
+          </section>
 
-        <section class="rounded bg-gray-800 p-2">
-          <span class="font-semibold">{{ t(":in_map") }}</span>
-          <p class="whitespace-pre-line">{{ t(`:tips.${profile.id}`) }}</p>
-          <textarea
-            class="mt-2 w-full rounded bg-gray-900 px-1"
-            rows="2"
-            :placeholder="t(':notes')"
-            :value="config.notes[profile.id] ?? ''"
-            @change="setNote"
-          />
-        </section>
+          <section :class="$style.panel">
+            <AtlasMap
+              :key="profile.id"
+              :points="atlasPoints(profile, config.atlas[profile.id] ?? {})"
+              @choose="setAtlasOption"
+            />
+          </section>
+        </div>
       </div>
     </div>
   </Widget>
@@ -170,24 +226,31 @@ export default {
 
 <script setup lang="ts">
 import { computed, inject, onUnmounted, shallowRef } from "vue";
+import { atlasPoints, chooseOption } from "./atlas";
+import AtlasMap from "./AtlasMap.vue";
 import CloseButton from "../overlay/CloseButton.vue";
 import Widget from "../overlay/Widget.vue";
 import type { FarmGuideWidget, WidgetManager } from "../overlay/interfaces";
 import { useI18nNs } from "@/web/i18n";
 import { AppConfig } from "@/web/Config";
 import { MainProcess } from "@/web/background/IPC";
+import { ITEM_BY_REF } from "@/assets/data";
 import {
+  MASTERS,
+  MECHANICS,
   PROFILES,
   WAYSTONE_PROPS,
+  atlasIcon,
   type Minimums,
+  type Mod,
   type Profile,
+  type TabletSlot,
   type WaystoneProp,
 } from "./profiles";
 import {
   gradeItem,
   hasBest,
   itemKind,
-  neededMods,
   tabletSearch,
   waystoneSearch,
   type Grade,
@@ -205,11 +268,24 @@ props.config.hotkey ??= null;
 props.config.profile ??= PROFILES[0].id;
 props.config.minimums ??= {};
 props.config.notes ??= {};
+props.config.atlas ??= {};
 
 const gameLanguage = computed(() => AppConfig().language);
 const profile = computed(
   () => PROFILES.find((p) => p.id === props.config.profile) ?? PROFILES[0],
 );
+const mechanic = computed(() =>
+  MECHANICS.find((m) => m.profiles.includes(profile.value.id))!,
+);
+const masterPoints = computed(() => {
+  const { master } = profile.value;
+  if (!master) return [];
+  return MASTERS[master.name].map((name, i) => ({
+    name,
+    icon: atlasIcon(`${master.name.toLowerCase()}-${i + 1}`),
+    taken: master.nodes.includes(name),
+  }));
+});
 const minimumsOf = (p: Profile): Minimums =>
   props.config.minimums[p.id] ?? p.waystone.min;
 const minimums = computed(() => minimumsOf(profile.value));
@@ -232,7 +308,40 @@ const grades = computed<Record<string, Grade | null>>(() =>
     ]),
   ),
 );
-const suited = computed(() => Object.values(grades.value).some(Boolean));
+/** The farms the item suits, best first. */
+const verdict = computed(() =>
+  (["best", "ok"] as const)
+    .map((grade) => ({
+      grade,
+      profiles: PROFILES.filter((p) => grades.value[p.id] === grade),
+    }))
+    .filter((line) => line.profiles.length),
+);
+
+const adjusting = shallowRef(false);
+
+const tips = computed(() => t(`:tips.${profile.value.id}`).split("\n"));
+const waystoneName = computed(
+  () => `Waystone (Tier ${profile.value.waystone.tier})`,
+);
+const minimumsText = computed(() =>
+  Object.entries(WAYSTONE_PROPS)
+    .filter(([prop]) => minimums.value[prop as WaystoneProp])
+    .map(([prop, label]) => `${label} ${minimums.value[prop as WaystoneProp]}%`)
+    .join(", "),
+);
+const modLabel = (mod: Mod) => t(`:mod.${mod}`);
+/** The modifiers a tablet must have, in words. */
+const slotMods = (slot: TabletSlot) =>
+  (slot.must ?? [])
+    .map((group) => group.map(modLabel).join(t(":or")))
+    .join(" + ");
+/** Any tablet will do: shown as the plainest one. */
+const iconOf = (name: string) => {
+  const ref = name === "Tablet" ? "Irradiated Tablet" : name;
+  const item = ITEM_BY_REF("ITEM", ref) ?? ITEM_BY_REF("UNIQUE", ref);
+  return item?.[0].icon;
+};
 
 function setMinimum(prop: WaystoneProp, e: Event) {
   const value = Math.floor(Number((e.target as HTMLInputElement).value));
@@ -240,6 +349,16 @@ function setMinimum(prop: WaystoneProp, e: Event) {
     ...minimums.value,
     [prop]: value > 0 ? Math.min(value, 999) : 0,
   };
+}
+
+function setAtlasOption(passive: string, option: number) {
+  const { id } = profile.value;
+  props.config.atlas[id] = chooseOption(
+    profile.value,
+    props.config.atlas[id] ?? {},
+    passive,
+    option,
+  );
 }
 
 function setNote(e: Event) {
@@ -262,3 +381,24 @@ const itemController = MainProcess.onEvent("MAIN->CLIENT::item-text", (e) => {
 });
 onUnmounted(() => itemController.abort());
 </script>
+
+<style lang="postcss" module>
+.panel {
+  @apply rounded border border-gray-700 px-2 py-1.5;
+}
+.row {
+  @apply -mx-1 flex items-start rounded px-1 hover:bg-gray-800;
+}
+.find {
+  @apply flex flex-1 items-start gap-2 py-1 text-left leading-tight;
+}
+.icon {
+  @apply h-8 w-8 shrink-0 object-contain;
+}
+.detail {
+  @apply block text-sm text-gray-400;
+}
+.side {
+  @apply shrink-0 py-1 pl-2 text-sm text-gray-400 hover:text-gray-100;
+}
+</style>
