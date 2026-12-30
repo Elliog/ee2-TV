@@ -9,7 +9,7 @@ import {
   tabletSearch,
   waystoneSearch,
 } from "@/web/farm-guide/match";
-import { MODS, PROFILES } from "@/web/farm-guide/profiles";
+import { MECHANICS, MODS, PROFILES } from "@/web/farm-guide/profiles";
 import { Map8Mod } from "../../Parser/items";
 
 const json = (lang: string) =>
@@ -133,6 +133,45 @@ describe("gradeItem", () => {
     expect(grade("abyss_high", text)).toBe(null);
   });
 
+  describe("Ritual, by budget", () => {
+    const omens =
+      "Ritual Favours in Map have 64(35-70)% increased chance to be Omens";
+    const sacrificed =
+      "Monsters Sacrificed at Ritual Altars in Map grant 26% increased Tribute";
+    const reroll =
+      "Rerolling Favours at Ritual Altars in Map costs 29% reduced Tribute";
+    const defer =
+      "Deferring Favours at Ritual Altars in Map costs 20% reduced Tribute";
+    const extra =
+      "Ritual Altars in Map allow rerolling Favours an additional time";
+
+    it.each([
+      // the tablet's modifiers, then its grade: low, medium, high budget
+      [[omens], "ok", null, null],
+      [[reroll], "ok", null, null],
+      [[sacrificed], null, null, null],
+      [[reroll, sacrificed], "best", null, null],
+      [[defer, sacrificed], "best", null, null],
+      [[omens, sacrificed], "best", "best", "best"],
+      [[omens, reroll], "best", "best", null],
+      [[extra], null, null, "ok"],
+      [[extra, omens], "ok", null, "best"],
+    ])("%j", (mods, low, medium, high) => {
+      const text = tablet("Ritual Tablet", mods);
+      expect(
+        ["ritual_low", "ritual", "ritual_high"].map((id) => grade(id, text)),
+      ).toEqual([low, medium, high]);
+    });
+
+    it("takes a fourth tablet only on the high budget", () => {
+      const count = (id: string) =>
+        byId(id).tablets.reduce((sum, slot) => sum + slot.count, 0);
+      expect(["ritual_low", "ritual", "ritual_high"].map(count)).toEqual([
+        3, 3, 4,
+      ]);
+    });
+  });
+
   it("a slot without a need has a single search", () => {
     expect(byId("expedition_easy").tablets.map(hasBest)).toEqual([false]);
   });
@@ -142,5 +181,9 @@ it.each(["en", "fr"])("%s has a text for each profile", (lang) => {
   const ids = PROFILES.map((p) => p.id).sort();
   for (const part of ["profile", "where_to", "tips"])
     expect(Object.keys(json(lang)[part]).sort()).toEqual(ids);
+  const variants = MECHANICS.flatMap((m) =>
+    m.profiles.length > 1 ? m.profiles : [],
+  ).sort();
+  expect(Object.keys(json(lang).variant).sort()).toEqual(variants);
   expect(JSON.stringify(json(lang))).not.toMatch(/[@|]/);
 });

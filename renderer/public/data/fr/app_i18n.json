@@ -730,7 +730,9 @@
     "in_map": "En map",
     "notes": "Mes notes",
     "profile": {
-      "ritual": "Ritual",
+      "ritual_low": "Ritual (petit budget)",
+      "ritual": "Ritual (moyen)",
+      "ritual_high": "Ritual (cher)",
       "expedition": "Expedition",
       "expedition_easy": "Expedition (facile)",
       "temple": "Temple",
@@ -746,7 +748,9 @@
       "essence": "Essence"
     },
     "where_to": {
+      "ritual_low": "Villes, le long d'une chaîne Rite of the Nameless",
       "ritual": "Villes, le long d'une chaîne Rite of the Nameless",
+      "ritual_high": "Villes, le long d'une chaîne Rite of the Nameless",
       "expedition": "Grand Expeditions ; Desert ou Forest",
       "expedition_easy": "Desert ou Forest",
       "temple": "Villes (4 tablettes), sinon 3 tablettes",
@@ -762,7 +766,9 @@
       "essence": "Toutes les maps pendant la progression"
     },
     "tips": {
-      "ritual": "Ouvrir la chaîne avec un Head of the King.\nTuer le boss dans le premier cercle : il revient à chaque autel.\nDifférer avant chaque reroll, garder environ 2 000 de tribut.",
+      "ritual_low": "Ouvrir la chaîne avec un Head of the King. Prendre deux Freedom of Faith : 5 utilisations chacune pour 6 maps.\nTuer le boss dans le premier cercle : il revient à chaque autel.\nDifférer seulement les omens chers et les bons uniques, les acheter une fois bon marché. Garder environ 2 000 de tribut pour les rerolls.\nViser les Omens : Whittling, Sinistral et Dextral Exaltation, Sinistral et Dextral Annulment. Crystallisation pour un petit profit.",
+      "ritual": "Ouvrir la chaîne avec un Head of the King. Prendre deux Freedom of Faith : 5 utilisations chacune pour 6 maps.\nTuer le boss dans le premier cercle : il revient à chaque autel.\nDifférer seulement les omens chers et les bons uniques, les acheter une fois bon marché. Garder environ 2 000 de tribut pour les rerolls.\nViser les Omens : Whittling, Sinistral et Dextral Exaltation, Sinistral et Dextral Annulment. Crystallisation pour un petit profit.",
+      "ritual_high": "Villes seulement : la quatrième tablette en dépend. Tablettes chères, risqué.\nOuvrir la chaîne avec un Head of the King. Prendre deux Freedom of Faith : 5 utilisations chacune pour 6 maps.\nTuer le boss dans le premier cercle : il revient à chaque autel.\nDifférer seulement les omens chers et les bons uniques, les acheter une fois bon marché. Garder environ 2 000 de tribut pour les rerolls.\nViser les Omens : Whittling, Sinistral et Dextral Exaltation, Sinistral et Dextral Annulment. Crystallisation pour un petit profit.",
       "expedition": "Logbooks avec 3 rumeurs ou plus.\nRunes : Opulent d'abord, puis Power, Death, Bond. Une de chaque.\nÉviter le pack size sur les waystones.",
       "expedition_easy": "Comme Expedition, avec des monstres moins durs et moins de butin.\nÉviter le pack size sur les waystones.",
       "temple": "Nettoyer chaque Vaal Beacon, puis sortir.\n6 cristaux : Architect, poser la Royal Access Chamber. 6 autres : Atziri.\nWaystones T16 pour charger un grand temple terminé.",
@@ -817,6 +823,9 @@
       "essence": "essence en plus"
     },
     "variant": {
+      "ritual_low": "petit budget",
+      "ritual": "moyen",
+      "ritual_high": "cher",
       "expedition": "cher",
       "expedition_easy": "facile",
       "abyss_low": "petit budget",

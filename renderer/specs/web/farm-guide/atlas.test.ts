@@ -28,11 +28,12 @@ describe("the option of an atlas passive", () => {
   });
 
   it("can be picked where the guide's is not known for sure", () => {
-    const name = "Invigorated Sacrifices";
+    const abyss = PROFILES.find((p) => p.id === "abyss_low")!;
+    const name = "Lord of the Pit";
     const of = (choices: Record<string, number>) =>
-      atlasPoints(ritual, choices).find((p) => p.name === name)!.option;
+      atlasPoints(abyss, choices).find((p) => p.name === name)!.option;
     expect(of({})).toBeNull();
-    expect(of(chooseOption(ritual, {}, name, 3))).toBe(3);
+    expect(of(chooseOption(abyss, {}, name, 3))).toBe(3);
   });
 });
 

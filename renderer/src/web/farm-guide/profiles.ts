@@ -102,7 +102,11 @@ export const MASTERS = {
 
 /** The icons to pick a farm from, and the profiles behind each. */
 export const MECHANICS = [
-  { name: "Ritual", icon: "ritual", profiles: ["ritual"] },
+  {
+    name: "Ritual",
+    icon: "ritual",
+    profiles: ["ritual_low", "ritual", "ritual_high"],
+  },
   {
     name: "Expedition",
     icon: "expedition",
@@ -161,43 +165,90 @@ const ABYSS_TREE: Profile["atlas"] = [
   ["Lord of the Pit", null],
 ];
 
+const RITUAL_TREE: Profile["atlas"] = [
+  ["The Chosen Path", 4],
+  ["The Journey Ahead", 2],
+  ["Nemesis Rising", 1],
+  ["Traveller's Woe", 3],
+  ["Invigorated Sacrifices", 3],
+];
+/** What the Ritual budgets share: only the tablets, and the city's fourth, differ. */
+const RITUAL: Pick<Profile, "biomes" | "waystone" | "master"> = {
+  biomes: ["city"],
+  waystone: { tier: 15, mods: 6, corrupted: true, min: { packSize: 20 } },
+  master: {
+    name: "Jado",
+    nodes: [
+      "Partial Translations",
+      "Unexpected Missions",
+      "Mysterious Gifts",
+      "Untold Histories",
+    ],
+  },
+};
+const FREEDOM_OF_FAITH: TabletSlot = {
+  count: 1,
+  name: "Freedom of Faith",
+  unique: true,
+};
+
 export const PROFILES: Profile[] = [
   {
-    id: "ritual",
-    biomes: ["city"],
-    waystone: { tier: 15, mods: 6, corrupted: true, min: { packSize: 20 } },
+    id: "ritual_low",
+    ...RITUAL,
     tablets: [
-      { count: 1, name: "Freedom of Faith", unique: true },
+      FREEDOM_OF_FAITH,
+      {
+        count: 1,
+        name: "Ritual Tablet",
+        must: [["omens"]],
+        good: ["rerollCost", "deferCost", "sacrificed"],
+      },
+      {
+        count: 1,
+        name: "Ritual Tablet",
+        must: [["rerollCost", "deferCost"]],
+        good: ["sacrificed", "omens"],
+      },
+    ],
+    atlas: RITUAL_TREE,
+  },
+  {
+    id: "ritual",
+    ...RITUAL,
+    tablets: [
+      FREEDOM_OF_FAITH,
+      {
+        count: 1,
+        name: "Ritual Tablet",
+        must: [["omens"], ["sacrificed"]],
+      },
+      {
+        count: 1,
+        name: "Ritual Tablet",
+        must: [["omens"], ["rerollCost"]],
+      },
+    ],
+    atlas: RITUAL_TREE,
+  },
+  {
+    id: "ritual_high",
+    ...RITUAL,
+    tablets: [
+      FREEDOM_OF_FAITH,
       {
         count: 1,
         name: "Ritual Tablet",
         must: [["rerolls"]],
-        good: ["omens", "deferCost", "rerollCost", "sacrificed"],
+        good: ["omens", "rerollCost", "deferCost", "sacrificed"],
       },
       {
         count: 2,
         name: "Ritual Tablet",
-        must: [["deferCost", "rerollCost"]],
-        good: ["omens", "sacrificed", "rerolls"],
+        must: [["omens"], ["sacrificed"]],
       },
     ],
-    master: {
-      name: "Jado",
-      nodes: [
-        "Partial Translations",
-        "Unexpected Missions",
-        "Mysterious Gifts",
-        "Untold Histories",
-      ],
-    },
-    atlas: [
-      ["History of the Precursors", 1],
-      ["The Chosen Path", 4],
-      ["The Journey Ahead", 2],
-      ["Nemesis Rising", 1],
-      ["Traveller's Woe", 3],
-      ["Invigorated Sacrifices", null],
-    ],
+    atlas: [["History of the Precursors", 1], ...RITUAL_TREE],
   },
   {
     id: "expedition",
