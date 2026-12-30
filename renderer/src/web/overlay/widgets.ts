@@ -66,6 +66,9 @@ export interface PriceCheckWidget extends Widget {
     [key: string]: Array<string | null>;
   };
   showItemCheck: boolean;
+  bulkApi: boolean;
+  // TODO: remove in 2 leagues (after 1.0)
+  bulkApiHintShow: number;
 }
 
 /** Stash data from versions that kept it in the config (now in stash-history.json). */
