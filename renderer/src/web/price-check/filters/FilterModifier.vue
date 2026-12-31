@@ -129,8 +129,7 @@
 
         <stat-roll-slider
           v-if="roll && roll.bounds"
-          class="mr-4"
-          style="width: 12.5rem"
+          class="mr-4 w-[12.5rem]"
           v-model="sliderValue"
           :roll="roll.value"
           :dp="roll.dp"
@@ -146,7 +145,14 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, PropType, computed, ref, nextTick } from "vue";
+import {
+  defineComponent,
+  PropType,
+  computed,
+  ref,
+  nextTick,
+  inject,
+} from "vue";
 import { useI18n } from "vue-i18n";
 import UiPopover from "@/web/ui/Popover.vue";
 import StatRollSlider from "../../ui/StatRollSlider.vue";
@@ -166,6 +172,7 @@ import SourceInfo from "./SourceInfo.vue";
 import UniqueRollBadge from "./UniqueRollBadge.vue";
 import FilterModifierItemIsElemental from "./FilterModifierItemIsElemental.vue";
 import { CLIENT_STRINGS as _$ } from "@/assets/data";
+import { IsShiftPressedKey } from "@/web/price-check/provide-keys";
 
 export default defineComponent({
   components: {
@@ -322,6 +329,8 @@ export default defineComponent({
       },
     });
 
+    const isShiftPressed = inject(IsShiftPressedKey)!;
+
     const { t } = useI18n();
 
     return {
@@ -337,7 +346,10 @@ export default defineComponent({
       inputMax,
       tag: computed(() => props.filter.tag),
       // TODO: change
-      changeStep: computed(() => (props.filter.roll!.dp ? 0.01 : 1)),
+      changeStep: computed(
+        () =>
+          (props.filter.roll!.dp ? 0.01 : 1) * (isShiftPressed.value ? 10 : 1),
+      ),
       showInputs: computed(
         () => props.filter.roll != null && !props.filter.oils,
       ),
